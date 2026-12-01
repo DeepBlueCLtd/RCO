@@ -4,10 +4,10 @@
 // RCO extensions in _devExtensions/ - against an in-memory SQLite database
 // (sql.js), so the app runs its production code paths unchanged.
 //
-// Behaviour follows soul-cli 0.7.8 (node_modules/soul-cli/src/controllers/
+// Behaviour follows soul-cli 0.12.2 (node_modules/soul-cli/src/controllers/
 // rows.js, middlewares/auth.js, middlewares/api.js, controllers/auth/) and
-// _devExtensions/*.js. SQL is built the same way soul builds it, including
-// its quoting quirks, so the demo shows the same behaviour as production.
+// _devExtensions/*.js. Values are bound as parameters, as soul binds them,
+// so the demo shows the same behaviour as production.
 // Not emulated: token expiry, refresh-token revocation, websockets, and the
 // table-management endpoints (/api/tables without /rows), which RCO never calls.
 import bcrypt from 'bcryptjs'
@@ -86,7 +86,9 @@ const text = (value: unknown): string =>
   typeof value === 'string' ? value : String(value ?? '')
 
 const toBoolean = (value: unknown): boolean =>
-  value === true || value === 1 || value === 'true' || value === '1'
+  value === true ||
+  value === 1 ||
+  (typeof value === 'string' && ['1', 'true'].includes(value.toLowerCase()))
 
 // --- thin better-sqlite3-like helpers over sql.js ---------------------------
 
@@ -206,7 +208,9 @@ export const createSoulEmulator = (
     const search = query.get('_search')
     const ordering = query.get('_ordering')
 
+    // soul >= 0.10 binds every value; only names go into the SQL
     let whereString = ''
+    const whereValues: SqlValue[] = []
     if (filtersParam !== '') {
       const filters = filtersParam.split(/,(?![^[]*?\])/).map((filter) => {
         const [key, ...rest] = filter.split(':')
@@ -227,13 +231,14 @@ export const createSoulEmulator = (
           .map(({ field, operator, value }) => {
             if (value) {
               if (value.startsWith('[') && value.endsWith(']')) {
-                const values = value
-                  .slice(1, -1)
-                  .split(',')
-                  .map((v) => `'${v}'`)
-                return `${table}.${field} IN (${values.join(', ')})`
+                const values = value.slice(1, -1).split(',')
+                whereValues.push(...values)
+                return `${table}.${field} IN (${values
+                  .map(() => '?')
+                  .join(', ')})`
               }
-              return `${table}.${field} ${operator} '${value}'`
+              whereValues.push(value)
+              return `${table}.${field} ${operator} ?`
             }
             return `${table}.${field} ${operator}`
           })
@@ -246,7 +251,10 @@ export const createSoulEmulator = (
       whereString +=
         '(' +
         fields
-          .map((f) => `${table}.${String(f.name)} LIKE '%${search}%'`)
+          .map((f) => {
+            whereValues.push(`%${search}%`)
+            return `${table}.${String(f.name)} LIKE ?`
+          })
           .join(' OR ') +
         ')'
     }
@@ -261,10 +269,14 @@ export const createSoulEmulator = (
     const data = all(
       db,
       `SELECT ${table}.* FROM ${table} ${whereString} ${orderString} LIMIT ? OFFSET ?`,
-      [limit || 10, limit * (page - 1) || 0]
+      [...whereValues, limit || 10, limit * (page - 1) || 0]
     )
     const total = Number(
-      get(db, `SELECT COUNT(*) as total FROM ${table} ${whereString}`)?.total
+      get(
+        db,
+        `SELECT COUNT(*) as total FROM ${table} ${whereString}`,
+        whereValues
+      )?.total
     )
     return { data, total }
   }
@@ -307,9 +319,18 @@ export const createSoulEmulator = (
     return { message: 'Row inserted', data: run(db, sql, values) }
   }
 
-  // controllers/auth/user.js registerUser (POST /api/tables/_users/rows)
+  // controllers/auth/user.js registerUser (POST /api/tables/_users/rows).
+  // Since soul-cli 0.12.2 the protected fields are dropped first, so new
+  // users are always stored with is_superuser 'false'.
   const registerUser = (queryFields: Fields): { message: string } => {
-    const { username, password, ...optionalFields } = queryFields
+    const {
+      username,
+      password,
+      is_superuser: _superuser,
+      salt: _salt,
+      hashed_password: _hashed,
+      ...optionalFields
+    } = queryFields
     if (!username) throw new HttpError(400, 'username is required')
     if (!password) throw new HttpError(400, 'password is required')
     if (get(db, 'SELECT id FROM _users WHERE username = ?', [text(username)])) {
@@ -351,23 +372,17 @@ export const createSoulEmulator = (
       delete updates.is_superuser
       delete updates.hashed_password
     }
-    // soul wraps strings in quotes without escaping: the app doubles quotes
-    const fieldsString = Object.keys(updates)
-      .map((key) => {
-        const value = updates[key]
-        return `'${key}' = ${
-          typeof value === 'string' ? `'${value}'` : String(value as SqlValue)
-        }`
-      })
-      .join(', ')
-    if (fieldsString === '') throw new HttpError(400, 'No fields provided')
+    // soul >= 0.10 binds the values (rowService.update)
+    const names = Object.keys(updates)
+    if (names.length === 0) throw new HttpError(400, 'No fields provided')
+    const fieldsString = names.map((key) => `"${key}" = ?`).join(', ')
     const keys = pks.split(',')
     const data = run(
       db,
       `UPDATE ${table} SET ${fieldsString} WHERE ${lookupField} in (${keys
         .map(() => '?')
         .join(',')})`,
-      keys
+      [...names.map((key) => bindable(updates[key])), ...keys]
     )
     return { message: 'Row updated', data }
   }

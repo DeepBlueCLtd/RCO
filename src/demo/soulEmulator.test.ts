@@ -151,8 +151,8 @@ describe('rows API', () => {
     expect(id).toBeGreaterThan(0)
 
     const updated = call('PUT', '/api/tables/item/rows/1', {
-      // the data provider doubles quotes (sanitizeCode) for soul's raw SQL
-      fields: { remarks: `it${Q}${Q}s here` }
+      // soul binds values: text is sent and stored as typed
+      fields: { remarks: `it${Q}s here` }
     })
     expect(updated.status).toBe(200)
     expect(call('GET', '/api/tables/item/rows/1').data.data[0].remarks).toBe(
@@ -204,6 +204,62 @@ describe('password endpoints', () => {
       fields: { userId, password: 'short' }
     })
     expect(res.status).toBe(400)
+  })
+})
+
+describe('soul 0.12.2 behaviour', () => {
+  it('stores and finds text with an apostrophe as typed', () => {
+    loginAs('demo')
+    const name = `O${Q}Brien${Q}s Store`
+    expect(
+      call('POST', '/api/tables/department/rows', {
+        fields: { id: 'demo-apos', name: 'x', active: 1 }
+      }).status
+    ).toBe(201)
+    expect(
+      call('PUT', '/api/tables/department/rows/demo-apos', {
+        fields: { name }
+      }).status
+    ).toBe(200)
+    const found = call(
+      'GET',
+      `/api/tables/department/rows?_search=${encodeURIComponent(`O${Q}Brien`)}`
+    )
+    expect(found.status).toBe(200)
+    expect(found.data.data).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'demo-apos', name })
+      ])
+    )
+    const filtered = call(
+      'GET',
+      `/api/tables/department/rows?_filters=${encodeURIComponent(
+        `name:${name}`
+      )}`
+    )
+    expect(filtered.data.data).toHaveLength(1)
+  })
+
+  it('ignores is_superuser when creating a user', () => {
+    loginAs('demo')
+    expect(
+      call('POST', '/api/tables/_users/rows', {
+        fields: {
+          username: 'demo-new',
+          name: 'Demo New',
+          password: 'Cr3ate!Passw0rd#x',
+          createdAt: new Date().toISOString(),
+          createdBy: 1,
+          departedDate: '2036-01-01T00:00:00.000Z',
+          lockoutAttempts: 0,
+          is_superuser: 'true'
+        }
+      }).status
+    ).toBe(201)
+    const [result] = db.exec(
+      `SELECT is_superuser FROM _users WHERE username = ${Q}demo-new${Q}`
+    )
+    expect(result.values).toEqual([['false']])
   })
 })
 

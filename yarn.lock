@@ -8138,10 +8138,10 @@ slice-ansi@^5.0.0:
     ansi-styles "^6.0.0"
     is-fullwidth-code-point "^4.0.0"
 
-soul-cli@0.12.0:
-  version "0.12.0"
-  resolved "https://registry.yarnpkg.com/soul-cli/-/soul-cli-0.12.0.tgz#3de79b4fb2cdc39e3018f23d247ded9b6de716e6"
-  integrity sha512-pglhieOiPIiIhPS+tAmvhntx6StYVcuwFRKFLgxlwD+XAE56/W+XbNSFVNr7uGWOrPofJOcKfZAwJthFXkXISA==
+soul-cli@0.12.2:
+  version "0.12.2"
+  resolved "https://registry.yarnpkg.com/soul-cli/-/soul-cli-0.12.2.tgz#518fdbaa678c58373b75438ea5a1b1b865307338"
+  integrity sha512-UxHhj3cM0Xug/Y2Wb4az1UQS8KZw4EwyaNmRc45jzOlNgodry2xlkvcRE/RsmxwrhcllMrKh9hiB3blo7Nefag==
   dependencies:
     bcrypt "^6.0.0"
     better-sqlite3 "^13.0.3"

@@ -156,7 +156,7 @@ For deploying to secure/air-gapped client environments:
 
 ### Backend
 
-- **soul-cli** (v0.12.0, on Node 24) - Node.js backend serving SQLite database
+- **soul-cli** (v0.12.2, on Node 24) - Node.js backend serving SQLite database
   via REST API
 - Custom API extensions in `_extensions/` and `_devExtensions/`
 - SQLite database at `db/RCO2.sqlite`

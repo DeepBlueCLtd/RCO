@@ -1,6 +1,7 @@
 // Creating users through soul's API: new accounts are never superusers.
-// Guarded in the database (db/Scripts/migrations/
-// 2026-11-19-no-superuser-on-create.sql), so it holds whatever the route.
+// soul-cli >= 0.12.2 drops is_superuser on create; the database also
+// refuses it (db/Scripts/migrations/2026-11-19-no-superuser-on-create.sql),
+// so it holds whatever the route or soul version.
 const harness = require('./helpers/soul-server')
 const Client = require('./helpers/client').Client
 
@@ -17,6 +18,10 @@ beforeAll(async () => {
 afterAll(async () => {
   await server.stop()
 })
+
+// soul's toBoolean: is_superuser holds 1/0 or 'true'/'false'
+const isSuperuser = (value) =>
+  value === 1 || ['1', 'true'].includes(String(value).toLowerCase())
 
 const userRow = (username) =>
   withDb(server.dbPath, (db) =>
@@ -63,7 +68,8 @@ describe.each([
       fields: user.fields
     })
     expect(res.status).toBe(201)
-    expect(userRow(user.username).is_superuser).toBe(0)
+    // soul >= 0.12.2 stores its own default, 'false'
+    expect(isSuperuser(userRow(user.username).is_superuser)).toBe(false)
   })
 
   test.each([[1], ['1'], ['true'], ['TRUE']])(
@@ -74,8 +80,15 @@ describe.each([
       const res = await c.post('/api/tables/_users/rows', {
         fields: user.fields
       })
-      expect(res.status).toBeGreaterThanOrEqual(400)
-      expect(userRow(user.username)).toBeUndefined()
+      // soul >= 0.12.2 drops the field and creates an ordinary user;
+      // older soul passes it on and the database trigger refuses it
+      const row = userRow(user.username)
+      if (res.status === 201) {
+        expect(isSuperuser(row.is_superuser)).toBe(false)
+      } else {
+        expect(res.status).toBeGreaterThanOrEqual(400)
+        expect(row).toBeUndefined()
+      }
     }
   )
 })

@@ -59,16 +59,6 @@ const getConfigData = (): { configData: () => Promise<ConfigData | null> } => {
     }
   }
 }
-/** SQLite throws an error on a single quote. Swap for double-quotes.
- * Note: we don't need to reverse this for received data, it is displayed correctly.
- */
-const sanitizeCode = (data: any): string | any => {
-  if (typeof data === 'string') {
-    return data.replace(/'/g, '\'\'')
-  }
-  return data
-}
-
 export const getDataProvider = async (
   loggingEnabled: boolean,
   MOCK: boolean
@@ -148,7 +138,7 @@ export const dataProvider = (apiUrl: string): DataProvider => ({
           )
           acc[modifiedKey] = value
         } else if (key === SEARCH_OPERATOR) {
-          query._search = sanitizeCode(value)
+          query._search = value
         } else {
           acc[key] = value
         }
@@ -262,7 +252,7 @@ export const dataProvider = (apiUrl: string): DataProvider => ({
     const url = `${apiUrl}/${resource}/rows/${params.id}`
     const editData = Object.keys(params.data).reduce<Record<string, string>>(
       (acc, key) => {
-        acc[key] = sanitizeCode(params.data[key])
+        acc[key] = params.data[key]
         return acc
       },
       {}
@@ -287,7 +277,7 @@ export const dataProvider = (apiUrl: string): DataProvider => ({
     const { id, ...editData } = Object.keys(params.data).reduce<
       Record<string, string>
     >((acc, key) => {
-      acc[key] = sanitizeCode(params.data[key])
+      acc[key] = params.data[key]
       return acc
     }, {})
     // remove the id property
