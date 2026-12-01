@@ -2,14 +2,24 @@
 // deployment: integrity, row counts, the permissions the migrations set,
 // and the superuser guard. Opens the file read-only; changes nothing.
 //
-//   node db/Scripts/check-db.js db/RCO2.sqlite
+//   node db/Scripts/check-db.js RCO2.sqlite
 //
-// Run it from the RCO folder (it uses that folder's better-sqlite3).
+// Run it from the RCO folder (it uses that folder's better-sqlite3). It only
+// opens .sqlite files in that folder's db/ directory; a path is reduced to
+// its file name, so db/RCO2.sqlite also works.
 const fs = require('node:fs')
+const path = require('node:path')
 const Database = require('better-sqlite3')
 
-const file = process.argv[2] || 'db/RCO2.sqlite'
-if (!fs.existsSync(file)) {
+// Only .sqlite files in this RCO folder's db/ directory
+const dbDir = path.resolve(process.cwd(), 'db')
+const name = path.basename(process.argv[2] || 'RCO2.sqlite')
+if (!/^[\w.-]+\.sqlite$/.test(name)) {
+  console.error('Give a .sqlite file name in db/, e.g. RCO2.sqlite')
+  process.exit(1)
+}
+const file = path.join(dbDir, name)
+if (!file.startsWith(dbDir + path.sep) || !fs.existsSync(file)) {
   console.error(`Not found: ${file}`)
   process.exit(1)
 }
