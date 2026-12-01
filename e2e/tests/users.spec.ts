@@ -130,3 +130,34 @@ test("an rco-user cannot change a power user's role", async ({ page }) => {
     'RCO Power User'
   )
 })
+
+// soul >= 0.12.2 stores new users with is_superuser 'false' (a string):
+// the app must not read that as a superuser
+test('a power user can change the role of a user they just created', async ({
+  page
+}) => {
+  test.slow()
+  const username = `e2e-role-later-${Date.now()}`
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+
+  await page.goto('/#/_users/create')
+  await page.getByLabel('Name', { exact: true }).fill('E2E Role Later')
+  await page.getByLabel('Username').fill(username)
+  await page.getByLabel('Password').fill('Nw7#pLq2Xv9!')
+  await page.locator('#demo-simple-select-filled').click()
+  await page.getByRole('option', { name: 'RCO User' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => userRow(username)).toBeDefined()
+  const created = userRow(username) as UserRow
+  await expect.poll(() => roleOf(created.id)).toBe(2)
+
+  await page.goto(`/#/_users/${created.id}`)
+  const role = page.locator('#demo-simple-select-filled')
+  await expect(role).toHaveText('RCO User')
+  await expect(role).not.toHaveAttribute('aria-disabled', 'true')
+  await role.click()
+  await page.getByRole('option', { name: 'RCO Power User' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => roleOf(created.id)).toBe(3)
+})

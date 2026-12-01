@@ -21,7 +21,8 @@ test('a power user adds and renames a protective marking, and both are audited',
   page
 }) => {
   const name = `E2E Mark ${Date.now()}`
-  const renamed = `${name} (renamed)`
+  // an apostrophe must be stored as typed (soul binds values; no escaping)
+  const renamed = `${name} (O'Brien's)`
   await login(page, USERS.power.username)
   await expectWelcome(page)
 

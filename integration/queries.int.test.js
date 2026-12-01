@@ -206,6 +206,24 @@ describe('writing rows', () => {
       { id: created[1], name: 'it-dept-b', active: 0 }
     ])
   })
+
+  // soul >= 0.10 binds values, so text is sent as typed: no quote escaping
+  test('text with an apostrophe is stored and found as typed', async () => {
+    const id = 'it-dept-apostrophe'
+    const name = "O'Brien's Store"
+    const created = await power.post('/api/tables/department/rows', {
+      fields: { id, name: 'placeholder', active: 1 }
+    })
+    expect(created.status).toBe(201)
+    const upd = await power.put(`/api/tables/department/rows/${id}`, {
+      fields: { name }
+    })
+    expect(upd.status).toBe(200)
+    expect(one('SELECT name FROM department WHERE id = ?', id).name).toBe(name)
+
+    const found = await list('department', { _search: "O'Brien" })
+    expect(found.data.map((row) => row.id)).toContain(id)
+  })
 })
 
 describe('protective-marking codes on an item (useRefTable)', () => {

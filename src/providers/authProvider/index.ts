@@ -11,6 +11,7 @@ import { getPermissionsByRoles } from './permissions'
 import { type AuditFunctionType } from '../dataProvider/dataprovider-utils'
 import { getErrorDetails, login, logout } from '../../utils/helper'
 import axios, { isAxiosError } from 'axios'
+import { isSuperuser } from '../../utils/superuser'
 
 export const getUser = (): _UserWithRole | undefined => {
   const encryptedUser = getCookie(constants.ACCESS_TOKEN_KEY)
@@ -152,7 +153,7 @@ const authProvider = (dataProvider: DataProvider): AuthProvider => {
         const user = getUser()
         if (user !== undefined) {
           let permissions
-          if (user.is_superuser) {
+          if (isSuperuser(user.is_superuser)) {
             permissions = {
               [constants.R_PROJECTS]: { read: true, write: true, delete: true },
               [constants.R_BATCHES]: { read: true, write: true, delete: true },

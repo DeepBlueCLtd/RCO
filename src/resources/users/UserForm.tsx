@@ -33,6 +33,7 @@ import useAudit from '../../hooks/useAudit'
 import { AuditType } from '../../utils/activity-types'
 import { common } from '../../utils/password-validation.schema'
 import { getUser } from '../../providers/authProvider'
+import { isSuperuser } from '../../utils/superuser'
 
 const schema = yup.object({
   name: yup.string().required(),
@@ -68,7 +69,7 @@ const SUPERUSER_LEVEL = ROLE_OPTIONS.length + 1
 const currentUserLevel = (): number => {
   const user = getUser()
   if (user === undefined) return 0
-  if (user.is_superuser) return SUPERUSER_LEVEL
+  if (isSuperuser(user.is_superuser)) return SUPERUSER_LEVEL
   if (user.userRole === 'rco-power-user') return 3
   if (user.userRole === 'rco-user') return 2
   return 1
@@ -207,7 +208,7 @@ export default function UserForm({ isEdit }: FormProps): React.ReactElement {
   // users above your own level keep their role
   const roleLocked =
     isEdit &&
-    ((Boolean(record?.is_superuser) && level < SUPERUSER_LEVEL) ||
+    ((isSuperuser(record?.is_superuser) && level < SUPERUSER_LEVEL) ||
       Number(originalRole || 0) > level)
 
   const fetchData = async (): Promise<void> => {

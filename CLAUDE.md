@@ -102,6 +102,8 @@ For deploying to secure/air-gapped client environments:
    - `package.json` - Package metadata
    - `db/Scripts/migrations/` - SQL migrations (scripts only, not the
      databases)
+   - `db/Scripts/check-db.js` - read-only database report, run before and
+     after migrating (`node db/Scripts/check-db.js db/RCO2.sqlite`)
 5. Zip the package for transfer
 
 **On Target Server:**
@@ -109,7 +111,9 @@ For deploying to secure/air-gapped client environments:
 1. Extract deployment package
 2. Ensure `.env` file exists with required variables (`TOKEN_SECRET`, etc.)
 3. Ensure `db/` folder exists with `RCO2.sqlite` and `Security.sqlite` databases
-4. Back up `db/RCO2.sqlite` (with the server stopped)
+4. Back up `db/RCO2.sqlite` (with the server stopped). To copy a database
+   while it is in use, use SQLite's backup (see
+   `docs/runbooks/v1.1.0-dev-pilot.md`), never `cp`
 5. Apply every migration in `db/Scripts/migrations/` added since the
    previously deployed release, oldest (earliest date) first:
 
@@ -156,7 +160,7 @@ For deploying to secure/air-gapped client environments:
 
 ### Backend
 
-- **soul-cli** (v0.12.0, on Node 24) - Node.js backend serving SQLite database
+- **soul-cli** (v0.12.2, on Node 24) - Node.js backend serving SQLite database
   via REST API
 - Custom API extensions in `_extensions/` and `_devExtensions/`
 - SQLite database at `db/RCO2.sqlite`
