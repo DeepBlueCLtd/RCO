@@ -20,8 +20,12 @@ export const prodHost = (): string => {
 
 export const prodBaseURL = (): string => `http://${prodHost()}:${PROD_PORT}/`
 
-/** Origins the production server accepts, as `yarn serve` sets them. */
+/**
+ * Origins exactly as `yarn serve` sets them: localhost only. The tests load
+ * the app from prodHost(), which is not listed, as users do on a real
+ * server; same-origin requests don't need a CORS allowance.
+ */
 export const prodOrigins = (): string =>
-  [prodHost(), 'localhost', '127.0.0.1']
+  ['localhost', '127.0.0.1']
     .map((host) => `http://${host}:${PROD_PORT}`)
     .join(',')
