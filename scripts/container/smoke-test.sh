@@ -131,6 +131,12 @@ status="$(login demo 'Demo-Vault-2468!')"
 [[ "$status" != 201 ]] && pass "no demo logins in production" || fail "demo login in production"
 "$ENGINE" rm -f "$NAME" >/dev/null
 
+start -v "$prod:/data" -e "TOKEN_SECRET=$GOOD_SECRET"
+if wait_up; then pass "starts on a mounted /data without RCO_DB_DIR"; else fail "mounted /data start"; fi
+logs="$("$ENGINE" logs "$NAME" 2>&1)"
+grep -q "WARNING: RCO_DB_DIR is not set" <<<"$logs" && pass "warns that /data was inferred" || fail "no inferred-mount warning"
+"$ENGINE" rm -f "$NAME" >/dev/null
+
 echo "Fail-safes (never demo)"
 empty="$WORK/empty"; mkdir -p "$empty"; chmod a+rwx "$empty"
 expect_refusal 'RCO2.sqlite not found' -v "$empty:/data" -e "TOKEN_SECRET=$GOOD_SECRET"

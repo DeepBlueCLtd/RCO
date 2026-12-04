@@ -84,7 +84,10 @@ const resolveMode = (env, { mounted = isMountPoint } = {}) => {
     return {
       mode: 'production',
       paths: resolveDbPaths({ RCO_DB_DIR: DATA_MOUNT }),
-      source: `${DATA_MOUNT} is mounted`
+      source: `${DATA_MOUNT} is mounted`,
+      warning:
+        `RCO_DB_DIR is not set: using the mounted ${DATA_MOUNT}. ` +
+        `Set RCO_DB_DIR=${DATA_MOUNT} to say so explicitly.`
     }
   }
   if (isTruthy(env.RCO_REQUIRE_DATA)) {

@@ -32,6 +32,7 @@ const configure = () => {
   const resolved = resolveMode(env)
 
   if (resolved.mode === 'production') {
+    if (resolved.warning) console.warn(`[rco] WARNING: ${resolved.warning}`)
     log(`Mode: production (databases from ${resolved.source})`)
     log(`  RCO2.sqlite:     ${resolved.paths.main}`)
     log(`  Security.sqlite: ${resolved.paths.security}`)

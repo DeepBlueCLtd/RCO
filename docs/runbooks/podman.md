@@ -142,7 +142,8 @@ start:` (exit code 78). None ever falls back to demo data.
   writable, fails `PRAGMA quick_check`, or lacks RCO's tables (a wrong or
   swapped file).
 - `/data` is a mount point: it is used as the data directory, and the same
-  checks apply, so an empty mount fails.
+  checks apply, so an empty mount fails. Without `RCO_DB_DIR`, every start
+  logs a warning that the directory was inferred from the mount.
 - `RCO_DB` without `RCO_SECURITY_DB`, or both styles set at once.
 - `RCO_REQUIRE_DATA=1` with no database given.
 - In production, a missing, short or published `TOKEN_SECRET`.

@@ -57,6 +57,12 @@ describe('resolveMode', () => {
     const result = resolveMode({}, { mounted })
     expect(result.mode).toBe('production')
     expect(result.paths.main).toBe('/data/RCO2.sqlite')
+    expect(result.warning).toMatch(/RCO_DB_DIR is not set/)
+  })
+
+  it('warns only when the data directory is inferred', () => {
+    const result = resolveMode({ RCO_DB_DIR: '/data' }, { mounted })
+    expect(result.warning).toBeUndefined()
   })
 
   it.each(['1', 'true'])('RCO_REQUIRE_DATA=%s disables the demo', (value) => {
