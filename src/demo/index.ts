@@ -11,6 +11,8 @@ import axios, {
 } from 'axios'
 import initSqlJs from 'sql.js'
 import { seedDemoUsers } from './seed'
+import { DEMO_PASSWORD, DEMO_USERS } from './credentials'
+import { type DemoLogins } from '../utils/runtime-config'
 import {
   createSoulEmulator,
   type Session,
@@ -85,6 +87,12 @@ export const demoAdapter = (
 
 // served next to index.html by the val-demo-files plugin (vite.config.ts)
 const demoFile = (name: string): string => `demo-data/${name}`
+
+/** Shown on the login page (src/pages/Login.tsx). */
+export const demoLogins: DemoLogins = {
+  usernames: DEMO_USERS.map((user) => user.username),
+  password: DEMO_PASSWORD
+}
 
 export const startDemoBackend = async (): Promise<void> => {
   const [SQL, dbFile] = await Promise.all([

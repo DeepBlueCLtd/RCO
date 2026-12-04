@@ -52,12 +52,12 @@ describe('demo accounts', () => {
 
   it('are published on the landing page and in preview comments', () => {
     const page = fs.readFileSync(path.join(ROOT, 'pages', 'index.html'), 'utf8')
-    expect(page).toContain(DEMO_PASSWORD)
+    expect(page).toContain(`password=${DEMO_PASSWORD}"`)
     const workflow = fs.readFileSync(
       path.join(ROOT, '.github', 'workflows', 'pr-preview.yml'),
       'utf8'
     )
-    expect(workflow).toContain(DEMO_PASSWORD)
+    expect(workflow).toContain(`password \`${DEMO_PASSWORD}\``)
     DEMO_USERS.forEach((u) => {
       expect(page).toContain(`>${u.username}<`)
     })

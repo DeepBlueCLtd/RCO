@@ -36,11 +36,18 @@ With no database given, RCO starts on its bundled sample data:
 podman run --rm -p 8000:8000 docker.io/library/rco:1.2.0
 ```
 
-The log shows a warning, the demo logins (`demo`, `demo-user`,
-`demo-viewer`) and a password made for this run. Open
-`http://<host>:8000`. Every page carries a "DEMO DATA — not for operational
+The log shows a warning and the demo logins (`demo`, `demo-user`,
+`demo-viewer`), all with the password `demo`. Open `http://<host>:8000`: the
+login page shows the same logins and password (click a username to fill in
+the form). Set `RCO_DEMO_PASSWORD` to use another password; it is shown on
+the login page too. Every page carries a "DEMO DATA — not for operational
 use" banner, the tab title starts with "DEMO", and reports use the prefix
 `DEMO-`. Changes are lost when the container is removed.
+
+The demo password is not secret: anyone who can reach the port can log in.
+That is accepted because demo mode only ever serves a throwaway copy of the
+sample data, and never starts when real databases were meant (section 4).
+Outside demo mode the login page never shows logins.
 
 Demo mode only starts when nothing says data was meant: see the fail-safes
 in section 4.
@@ -124,6 +131,7 @@ podman healthcheck run rco && echo healthy
 | `TOKEN_SECRET`              | Required in production; podman secret (above)                                                                                             |
 | `RCO_INSTANCE`              | `production` (default), `test` (test colours) or `demo`                                                                                   |
 | `RCO_INSTANCE_LABEL`        | Text shown in the app bar beside the title, e.g. the site name                                                                            |
+| `RCO_DEMO_PASSWORD`         | Demo mode only: password of the demo logins (default `demo`), shown on the login page                                                     |
 | `PORT`                      | Port inside the container (default `8000`)                                                                                                |
 | `RCO_CORS_ORIGINS`          | Comma-separated origins allowed to call the API from another site (default: localhost only; the app itself is same-origin and needs none) |
 
@@ -214,4 +222,4 @@ stays loaded until you remove it (`podman image rm`).
 | `address already in use`                                                    | Another service (or the zip install) has the port: stop it, or change the host side of `PublishPort` |
 | Starts in demo mode unexpectedly                                            | The unit lacks `RCO_REQUIRE_DATA=1` and the volume: compare with section 3                           |
 | `Refusing to start: TOKEN_SECRET ...`                                       | `podman secret ls` shows `rco_token`, and the unit has the `Secret=` line                            |
-| Logins fail after a restart in demo mode                                    | Expected: demo mode makes a new secret and password at each start                                    |
+| Signed out after a restart in demo mode                                     | Expected: demo mode makes a new token secret at each start; log in again                             |

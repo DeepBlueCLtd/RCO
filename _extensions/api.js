@@ -20,6 +20,19 @@ const getIp = {
 // (src/utils/runtime-config.ts). Only what is set is sent: the app keeps its
 // build-time defaults for the rest, so `yarn build:test` still works.
 const RUNTIME_INSTANCES = new Set(['production', 'test', 'demo'])
+
+// Demo mode only: the logins to show on the login page. The container's
+// entrypoint sets these variables in demo mode and clears them otherwise.
+const demoLogins = () => {
+  if (process.env.RCO_INSTANCE !== 'demo') return undefined
+  const usernames = (process.env.RCO_DEMO_USERS || '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean)
+  const password = process.env.RCO_DEMO_PASSWORD
+  if (usernames.length === 0 || !password) return undefined
+  return { usernames, password }
+}
 const runtimeConfig = {
   method: 'GET',
   path: '/runtime-config.json',
@@ -29,6 +42,8 @@ const runtimeConfig = {
     if (RUNTIME_INSTANCES.has(instance)) config.instance = instance
     const label = process.env.RCO_INSTANCE_LABEL
     if (label) config.label = label.slice(0, 80)
+    const logins = demoLogins()
+    if (logins) config.demoLogins = logins
     res.setHeader('Cache-Control', 'no-store')
     res.status(200).json(config)
   }

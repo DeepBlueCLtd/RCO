@@ -5,11 +5,19 @@
 
 export type Instance = 'production' | 'test' | 'demo'
 
+/** Demo only: the logins the login page shows (they hold sample data only). */
+export interface DemoLogins {
+  usernames: string[]
+  password: string
+}
+
 export interface RuntimeConfig {
   /** production: normal theme; test: test theme; demo: test theme + banner */
   instance: Instance
   /** optional text shown in the app bar, e.g. the site name */
   label?: string
+  /** demo instances (and the hosted demo) only */
+  demoLogins?: DemoLogins
 }
 
 const INSTANCES = new Set<string>(['production', 'test', 'demo'])
@@ -27,17 +35,51 @@ export const usesTestTheme = (): boolean => current.instance !== 'production'
 
 export const isDemoInstance = (): boolean => current.instance === 'demo'
 
+const MAX_DEMO_USERS = 10
+const MAX_LENGTH = 128
+
+const isShortText = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim() !== '' && value.length <= MAX_LENGTH
+
+/** A valid demoLogins value, or undefined. */
+export const parseDemoLogins = (value: unknown): DemoLogins | undefined => {
+  if (typeof value !== 'object' || value === null) return undefined
+  const { usernames, password } = value as Record<string, unknown>
+  if (
+    !Array.isArray(usernames) ||
+    usernames.length === 0 ||
+    usernames.length > MAX_DEMO_USERS ||
+    !usernames.every(isShortText) ||
+    !isShortText(password)
+  ) {
+    return undefined
+  }
+  return { usernames: usernames.map((name) => name.trim()), password }
+}
+
+/** The hosted demo has no server to ask: it supplies its logins itself. */
+export const setDemoLogins = (logins: DemoLogins): RuntimeConfig => {
+  current = { ...current, demoLogins: parseDemoLogins(logins) }
+  return current
+}
+
+export const getDemoLogins = (): DemoLogins | undefined => current.demoLogins
+
 /** Merge what the server sent over the build's defaults. */
 export const applyRuntimeConfig = (body: unknown): RuntimeConfig => {
   const next = buildDefaults()
   if (typeof body === 'object' && body !== null) {
-    const { instance, label } = body as Record<string, unknown>
+    const { instance, label, demoLogins } = body as Record<string, unknown>
     if (typeof instance === 'string' && INSTANCES.has(instance)) {
       next.instance = instance as Instance
     }
     if (typeof label === 'string' && label.trim() !== '') {
       next.label = label.trim()
     }
+    // a real instance never shows logins, whatever the server sends
+    const logins =
+      next.instance === 'demo' ? parseDemoLogins(demoLogins) : undefined
+    if (logins) next.demoLogins = logins
   }
   current = next
   return current

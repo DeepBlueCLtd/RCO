@@ -4,7 +4,11 @@ import App from './App'
 import './index.css'
 import NotificationContext from './context/NotificationContext'
 import DemoBanner, { DEMO_BANNER_HEIGHT } from './components/DemoBanner'
-import { isDemoInstance, loadRuntimeConfig } from './utils/runtime-config'
+import {
+  isDemoInstance,
+  loadRuntimeConfig,
+  setDemoLogins
+} from './utils/runtime-config'
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 
@@ -25,8 +29,9 @@ if (process.env.VITE_DEMO) {
   // hosted demo: the backend runs in the browser (see src/demo/)
   root.render(<p style={{ fontFamily: 'sans-serif' }}>Loading demo…</p>)
   import('./demo')
-    .then(async ({ startDemoBackend }) => {
+    .then(async ({ startDemoBackend, demoLogins }) => {
       await startDemoBackend()
+      setDemoLogins(demoLogins)
       render()
     })
     .catch((error: Error) => {

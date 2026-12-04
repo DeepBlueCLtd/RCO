@@ -40,9 +40,10 @@ aggregates or the batch endpoint); if soul is upgraded, check
 `soulEmulator.ts` against it
 (`src/demo/soulEmulator.test.ts` covers the behaviour the app relies on).
 
-Demo accounts (all with password `Demo-Vault-2468!`): `demo` (power user),
+Demo accounts (all with password `demo`): `demo` (power user),
 `demo-user` (user), `demo-viewer` (read only). The password is public: it
-appears on the landing page and in preview comments, and must match
+appears on the demo's login page, the landing page and in preview comments,
+and must match
 `src/demo/credentials.ts` (a unit test checks this).
 
 Run the demo locally:

@@ -102,17 +102,31 @@ start
 if wait_up; then pass "starts with no database configured"; else fail "demo start"; "$ENGINE" logs "$NAME"; fi
 logs="$("$ENGINE" logs "$NAME" 2>&1)"
 if grep -q "WARNING: RCO is running in DEMO mode" <<<"$logs"; then pass "logs the demo warning"; else fail "demo warning"; fi
-password="$(sed -n 's/.*Demo password for this run: //p' <<<"$logs" | head -n 1)"
-if [[ -n "$password" ]]; then pass "logs a password"; else fail "no password in the log"; fi
-if [[ "$password" != 'Demo-Vault-2468!' ]]; then pass "password is not the public demo one"; else fail "public password"; fi
-status="$(login demo "$password")"
-if [[ "$status" = 201 ]]; then pass "demo login with the logged password"; else fail "demo login ($status)"; fi
-status="$(login demo 'Demo-Vault-2468!')"
-if [[ "$status" != 201 ]]; then pass "public demo password refused"; else fail "public password accepted"; fi
+if grep -q "Demo password: demo " <<<"$logs"; then pass "logs the demo password"; else fail "no demo password in the log"; fi
 config="$(curl -fsS "$BASE/runtime-config.json")"
 if grep -q '"instance":"demo"' <<<"$config"; then pass "runtime config says demo"; else fail "runtime config: $config"; fi
+password="$(sed -n 's/.*"password":"\([^"]*\)".*/\1/p' <<<"$config")"
+if [[ "$password" = demo ]] && grep -q '"usernames":\["demo","demo-user","demo-viewer"\]' <<<"$config"; then
+  pass "runtime config shows the demo logins"
+else
+  fail "demo logins in runtime config: $config"
+fi
+status="$(login demo "$password")"
+if [[ "$status" = 201 ]]; then pass "demo login with the shown password"; else fail "demo login ($status)"; fi
+status="$(login demo 'not-the-password')"
+if [[ "$status" != 201 ]]; then pass "wrong demo password refused"; else fail "wrong password accepted"; fi
 bundle="$("$ENGINE" exec "$NAME" sh -c 'cat /app/dist/assets/*.js')"
 if grep -q "DEMO DATA — not for operational use" <<<"$bundle"; then pass "client has the demo banner"; else fail "banner text missing"; fi
+"$ENGINE" rm -f "$NAME" >/dev/null
+
+start -e RCO_DEMO_PASSWORD=other-pass
+if wait_up; then pass "starts with RCO_DEMO_PASSWORD"; else fail "demo start with a password"; fi
+config="$(curl -fsS "$BASE/runtime-config.json")"
+if grep -q '"password":"other-pass"' <<<"$config"; then pass "RCO_DEMO_PASSWORD is shown"; else fail "runtime config: $config"; fi
+status="$(login demo other-pass)"
+if [[ "$status" = 201 ]]; then pass "demo login with RCO_DEMO_PASSWORD"; else fail "demo login ($status)"; fi
+status="$(login demo demo)"
+if [[ "$status" != 201 ]]; then pass "default password refused when overridden"; else fail "default password accepted"; fi
 "$ENGINE" rm -f "$NAME" >/dev/null
 
 echo "Production mode"
@@ -131,14 +145,18 @@ else
 fi
 config="$(curl -fsS "$BASE/runtime-config.json")"
 if [[ "$config" = '{}' ]]; then pass "runtime config keeps the build defaults"; else fail "runtime config: $config"; fi
-status="$(login demo 'Demo-Vault-2468!')"
+status="$(login demo demo)"
 if [[ "$status" != 201 ]]; then pass "no demo logins in production"; else fail "demo login in production"; fi
 "$ENGINE" rm -f "$NAME" >/dev/null
 
-start -v "$prod:/data" -e "TOKEN_SECRET=$GOOD_SECRET"
+# demo colours on real data: the demo logins must still never be shown
+start -v "$prod:/data" -e "TOKEN_SECRET=$GOOD_SECRET" -e RCO_INSTANCE=demo \
+  -e RCO_DEMO_USERS=demo -e RCO_DEMO_PASSWORD=leaked
 if wait_up; then pass "starts on a mounted /data without RCO_DB_DIR"; else fail "mounted /data start"; fi
 logs="$("$ENGINE" logs "$NAME" 2>&1)"
 if grep -q "WARNING: RCO_DB_DIR is not set" <<<"$logs"; then pass "warns that /data was inferred"; else fail "no inferred-mount warning"; fi
+config="$(curl -fsS "$BASE/runtime-config.json")"
+if [[ "$config" = '{"instance":"demo"}' ]]; then pass "no demo logins shown on real data"; else fail "runtime config: $config"; fi
 "$ENGINE" rm -f "$NAME" >/dev/null
 
 echo "Fail-safes (never demo)"

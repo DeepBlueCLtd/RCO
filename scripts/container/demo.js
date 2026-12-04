@@ -1,6 +1,7 @@
 // Demo mode of the container image: a throwaway, writable copy of the
-// bundled development databases, with demo logins whose password is new at
-// every start. Nothing here touches the shipped copies.
+// bundled development databases, with demo logins whose password is short
+// and shown on the login page (GET /runtime-config.json). Nothing here
+// touches the shipped copies.
 const crypto = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -16,9 +17,14 @@ const DEMO_WARNING =
   'RCO is running in DEMO mode on bundled sample data. ' +
   'Set RCO_DB_DIR to use your databases.'
 
-/** A random password, long and mixed enough for any password rule. */
-const randomPassword = () =>
-  `Demo-${crypto.randomBytes(12).toString('base64url')}-7!`
+/** The demo logins' password, unless RCO_DEMO_PASSWORD sets another. */
+const DEFAULT_DEMO_PASSWORD = 'demo'
+
+/** The password to give the demo logins (RCO_DEMO_PASSWORD, or `demo`). */
+const demoPassword = (env = process.env) => {
+  const value = env.RCO_DEMO_PASSWORD
+  return value && value.trim() !== '' ? value : DEFAULT_DEMO_PASSWORD
+}
 
 /** A random TOKEN_SECRET for this run only. */
 const randomTokenSecret = () => crypto.randomBytes(48).toString('base64url')
@@ -59,10 +65,15 @@ const seedDemoUsers = (db, password) => {
 
 /**
  * Copy the bundled databases to `targetDir` (replacing any earlier copy),
- * seed the demo logins and mark reports.
+ * seed the demo logins with `password` and mark reports.
  * @returns {{ paths: {main, security, dir}, password: string, users: string[] }}
  */
-const prepareDemo = ({ sourceDir, targetDir, Database }) => {
+const prepareDemo = ({
+  sourceDir,
+  targetDir,
+  Database,
+  password = DEFAULT_DEMO_PASSWORD
+}) => {
   fs.mkdirSync(targetDir, { recursive: true, mode: 0o700 })
   const paths = {
     dir: targetDir,
@@ -82,7 +93,6 @@ const prepareDemo = ({ sourceDir, targetDir, Database }) => {
     fs.copyFileSync(path.join(sourceDir, file), target)
     fs.chmodSync(target, 0o600)
   }
-  const password = randomPassword()
   const db = new Database(paths.main)
   try {
     seedDemoUsers(db, password)
@@ -94,11 +104,12 @@ const prepareDemo = ({ sourceDir, targetDir, Database }) => {
 }
 
 module.exports = {
+  DEFAULT_DEMO_PASSWORD,
   DEMO_REPORT_PREFIX,
   DEMO_WARNING,
   DEMO_USERS,
+  demoPassword,
   prepareDemo,
-  randomPassword,
   randomTokenSecret,
   seedDemoUsers
 }

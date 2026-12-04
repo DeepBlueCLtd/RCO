@@ -5,15 +5,61 @@ import TextField from '@mui/material/TextField'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Container from '@mui/material/Container'
+import Alert from '@mui/material/Alert'
+import Link from '@mui/material/Link'
 import { useLogin, useNotify } from 'react-admin'
 import AppIcon from '../assets/rco_transparent.png'
 import * as constants from '../constants'
-import { usesTestTheme } from '../utils/runtime-config'
+import {
+  getDemoLogins,
+  usesTestTheme,
+  type DemoLogins
+} from '../utils/runtime-config'
+
+interface DemoLoginsBoxProps {
+  logins: DemoLogins
+  onPick: (username: string) => void
+}
+
+/** Demo only: the sample logins, so nobody has to look in the server log. */
+const DemoLoginsBox = ({
+  logins,
+  onPick
+}: DemoLoginsBoxProps): React.ReactElement => (
+  <Alert
+    severity='info'
+    sx={{ mt: 2, width: '100%' }}
+    data-testid='demo-logins'>
+    Demo logins:{' '}
+    {logins.usernames.map((username, index) => (
+      <React.Fragment key={username}>
+        {index > 0 && ' / '}
+        <Link
+          component='button'
+          type='button'
+          onClick={() => {
+            onPick(username)
+          }}
+          title={`Fill in ${username}`}>
+          {username}
+        </Link>
+      </React.Fragment>
+    ))}
+    , password: <code>{logins.password}</code>
+  </Alert>
+)
 
 export default function Login(): React.ReactElement {
   const login = useLogin()
   const notify = useNotify()
   const isDevelopment = usesTestTheme()
+  const demoLogins = getDemoLogins()
+  const [username, setUsername] = React.useState('')
+  const [password, setPassword] = React.useState('')
+  const pickDemoLogin = (name: string): void => {
+    setUsername(name)
+    setPassword(demoLogins?.password ?? '')
+  }
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
@@ -68,6 +114,11 @@ export default function Login(): React.ReactElement {
               Welcome to {isDevelopment ? 'VAL_DEV' : 'VAL'}
             </Typography>
           </div>
+          {demoLogins !== undefined && (
+            <Box sx={{ px: '5%', width: '100%' }}>
+              <DemoLoginsBox logins={demoLogins} onPick={pickDemoLogin} />
+            </Box>
+          )}
           <Box
             component='form'
             onSubmit={handleSubmit}
@@ -81,6 +132,10 @@ export default function Login(): React.ReactElement {
               name='username'
               autoComplete='username'
               autoFocus
+              value={username}
+              onChange={(event) => {
+                setUsername(event.target.value)
+              }}
             />
             <TextField
               margin='normal'
@@ -91,6 +146,10 @@ export default function Login(): React.ReactElement {
               id='password'
               autoComplete='current-password'
               type='password'
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value)
+              }}
             />
 
             <Button

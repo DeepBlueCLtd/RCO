@@ -111,7 +111,7 @@ jobs:
               `**Preview of this pull request** (${sha}): ${site}pr/${number}/`,
               '',
               'Runs in your browser on a copy of the development data, reset on reload. ' +
-                'Sign in as `demo` with password `Demo-Vault-2468!` ' +
+                'Sign in as `demo` with password `demo` ' +
                 `(other accounts are listed on the [site](${site}#demo)).`,
               '',
               `${coverage} · [All previews](${site}#previews)`,

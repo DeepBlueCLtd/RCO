@@ -6,12 +6,12 @@ const crypto = require('node:crypto')
 const bcrypt = require('bcryptjs')
 const Database = require('better-sqlite3')
 const {
+  DEFAULT_DEMO_PASSWORD,
   DEMO_REPORT_PREFIX,
+  demoPassword,
   prepareDemo,
-  randomPassword,
   randomTokenSecret
 } = require('../demo')
-const { DEMO_PASSWORD } = { DEMO_PASSWORD: 'Demo-Vault-2468!' }
 
 const REPO_DB = path.join(__dirname, '..', '..', '..', 'db')
 const sha = (file) =>
@@ -47,32 +47,48 @@ describe('prepareDemo', () => {
     expect(sha(path.join(source, 'RCO2.sqlite'))).toBe(before)
   })
 
-  it('seeds the demo logins with this run’s random password', () => {
+  const passwordsOf = (main, users) => {
+    const db = new Database(main, { readonly: true })
+    try {
+      return users.map((username) =>
+        db
+          .prepare(
+            `SELECT u.hashed_password, u.is_superuser, ur.role_id FROM _users u
+             JOIN _users_roles ur ON ur.user_id = u.id WHERE u.username = ?`
+          )
+          .get(username)
+      )
+    } finally {
+      db.close()
+    }
+  }
+
+  it('seeds the demo logins with the short default password', () => {
     const { paths, password, users } = prepareDemo({
       sourceDir: source,
       targetDir: target,
       Database
     })
     expect(users).toEqual(['demo', 'demo-user', 'demo-viewer'])
-    expect(password).not.toBe(DEMO_PASSWORD)
-    const db = new Database(paths.main, { readonly: true })
-    try {
-      for (const username of users) {
-        const row = db
-          .prepare(
-            `SELECT u.hashed_password, u.is_superuser, ur.role_id FROM _users u
-             JOIN _users_roles ur ON ur.user_id = u.id WHERE u.username = ?`
-          )
-          .get(username)
-        expect(bcrypt.compareSync(password, row.hashed_password)).toBe(true)
-        expect(bcrypt.compareSync(DEMO_PASSWORD, row.hashed_password)).toBe(
-          false
-        )
-        expect(row.is_superuser).toBe(0)
-      }
-    } finally {
-      db.close()
-    }
+    expect(password).toBe('demo')
+    passwordsOf(paths.main, users).forEach((row) => {
+      expect(bcrypt.compareSync('demo', row.hashed_password)).toBe(true)
+      expect(row.is_superuser).toBe(0)
+    })
+  })
+
+  it('seeds the password it is given', () => {
+    const { paths, password, users } = prepareDemo({
+      sourceDir: source,
+      targetDir: target,
+      Database,
+      password: 'other-pass'
+    })
+    expect(password).toBe('other-pass')
+    passwordsOf(paths.main, users).forEach((row) => {
+      expect(bcrypt.compareSync('other-pass', row.hashed_password)).toBe(true)
+      expect(bcrypt.compareSync('demo', row.hashed_password)).toBe(false)
+    })
   })
 
   it('marks reports with the DEMO- prefix', () => {
@@ -107,7 +123,6 @@ describe('prepareDemo', () => {
       targetDir: target,
       Database
     })
-    expect(second.password).not.toBe(first.password)
     const check = new Database(second.paths.main, { readonly: true })
     expect(
       check.prepare('SELECT projectName FROM configData').get().projectName
@@ -116,10 +131,21 @@ describe('prepareDemo', () => {
   })
 })
 
-describe('random values', () => {
-  it('differ at each call and are long enough', () => {
-    expect(randomPassword()).not.toBe(randomPassword())
-    expect(randomPassword().length).toBeGreaterThanOrEqual(20)
+describe('demoPassword', () => {
+  it('is `demo` by default', () => {
+    expect(DEFAULT_DEMO_PASSWORD).toBe('demo')
+    expect(demoPassword({})).toBe('demo')
+    expect(demoPassword({ RCO_DEMO_PASSWORD: '  ' })).toBe('demo')
+  })
+
+  it('can be set with RCO_DEMO_PASSWORD', () => {
+    expect(demoPassword({ RCO_DEMO_PASSWORD: 'secret-1' })).toBe('secret-1')
+  })
+})
+
+describe('randomTokenSecret', () => {
+  it('differs at each call and is long enough', () => {
+    expect(randomTokenSecret()).not.toBe(randomTokenSecret())
     expect(randomTokenSecret().length).toBeGreaterThanOrEqual(32)
   })
 })

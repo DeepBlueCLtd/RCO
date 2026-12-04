@@ -16,6 +16,7 @@ const {
 } = require('./container/startup')
 const {
   DEMO_WARNING,
+  demoPassword,
   prepareDemo,
   randomTokenSecret
 } = require('./container/demo')
@@ -28,6 +29,9 @@ const log = (message) => console.log(`[rco] ${message}`)
 
 const configure = () => {
   const env = { ...process.env }
+  // set below in demo mode only: the server shows them on the login page
+  delete env.RCO_DEMO_USERS
+  delete env.RCO_DEMO_PASSWORD
   checkInstance(env.RCO_INSTANCE)
   const resolved = resolveMode(env)
 
@@ -48,7 +52,8 @@ const configure = () => {
     targetDir:
       process.env.RCO_DEMO_DIR ||
       fs.mkdtempSync(path.join(os.tmpdir(), 'rco-demo-')),
-    Database
+    Database,
+    password: demoPassword(process.env)
   })
   // the demo serves the copies, through the same variables as production
   delete env.RCO_DB_DIR
@@ -56,6 +61,8 @@ const configure = () => {
   delete env.RCO_SECURITY_DB
   env.RCO_DB_DIR = demo.paths.dir
   env.RCO_INSTANCE = 'demo'
+  env.RCO_DEMO_USERS = demo.users.join(',')
+  env.RCO_DEMO_PASSWORD = demo.password
   try {
     checkTokenSecret(env.TOKEN_SECRET)
   } catch {
@@ -64,7 +71,7 @@ const configure = () => {
   }
   log(`Mode: demo (copy in ${demo.paths.dir}, discarded with the container)`)
   log(`Demo logins: ${demo.users.join(', ')}`)
-  log(`Demo password for this run: ${demo.password}`)
+  log(`Demo password: ${demo.password} (also shown on the login page)`)
   return { env, paths: demo.paths }
 }
 
