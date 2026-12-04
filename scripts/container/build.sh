@@ -14,9 +14,12 @@ ENGINE="${CONTAINER_ENGINE:-$(command -v podman >/dev/null 2>&1 && echo podman |
 
 # Docker image format: podman ignores HEALTHCHECK in OCI-format images
 if [ "$ENGINE" = podman ]; then
-  FORMAT="--format docker"
+  set -- --format docker
 else
-  FORMAT="--provenance=false --sbom=false"
+  set -- --provenance=false --sbom=false
+fi
+if [ -n "${NODE_IMAGE:-}" ]; then
+  set -- "$@" --build-arg "NODE_IMAGE=$NODE_IMAGE"
 fi
 
 env_value() {
@@ -26,11 +29,10 @@ env_value() {
 "$ENGINE" build \
   --file Containerfile \
   --platform linux/amd64 \
-  $FORMAT \
+  "$@" \
   --build-arg VERSION="$VERSION" \
   --build-arg REVISION="$REVISION" \
   --build-arg VITE_DATA_VERSION="$(env_value VITE_DATA_VERSION)" \
   --build-arg VITE_APP_VERSION="$(env_value VITE_APP_VERSION)" \
-  ${NODE_IMAGE:+--build-arg NODE_IMAGE="$NODE_IMAGE"} \
   --tag "rco:$VERSION" \
   .

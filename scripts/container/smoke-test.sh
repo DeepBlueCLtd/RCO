@@ -19,6 +19,7 @@ failures=0
 
 pass() { echo "  ok   $1"; }
 fail() { echo "  FAIL $1"; failures=$((failures + 1)); }
+indent() { while IFS= read -r line; do echo "       $line"; done <<<"$1"; }
 cleanup() {
   "$ENGINE" rm -f "$NAME" >/dev/null 2>&1 || true
   rm -rf "$WORK"
@@ -65,7 +66,7 @@ expect_refusal() {
     pass "refuses: $pattern"
   else
     fail "expected refusal matching '$pattern' (exit $status):"
-    echo "$out" | sed 's/^/       /'
+    indent "$out"
   fi
 }
 
@@ -82,7 +83,7 @@ login() { # username password -> HTTP status of the token request
 
 echo "Image"
 user="$("$ENGINE" run --rm "$IMAGE" id -u)"
-[[ "$user" != 0 ]] && pass "runs as non-root (uid $user)" || fail "runs as root"
+if [[ "$user" != 0 ]]; then pass "runs as non-root (uid $user)"; else fail "runs as root"; fi
 if "$ENGINE" run --rm "$IMAGE" test -e /app/.env; then fail ".env is in the image"; else pass "no .env in the image"; fi
 if "$ENGINE" run --rm "$IMAGE" sh -c 'ls /app/db/*.sqlite' >/dev/null 2>&1; then
   fail "databases in /app/db"
@@ -100,18 +101,18 @@ echo "Demo mode"
 start
 if wait_up; then pass "starts with no database configured"; else fail "demo start"; "$ENGINE" logs "$NAME"; fi
 logs="$("$ENGINE" logs "$NAME" 2>&1)"
-grep -q "WARNING: RCO is running in DEMO mode" <<<"$logs" && pass "logs the demo warning" || fail "demo warning"
+if grep -q "WARNING: RCO is running in DEMO mode" <<<"$logs"; then pass "logs the demo warning"; else fail "demo warning"; fi
 password="$(sed -n 's/.*Demo password for this run: //p' <<<"$logs" | head -n 1)"
-[[ -n "$password" ]] && pass "logs a password" || fail "no password in the log"
-[[ "$password" != 'Demo-Vault-2468!' ]] && pass "password is not the public demo one" || fail "public password"
+if [[ -n "$password" ]]; then pass "logs a password"; else fail "no password in the log"; fi
+if [[ "$password" != 'Demo-Vault-2468!' ]]; then pass "password is not the public demo one"; else fail "public password"; fi
 status="$(login demo "$password")"
-[[ "$status" = 201 ]] && pass "demo login with the logged password" || fail "demo login ($status)"
+if [[ "$status" = 201 ]]; then pass "demo login with the logged password"; else fail "demo login ($status)"; fi
 status="$(login demo 'Demo-Vault-2468!')"
-[[ "$status" != 201 ]] && pass "public demo password refused" || fail "public password accepted"
+if [[ "$status" != 201 ]]; then pass "public demo password refused"; else fail "public password accepted"; fi
 config="$(curl -fsS "$BASE/runtime-config.json")"
-grep -q '"instance":"demo"' <<<"$config" && pass "runtime config says demo" || fail "runtime config: $config"
+if grep -q '"instance":"demo"' <<<"$config"; then pass "runtime config says demo"; else fail "runtime config: $config"; fi
 bundle="$("$ENGINE" exec "$NAME" sh -c 'cat /app/dist/assets/*.js')"
-grep -q "DEMO DATA — not for operational use" <<<"$bundle" && pass "client has the demo banner" || fail "banner text missing"
+if grep -q "DEMO DATA — not for operational use" <<<"$bundle"; then pass "client has the demo banner"; else fail "banner text missing"; fi
 "$ENGINE" rm -f "$NAME" >/dev/null
 
 echo "Production mode"
@@ -123,18 +124,21 @@ expect_refusal 'shorter than 32' -v "$prod:/data" -e RCO_DB_DIR=/data -e TOKEN_S
 start -v "$prod:/data" -e RCO_DB_DIR=/data -e RCO_REQUIRE_DATA=1 -e "TOKEN_SECRET=$GOOD_SECRET"
 if wait_up; then pass "starts on a data directory"; else fail "production start"; "$ENGINE" logs "$NAME"; fi
 logs="$("$ENGINE" logs "$NAME" 2>&1)"
-grep -q "Mode: production" <<<"$logs" && ! grep -q "DEMO" <<<"$logs" &&
-  pass "logs production mode" || fail "production log"
+if grep -q "Mode: production" <<<"$logs" && ! grep -q "DEMO" <<<"$logs"; then
+  pass "logs production mode"
+else
+  fail "production log"
+fi
 config="$(curl -fsS "$BASE/runtime-config.json")"
-[[ "$config" = '{}' ]] && pass "runtime config keeps the build defaults" || fail "runtime config: $config"
+if [[ "$config" = '{}' ]]; then pass "runtime config keeps the build defaults"; else fail "runtime config: $config"; fi
 status="$(login demo 'Demo-Vault-2468!')"
-[[ "$status" != 201 ]] && pass "no demo logins in production" || fail "demo login in production"
+if [[ "$status" != 201 ]]; then pass "no demo logins in production"; else fail "demo login in production"; fi
 "$ENGINE" rm -f "$NAME" >/dev/null
 
 start -v "$prod:/data" -e "TOKEN_SECRET=$GOOD_SECRET"
 if wait_up; then pass "starts on a mounted /data without RCO_DB_DIR"; else fail "mounted /data start"; fi
 logs="$("$ENGINE" logs "$NAME" 2>&1)"
-grep -q "WARNING: RCO_DB_DIR is not set" <<<"$logs" && pass "warns that /data was inferred" || fail "no inferred-mount warning"
+if grep -q "WARNING: RCO_DB_DIR is not set" <<<"$logs"; then pass "warns that /data was inferred"; else fail "no inferred-mount warning"; fi
 "$ENGINE" rm -f "$NAME" >/dev/null
 
 echo "Fail-safes (never demo)"
@@ -150,14 +154,14 @@ expect_refusal 'RCO_INSTANCE must be' -e RCO_INSTANCE=prod
 echo "Database scripts"
 scripts="$(data_dir scripts)"
 out="$("$ENGINE" run --rm -v "$scripts:/data" -e RCO_DB_DIR=/data "$IMAGE" node db/Scripts/check-db.js RCO2.sqlite)"
-grep -q "Integrity:  ok" <<<"$out" && pass "check-db.js on /data" || fail "check-db.js: $out"
+if grep -q "Integrity:  ok" <<<"$out"; then pass "check-db.js on /data"; else fail "check-db.js: $out"; fi
 out="$("$ENGINE" run --rm -v "$scripts:/data" -e RCO_DB_DIR=/data "$IMAGE" node db/Scripts/migrate.js)"
-grep -q "Done:" <<<"$out" && pass "migrate.js on /data" || fail "migrate.js: $out"
+if grep -q "Done:" <<<"$out"; then pass "migrate.js on /data"; else fail "migrate.js: $out"; fi
 # the bundled demo database already has every migration (also a unit test)
 out="$("$ENGINE" run --rm "$IMAGE" sh -c \
   'cp /app/demo-db/*.sqlite /tmp/ && RCO_DB_DIR=/tmp node db/Scripts/check-db.js RCO2.sqlite')"
-grep -q "Integrity:  ok" <<<"$out" && pass "check-db.js on the demo database" || fail "demo check-db: $out"
-echo "$out" | sed -n '/ermission/,/^$/p' | sed 's/^/       /'
+if grep -q "Integrity:  ok" <<<"$out"; then pass "check-db.js on the demo database"; else fail "demo check-db: $out"; fi
+indent "$(sed -n '/ermission/,/^$/p' <<<"$out")"
 
 echo
 if [[ "$failures" -gt 0 ]]; then
