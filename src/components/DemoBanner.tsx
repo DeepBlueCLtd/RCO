@@ -8,8 +8,7 @@ export const DEMO_BANNER_HEIGHT = 32
  * (RCO_INSTANCE=demo). Fixed and without a close button, by design.
  */
 const DemoBanner = (): ReactElement => (
-  <div
-    role='status'
+  <output
     data-testid='demo-banner'
     style={{
       position: 'fixed',
@@ -29,7 +28,7 @@ const DemoBanner = (): ReactElement => (
       pointerEvents: 'none'
     }}>
     {DEMO_BANNER_TEXT}
-  </div>
+  </output>
 )
 
 export default DemoBanner

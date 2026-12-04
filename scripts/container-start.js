@@ -2,6 +2,8 @@
 // Entrypoint of the RCO container image (Containerfile). Decides which
 // databases to serve, refuses a bad configuration, then starts soul as
 // `yarn serve` does. See docs/runbooks/podman.md for the variables.
+const fs = require('node:fs')
+const os = require('node:os')
 const path = require('node:path')
 const { spawn } = require('node:child_process')
 const Database = require('better-sqlite3')
@@ -20,7 +22,6 @@ const {
 
 const APP_DIR = path.join(__dirname, '..')
 const DEMO_SOURCE = process.env.RCO_DEMO_SOURCE || path.join(APP_DIR, 'demo-db')
-const DEMO_DIR = process.env.RCO_DEMO_DIR || '/tmp/rco-demo'
 const PORT = process.env.PORT || '8000'
 
 const log = (message) => console.log(`[rco] ${message}`)
@@ -42,7 +43,10 @@ const configure = () => {
   console.warn(`[rco] WARNING: ${DEMO_WARNING}`)
   const demo = prepareDemo({
     sourceDir: DEMO_SOURCE,
-    targetDir: DEMO_DIR,
+    // a new private (0700) directory each start, unless one is given
+    targetDir:
+      process.env.RCO_DEMO_DIR ||
+      fs.mkdtempSync(path.join(os.tmpdir(), 'rco-demo-')),
     Database
   })
   // the demo serves the copies, through the same variables as production

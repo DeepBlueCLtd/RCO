@@ -25,7 +25,7 @@ import LockResetIcon from '@mui/icons-material/LockReset'
 import { CHANGE_PASSWORD_EVENT } from '../../constants'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import ViewWeekIcon from '@mui/icons-material/ViewWeek'
-import { getRuntimeConfig } from '../../utils/runtime-config'
+import { getRuntimeConfig, type Instance } from '../../utils/runtime-config'
 // eslint-disable-next-line
 type Events = {
   [CHANGE_PASSWORD_EVENT]: null
@@ -218,15 +218,16 @@ const MyUserMenu = (props: UserMenuProps): React.ReactElement => {
   )
 }
 
+const APP_BAR_TITLES: Record<Instance, string> = {
+  production: '[VAL]',
+  test: ' [VAL_DEV]',
+  demo: '[VAL DEMO]'
+}
+
 const MyAppBar = (props: AppBarProps): React.ReactElement => {
   const redirect = useRedirect()
   const { instance, label } = getRuntimeConfig()
-  const title =
-    instance === 'demo'
-      ? '[VAL DEMO]'
-      : instance === 'test'
-      ? ' [VAL_DEV]'
-      : '[VAL]'
+  const title = APP_BAR_TITLES[instance]
 
   return (
     <AppBar {...props} userMenu={<MyUserMenu />}>

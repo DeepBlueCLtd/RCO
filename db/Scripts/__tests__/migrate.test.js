@@ -76,10 +76,10 @@ describe('migrate.js', () => {
     )
   })
 
-  it('takes the directory from its argument, else from the environment', () => {
-    expect(targetFile('/data')).toBe('/data/RCO2.sqlite')
-    expect(targetFile(undefined, { RCO_DB_DIR: '/srv' })).toBe(
-      '/srv/RCO2.sqlite'
+  it('takes the database from the environment, as the server does', () => {
+    expect(targetFile({ RCO_DB_DIR: '/srv' })).toBe('/srv/RCO2.sqlite')
+    expect(targetFile({ RCO_DB: '/a.db', RCO_SECURITY_DB: '/b.db' })).toBe(
+      '/a.db'
     )
   })
 })

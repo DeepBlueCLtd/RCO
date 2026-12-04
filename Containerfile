@@ -4,8 +4,9 @@
 # Build with scripts/container/build.sh (it passes the VITE_* values from
 # .env, which stays out of the build context: .containerignore).
 
-# node:24-bookworm-slim, linux/amd64 and arm64 index, pinned by digest
-ARG NODE_IMAGE=docker.io/library/node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+# node:24-bookworm-slim (linux/amd64 and arm64 index), pinned by digest only.
+# To update: docker buildx imagetools inspect node:24-bookworm-slim
+ARG NODE_IMAGE=docker.io/library/node@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
 
 # --- 1. Build the client (dist/) -------------------------------------------
 FROM ${NODE_IMAGE} AS build

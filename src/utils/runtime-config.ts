@@ -12,7 +12,7 @@ export interface RuntimeConfig {
   label?: string
 }
 
-const INSTANCES: Instance[] = ['production', 'test', 'demo']
+const INSTANCES = new Set<string>(['production', 'test', 'demo'])
 
 export const buildDefaults = (): RuntimeConfig => ({
   instance: process.env.VAL_TEST === 'true' ? 'test' : 'production'
@@ -32,7 +32,7 @@ export const applyRuntimeConfig = (body: unknown): RuntimeConfig => {
   const next = buildDefaults()
   if (typeof body === 'object' && body !== null) {
     const { instance, label } = body as Record<string, unknown>
-    if (INSTANCES.includes(instance as Instance)) {
+    if (typeof instance === 'string' && INSTANCES.has(instance)) {
       next.instance = instance as Instance
     }
     if (typeof label === 'string' && label.trim() !== '') {

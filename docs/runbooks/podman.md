@@ -175,8 +175,8 @@ systemctl --user stop rco
 cp -a /srv/rco/data /srv/rco/data.backup-$(date +%Y%m%d)
 podman run --rm -v /srv/rco/data:/data:Z,U -e RCO_DB_DIR=/data \
   docker.io/library/rco:1.3.0 node db/Scripts/check-db.js RCO2.sqlite | tee ~/before.txt
-podman run --rm -v /srv/rco/data:/data:Z,U \
-  docker.io/library/rco:1.3.0 node db/Scripts/migrate.js /data
+podman run --rm -v /srv/rco/data:/data:Z,U -e RCO_DB_DIR=/data \
+  docker.io/library/rco:1.3.0 node db/Scripts/migrate.js
 podman run --rm -v /srv/rco/data:/data:Z,U -e RCO_DB_DIR=/data \
   docker.io/library/rco:1.3.0 node db/Scripts/check-db.js RCO2.sqlite | tee ~/after.txt
 diff ~/before.txt ~/after.txt

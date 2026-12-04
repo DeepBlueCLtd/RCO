@@ -44,7 +44,7 @@ start() { # name, then run arguments
 wait_up() {
   for _ in $(seq 1 60); do
     if curl -fsS -o /dev/null "$BASE/" 2>/dev/null; then return 0; fi
-    if [ "$("$ENGINE" inspect -f '{{.State.Running}}' "$NAME")" != true ]; then
+    if [[ "$("$ENGINE" inspect -f '{{.State.Running}}' "$NAME")" != true ]]; then
       return 1
     fi
     sleep 1
@@ -60,7 +60,7 @@ expect_refusal() {
   out="$("$ENGINE" run --rm "${hardened[@]}" "$@" "$IMAGE" 2>&1)"
   status=$?
   set -e
-  if [ "$status" -ne 0 ] && grep -q "Refusing to start" <<<"$out" &&
+  if [[ "$status" -ne 0 ]] && grep -q "Refusing to start" <<<"$out" &&
     grep -Eq "$pattern" <<<"$out" && ! grep -q "DEMO mode" <<<"$out"; then
     pass "refuses: $pattern"
   else
@@ -75,14 +75,14 @@ login() { # username password -> HTTP status of the token request
   local check
   check="$(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' \
     -d "{\"username\":\"$1\",\"password\":\"$2\"}" "$BASE/api/login")"
-  [ "$check" = 200 ] || { echo "$check"; return; }
+  [[ "$check" = 200 ]] || { echo "$check"; return; }
   curl -s -o /dev/null -w '%{http_code}' -c "$jar" -H 'content-type: application/json' \
     -d "{\"fields\":{\"username\":\"$1\",\"password\":\"$2\"}}" "$BASE/api/auth/token/obtain"
 }
 
 echo "Image"
 user="$("$ENGINE" run --rm "$IMAGE" id -u)"
-[ "$user" != 0 ] && pass "runs as non-root (uid $user)" || fail "runs as root"
+[[ "$user" != 0 ]] && pass "runs as non-root (uid $user)" || fail "runs as root"
 if "$ENGINE" run --rm "$IMAGE" test -e /app/.env; then fail ".env is in the image"; else pass "no .env in the image"; fi
 if "$ENGINE" run --rm "$IMAGE" sh -c 'ls /app/db/*.sqlite' >/dev/null 2>&1; then
   fail "databases in /app/db"
@@ -102,12 +102,12 @@ if wait_up; then pass "starts with no database configured"; else fail "demo star
 logs="$("$ENGINE" logs "$NAME" 2>&1)"
 grep -q "WARNING: RCO is running in DEMO mode" <<<"$logs" && pass "logs the demo warning" || fail "demo warning"
 password="$(sed -n 's/.*Demo password for this run: //p' <<<"$logs" | head -n 1)"
-[ -n "$password" ] && pass "logs a password" || fail "no password in the log"
-[ "$password" != 'Demo-Vault-2468!' ] && pass "password is not the public demo one" || fail "public password"
+[[ -n "$password" ]] && pass "logs a password" || fail "no password in the log"
+[[ "$password" != 'Demo-Vault-2468!' ]] && pass "password is not the public demo one" || fail "public password"
 status="$(login demo "$password")"
-[ "$status" = 201 ] && pass "demo login with the logged password" || fail "demo login ($status)"
+[[ "$status" = 201 ]] && pass "demo login with the logged password" || fail "demo login ($status)"
 status="$(login demo 'Demo-Vault-2468!')"
-[ "$status" != 201 ] && pass "public demo password refused" || fail "public password accepted"
+[[ "$status" != 201 ]] && pass "public demo password refused" || fail "public password accepted"
 config="$(curl -fsS "$BASE/runtime-config.json")"
 grep -q '"instance":"demo"' <<<"$config" && pass "runtime config says demo" || fail "runtime config: $config"
 bundle="$("$ENGINE" exec "$NAME" sh -c 'cat /app/dist/assets/*.js')"
@@ -126,9 +126,9 @@ logs="$("$ENGINE" logs "$NAME" 2>&1)"
 grep -q "Mode: production" <<<"$logs" && ! grep -q "DEMO" <<<"$logs" &&
   pass "logs production mode" || fail "production log"
 config="$(curl -fsS "$BASE/runtime-config.json")"
-[ "$config" = '{}' ] && pass "runtime config keeps the build defaults" || fail "runtime config: $config"
+[[ "$config" = '{}' ]] && pass "runtime config keeps the build defaults" || fail "runtime config: $config"
 status="$(login demo 'Demo-Vault-2468!')"
-[ "$status" != 201 ] && pass "no demo logins in production" || fail "demo login in production"
+[[ "$status" != 201 ]] && pass "no demo logins in production" || fail "demo login in production"
 "$ENGINE" rm -f "$NAME" >/dev/null
 
 echo "Fail-safes (never demo)"
@@ -145,7 +145,7 @@ echo "Database scripts"
 scripts="$(data_dir scripts)"
 out="$("$ENGINE" run --rm -v "$scripts:/data" -e RCO_DB_DIR=/data "$IMAGE" node db/Scripts/check-db.js RCO2.sqlite)"
 grep -q "Integrity:  ok" <<<"$out" && pass "check-db.js on /data" || fail "check-db.js: $out"
-out="$("$ENGINE" run --rm -v "$scripts:/data" "$IMAGE" node db/Scripts/migrate.js /data)"
+out="$("$ENGINE" run --rm -v "$scripts:/data" -e RCO_DB_DIR=/data "$IMAGE" node db/Scripts/migrate.js)"
 grep -q "Done:" <<<"$out" && pass "migrate.js on /data" || fail "migrate.js: $out"
 # the bundled demo database already has every migration (also a unit test)
 out="$("$ENGINE" run --rm "$IMAGE" sh -c \
@@ -154,7 +154,7 @@ grep -q "Integrity:  ok" <<<"$out" && pass "check-db.js on the demo database" ||
 echo "$out" | sed -n '/ermission/,/^$/p' | sed 's/^/       /'
 
 echo
-if [ "$failures" -gt 0 ]; then
+if [[ "$failures" -gt 0 ]]; then
   echo "$failures check(s) failed"
   exit 1
 fi

@@ -19,14 +19,14 @@ const getIp = {
 // Per-instance settings the browser reads before first render
 // (src/utils/runtime-config.ts). Only what is set is sent: the app keeps its
 // build-time defaults for the rest, so `yarn build:test` still works.
-const RUNTIME_INSTANCES = ['production', 'test', 'demo']
+const RUNTIME_INSTANCES = new Set(['production', 'test', 'demo'])
 const runtimeConfig = {
   method: 'GET',
   path: '/runtime-config.json',
   handler: (req, res) => {
     const config = {}
     const instance = process.env.RCO_INSTANCE
-    if (RUNTIME_INSTANCES.includes(instance)) config.instance = instance
+    if (RUNTIME_INSTANCES.has(instance)) config.instance = instance
     const label = process.env.RCO_INSTANCE_LABEL
     if (label) config.label = label.slice(0, 80)
     res.setHeader('Cache-Control', 'no-store')

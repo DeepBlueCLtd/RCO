@@ -37,7 +37,7 @@ const isTruthy = (value) => ['1', 'true', 'yes'].includes(String(value ?? ''))
 /** Decode a /proc/self/mountinfo path (spaces etc. are octal escapes). */
 const unescapeMountPath = (value) =>
   value.replace(/\\([0-7]{3})/g, (_, oct) =>
-    String.fromCharCode(parseInt(oct, 8))
+    String.fromCodePoint(Number.parseInt(oct, 8))
   )
 
 /**
@@ -117,57 +117,63 @@ const checkTokenSecret = (secret) => {
   }
 }
 
+const checkAccess = (file) => {
+  if (!fs.existsSync(file)) {
+    throw new ConfigError(`${path.basename(file)} not found at ${file}.`)
+  }
+  try {
+    fs.accessSync(file, fs.constants.R_OK | fs.constants.W_OK)
+    // SQLite writes its journal beside the database
+    fs.accessSync(path.dirname(file), fs.constants.W_OK)
+  } catch {
+    throw new ConfigError(
+      `${file} (or its directory) is not readable and writable by this ` +
+        'user. With podman, add :U to the volume, or use --userns=keep-id.'
+    )
+  }
+}
+
+const checkContent = (db, file, kind) => {
+  const result = db.pragma('quick_check', { simple: true })
+  if (result !== 'ok') {
+    throw new ConfigError(`${file} failed PRAGMA quick_check: ${result}`)
+  }
+  const tables = new Set(
+    db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+      .all()
+      .map((row) => row.name)
+  )
+  const missing = REQUIRED_TABLES[kind].filter((t) => !tables.has(t))
+  if (missing.length > 0) {
+    const label = kind === 'main' ? MAIN_DB_FILE : SECURITY_DB_FILE
+    throw new ConfigError(
+      `${file} is not an RCO ${label}: missing table(s) ${missing.join(', ')}.`
+    )
+  }
+}
+
+const checkDatabase = (file, kind, Database) => {
+  checkAccess(file)
+  let db
+  try {
+    db = new Database(file, { readonly: true, fileMustExist: true })
+    checkContent(db, file, kind)
+  } catch (err) {
+    if (err instanceof ConfigError) throw err
+    throw new ConfigError(`${file} could not be read as SQLite: ${err.message}`)
+  } finally {
+    if (db) db.close()
+  }
+}
+
 /**
  * Check that both databases exist, are writable, pass a quick check and
  * hold RCO's tables. `Database` is better-sqlite3's constructor.
  */
 const checkDatabases = (paths, Database) => {
-  for (const [kind, file] of Object.entries(paths)) {
-    if (kind !== 'main' && kind !== 'security') continue
-    const label = kind === 'main' ? MAIN_DB_FILE : SECURITY_DB_FILE
-    if (!fs.existsSync(file)) {
-      throw new ConfigError(`${label} not found at ${file}.`)
-    }
-    try {
-      fs.accessSync(file, fs.constants.R_OK | fs.constants.W_OK)
-      // SQLite writes its journal beside the database
-      fs.accessSync(path.dirname(file), fs.constants.W_OK)
-    } catch {
-      throw new ConfigError(
-        `${file} (or its directory) is not readable and writable by this ` +
-          'user. With podman, add :U to the volume, or use --userns=keep-id.'
-      )
-    }
-    let db
-    try {
-      db = new Database(file, { readonly: true, fileMustExist: true })
-      const result = db.pragma('quick_check', { simple: true })
-      if (result !== 'ok') {
-        throw new ConfigError(`${file} failed PRAGMA quick_check: ${result}`)
-      }
-      const tables = new Set(
-        db
-          .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
-          .all()
-          .map((row) => row.name)
-      )
-      const missing = REQUIRED_TABLES[kind].filter((t) => !tables.has(t))
-      if (missing.length > 0) {
-        throw new ConfigError(
-          `${file} is not an RCO ${label}: missing table(s) ${missing.join(
-            ', '
-          )}.`
-        )
-      }
-    } catch (err) {
-      if (err instanceof ConfigError) throw err
-      throw new ConfigError(
-        `${file} could not be read as SQLite: ${err.message}`
-      )
-    } finally {
-      if (db) db.close()
-    }
-  }
+  checkDatabase(paths.main, 'main', Database)
+  checkDatabase(paths.security, 'security', Database)
 }
 
 /** Which theme and label the browser gets (GET /runtime-config.json). */
