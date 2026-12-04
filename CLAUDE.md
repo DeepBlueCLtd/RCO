@@ -97,7 +97,7 @@ Clients load it with podman; databases stay outside the container. Runbook:
 - `scripts/container/smoke-test.sh <image>` - the checks CI runs on the image
 - `scripts/container-start.js` - entrypoint: production (`RCO_DB_DIR`, or
   `RCO_DB` + `RCO_SECURITY_DB`, or a mounted `/data`) or demo mode (bundled
-  dev databases, copied to `/tmp`, random password). Rules and checks in
+  dev databases, copied to `/tmp`, password `demo`). Rules and checks in
   `scripts/container/startup.js`
 - `GET /runtime-config.json` (`_extensions/api.js`) sends `RCO_INSTANCE` and
   `RCO_INSTANCE_LABEL` to the client (`src/utils/runtime-config.ts`), and in
