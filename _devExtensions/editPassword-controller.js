@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs')
 const BS3Database = require('better-sqlite3')
-const path = require('path')
+const { mainDbPath } = require('./db-paths')
 const passwordValidationSchema = require('./password-validation.schema')
 const { authenticateRequest, canManagePasswords } = require('./auth-helper')
 
@@ -34,7 +34,8 @@ const editPasswordController = async (req, res) => {
     // Authorization: User must have rco-user or rco-power-user role
     if (!canManagePasswords(roleIds)) {
       return res.status(403).json({
-        message: 'Insufficient permissions. Password management requires rco-user or rco-power-user role.'
+        message:
+          'Insufficient permissions. Password management requires rco-user or rco-power-user role.'
       })
     }
 
@@ -46,11 +47,12 @@ const editPasswordController = async (req, res) => {
     // (self-service password change should use /api/insert-password with last-5 password checks)
     if (callerId === targetUserId) {
       return res.status(403).json({
-        message: 'Cannot reset your own password using this endpoint. Use the password change form instead.'
+        message:
+          'Cannot reset your own password using this endpoint. Use the password change form instead.'
       })
     }
 
-    mainDb = new BS3Database(path.join(process.cwd(), 'db/RCO2.sqlite'))
+    mainDb = new BS3Database(mainDbPath())
 
     await passwordValidationSchema.validate(newPassword)
 

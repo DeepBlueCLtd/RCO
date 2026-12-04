@@ -85,6 +85,25 @@ The GitHub Actions release workflow (`.github/workflows/release.yml`) automatica
 
 **Note:** The `version` field in `package.json` is a placeholder - git tags are the source of truth for version numbers.
 
+### Container Image (podman)
+
+Each `v*` tag also attaches an OCI image (`rco-<version>-amd64.tar.gz`, its
+`.sha256` and an SPDX SBOM) to the release (`image` job in `release.yml`).
+Clients load it with podman; databases stay outside the container. Runbook:
+`docs/runbooks/podman.md`.
+
+- `Containerfile`, `.containerignore` (allowlist; `.env` never enters it)
+- `scripts/container/build.sh [version]` - build locally (podman or docker)
+- `scripts/container/smoke-test.sh <image>` - the checks CI runs on the image
+- `scripts/container-start.js` - entrypoint: production (`RCO_DB_DIR`, or
+  `RCO_DB` + `RCO_SECURITY_DB`, or a mounted `/data`) or demo mode (bundled
+  dev databases, copied to `/tmp`, random password). Rules and checks in
+  `scripts/container/startup.js`
+- `GET /runtime-config.json` (`_extensions/api.js`) sends `RCO_INSTANCE` and
+  `RCO_INSTANCE_LABEL` to the client (`src/utils/runtime-config.ts`)
+- The repo's `db/RCO2.sqlite` is the image's demo database: keep every
+  migration applied to it (`db/Scripts/__tests__/migrate.test.js` checks)
+
 ### Client Deployment (Air-Gapped Environments)
 
 For deploying to secure/air-gapped client environments:
@@ -104,6 +123,8 @@ For deploying to secure/air-gapped client environments:
      databases)
    - `db/Scripts/check-db.js` - read-only database report, run before and
      after migrating (`node db/Scripts/check-db.js db/RCO2.sqlite`)
+   - `db/Scripts/migrate.js` - applies every migration in date order
+     (`node db/Scripts/migrate.js`)
 5. Zip the package for transfer
 
 **On Target Server:**
@@ -255,6 +276,9 @@ All in `src/types.d.ts`:
 
 - `.env` - Environment variables (`TOKEN_SECRET`,
   `VITE_DATA_VERSION`, `VITE_APP_VERSION`)
+- Database location: `_devExtensions/db-paths.js`, used by soul's `--d` in the
+  container and by every extension. `RCO_DB_DIR`, or `RCO_DB` +
+  `RCO_SECURITY_DB`; default `./db/`
 - `_config` table in database - Runtime config (project names,
   labels, report settings)
 - `src/constants.ts` - Resource names, icons, validation criteria

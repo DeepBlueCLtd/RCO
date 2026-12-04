@@ -39,3 +39,69 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+
+  # OCI image for podman on client hosts (docs/runbooks/podman.md): built,
+  # smoke tested, then attached to the release as a tarball with its
+  # SHA-256 and an SPDX SBOM
+  image:
+    needs: release
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version from tag
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image (linux/amd64)
+        run: |
+          VITE_DATA_VERSION=$(sed -n 's/^VITE_DATA_VERSION=//p' .env | tr -d '"')
+          VITE_APP_VERSION=$(sed -n 's/^VITE_APP_VERSION=//p' .env | tr -d '"')
+          docker buildx build \
+            --file Containerfile \
+            --platform linux/amd64 \
+            --provenance=false --sbom=false \
+            --output type=docker,oci-mediatypes=false,name="rco:$VERSION" \
+            --build-arg VERSION="$VERSION" \
+            --build-arg REVISION="$GITHUB_SHA" \
+            --build-arg VITE_DATA_VERSION="$VITE_DATA_VERSION" \
+            --build-arg VITE_APP_VERSION="$VITE_APP_VERSION" \
+            .
+
+      - name: Save image, checksum
+        run: |
+          FILE="rco-$VERSION-amd64.tar.gz"
+          docker save "rco:$VERSION" | gzip -9 > "$FILE"
+          sha256sum "$FILE" > "$FILE.sha256"
+          echo "IMAGE_FILE=$FILE" >> "$GITHUB_ENV"
+
+      # test what clients receive: the tarball, loaded into rootless podman
+      - name: Smoke test (podman, from the tarball)
+        env:
+          CONTAINER_ENGINE: podman
+        run: |
+          sha256sum -c "$IMAGE_FILE.sha256"
+          podman load -i "$IMAGE_FILE"
+          scripts/container/smoke-test.sh "rco:$VERSION"
+
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@v0
+        with:
+          image: rco:${{ env.VERSION }}
+          format: spdx-json
+          output-file: rco-${{ env.VERSION }}-amd64.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Attach to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.IMAGE_FILE }}
+            ${{ env.IMAGE_FILE }}.sha256
+            rco-${{ env.VERSION }}-amd64.spdx.json

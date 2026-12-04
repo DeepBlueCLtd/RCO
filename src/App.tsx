@@ -27,7 +27,7 @@ import Login from './pages/Login'
 // resources
 import users from './resources/users'
 import audit from './resources/audit'
-import { rcoTheme } from './themes/rco-theme'
+import { getRcoTheme } from './themes/rco-theme'
 import ReferenceData from './pages/ReferenceData'
 import ReferenceDataList from './components/ReferenceDataList'
 import projects from './resources/projects'
@@ -412,9 +412,11 @@ function App(): React.ReactElement {
             </Typography>
             <Typography>
               <ul>
-                {constants.PASSWORD_VALIDATION_CRITERIA.map((criteria, index) => (
-                  <li key={index}>{criteria}</li>
-                ))}
+                {constants.PASSWORD_VALIDATION_CRITERIA.map(
+                  (criteria, index) => (
+                    <li key={index}>{criteria}</li>
+                  )
+                )}
               </ul>
             </Typography>
 
@@ -469,7 +471,7 @@ function App(): React.ReactElement {
           loginPage={Login}
           authProvider={authProvider}
           layout={MyLayout}
-          theme={rcoTheme}
+          theme={getRcoTheme()}
           disableTelemetry>
           <Resource
             key={constants.R_VAULT_LOCATION}

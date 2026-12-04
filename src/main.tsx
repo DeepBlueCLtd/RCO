@@ -3,15 +3,20 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
 import NotificationContext from './context/NotificationContext'
+import DemoBanner, { DEMO_BANNER_HEIGHT } from './components/DemoBanner'
+import { isDemoInstance, loadRuntimeConfig } from './utils/runtime-config'
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 
 const render = (): void => {
+  const demo = isDemoInstance()
+  if (demo) document.body.style.paddingBottom = `${DEMO_BANNER_HEIGHT}px`
   root.render(
     <React.StrictMode>
       <NotificationContext>
         <App />
       </NotificationContext>
+      {demo && <DemoBanner />}
     </React.StrictMode>
   )
 }
@@ -32,5 +37,6 @@ if (process.env.VITE_DEMO) {
       )
     })
 } else {
-  render()
+  // per-instance settings (theme, demo banner) come from the server
+  loadRuntimeConfig().then(render).catch(render)
 }

@@ -1,5 +1,5 @@
 const BS3Database = require('better-sqlite3')
-const path = require('path')
+const { mainDbPath, securityDbPath } = require('./db-paths')
 const bcrypt = require('bcryptjs')
 const passwordValidationSchema = require('./password-validation.schema')
 const loginController = require('./login-controller')
@@ -84,11 +84,9 @@ const insertPasswordRecord = {
         })
       }
 
-      securityDb = new BS3Database(
-        path.join(process.cwd(), 'db/Security.sqlite')
-      )
+      securityDb = new BS3Database(securityDbPath())
 
-      mainDb = new BS3Database(path.join(process.cwd(), 'db/RCO2.sqlite'))
+      mainDb = new BS3Database(mainDbPath())
 
       // if currentPassword present, validate it
       if (currentPassword !== undefined) {

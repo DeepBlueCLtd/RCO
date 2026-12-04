@@ -1,6 +1,9 @@
 import { defaultTheme } from 'react-admin'
-const isDevelopment = process.env.VAL_TEST === 'true'
-export const rcoTheme = {
+import { usesTestTheme } from '../utils/runtime-config'
+
+// Built on first use, after the runtime settings are loaded (src/main.tsx)
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+const buildRcoTheme = (isDevelopment: boolean) => ({
   ...defaultTheme,
   palette: {
     primary: {
@@ -36,4 +39,11 @@ export const rcoTheme = {
       }
     }
   }
+})
+
+let theme: ReturnType<typeof buildRcoTheme> | undefined
+
+export const getRcoTheme = (): ReturnType<typeof buildRcoTheme> => {
+  theme = theme ?? buildRcoTheme(usesTestTheme())
+  return theme
 }

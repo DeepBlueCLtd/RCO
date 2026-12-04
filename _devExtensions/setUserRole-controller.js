@@ -1,5 +1,5 @@
 const BS3Database = require('better-sqlite3')
-const path = require('node:path')
+const { mainDbPath } = require('./db-paths')
 const { authenticateRequest, ROLES } = require('./auth-helper')
 
 // Role ids rank the roles: default (1) < rco-user (2) < rco-power-user (3).
@@ -30,7 +30,10 @@ const roleName = (db, roleId) =>
 
 // Written here, with the change, so every role change is audited
 const auditRoleChange = (db, { req, callerId, userId, from, to, now }) => {
-  const detail = `Role changed from ${roleName(db, from)} to ${roleName(db, to)}`
+  const detail = `Role changed from ${roleName(db, from)} to ${roleName(
+    db,
+    to
+  )}`
   db.prepare(
     `INSERT INTO audit (user, resource, dataId, activityType, dateTime, label,
        activityDetail, securityRelated, subjectId, subjectResource, ip)
@@ -58,10 +61,12 @@ const setUserRoleController = (req, res) => {
     const userId = Number(fields.userId)
     const roleId = Number(fields.roleId)
     if (!Number.isInteger(userId) || !Number.isInteger(roleId)) {
-      return res.status(400).json({ message: 'userId and roleId are required.' })
+      return res
+        .status(400)
+        .json({ message: 'userId and roleId are required.' })
     }
 
-    db = new BS3Database(path.join(process.cwd(), 'db/RCO2.sqlite'))
+    db = new BS3Database(mainDbPath())
 
     if (!db.prepare('SELECT id FROM _roles WHERE id = ?').get(roleId)) {
       return res.status(400).json({ message: 'Unknown role.' })

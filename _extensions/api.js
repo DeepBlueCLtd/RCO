@@ -16,6 +16,24 @@ const getIp = {
   }
 }
 
+// Per-instance settings the browser reads before first render
+// (src/utils/runtime-config.ts). Only what is set is sent: the app keeps its
+// build-time defaults for the rest, so `yarn build:test` still works.
+const RUNTIME_INSTANCES = ['production', 'test', 'demo']
+const runtimeConfig = {
+  method: 'GET',
+  path: '/runtime-config.json',
+  handler: (req, res) => {
+    const config = {}
+    const instance = process.env.RCO_INSTANCE
+    if (RUNTIME_INSTANCES.includes(instance)) config.instance = instance
+    const label = process.env.RCO_INSTANCE_LABEL
+    if (label) config.label = label.slice(0, 80)
+    res.setHeader('Cache-Control', 'no-store')
+    res.status(200).json(config)
+  }
+}
+
 const distPath = path.join(__dirname, '../dist')
 const serveDist = express.static(distPath)
 let distServed = false
@@ -31,7 +49,9 @@ const allowPlainHttp = (res) => {
   const directives = csp
     .split(';')
     .map((directive) => directive.trim())
-    .filter((directive) => directive && directive !== 'upgrade-insecure-requests')
+    .filter(
+      (directive) => directive && directive !== 'upgrade-insecure-requests'
+    )
   res.setHeader('Content-Security-Policy', directives.join(';'))
 }
 
@@ -51,6 +71,7 @@ const rcoClient = {
 
 module.exports = {
   getIp,
+  runtimeConfig,
   rcoClient,
   insertPasswordRecord,
   login,

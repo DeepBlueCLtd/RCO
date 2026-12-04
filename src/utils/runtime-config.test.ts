@@ -1,0 +1,80 @@
+import {
+  applyRuntimeConfig,
+  buildDefaults,
+  documentTitle,
+  getRuntimeConfig,
+  isDemoInstance,
+  loadRuntimeConfig,
+  usesTestTheme
+} from './runtime-config'
+
+const respond = (body: unknown, ok = true, type = 'application/json'): void => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok,
+    headers: { get: () => type },
+    json: async () => body
+  }) as unknown as typeof fetch
+}
+
+describe('runtime config', () => {
+  const savedTitle = document.title
+  const savedTest = process.env.VAL_TEST
+
+  afterEach(() => {
+    document.title = savedTitle
+    process.env.VAL_TEST = savedTest
+    applyRuntimeConfig({})
+  })
+
+  it('defaults to the build value', () => {
+    process.env.VAL_TEST = 'true'
+    expect(buildDefaults()).toEqual({ instance: 'test' })
+    delete process.env.VAL_TEST
+    expect(buildDefaults()).toEqual({ instance: 'production' })
+  })
+
+  it('keeps the build value where the server sends none', () => {
+    process.env.VAL_TEST = 'true'
+    applyRuntimeConfig({})
+    expect(usesTestTheme()).toBe(true)
+  })
+
+  it('takes the instance and label from the server', () => {
+    applyRuntimeConfig({ instance: 'test', label: ' Site A ' })
+    expect(getRuntimeConfig()).toEqual({ instance: 'test', label: 'Site A' })
+    expect(usesTestTheme()).toBe(true)
+    expect(isDemoInstance()).toBe(false)
+  })
+
+  it('ignores unknown values', () => {
+    applyRuntimeConfig({ instance: 'prod', label: 3 })
+    expect(getRuntimeConfig()).toEqual({ instance: 'production' })
+  })
+
+  it('prefixes the tab title in demo mode', () => {
+    expect(documentTitle('VAL', { instance: 'demo' })).toBe('DEMO - VAL')
+    expect(documentTitle('VAL', { instance: 'test' })).toBe('VAL')
+  })
+
+  it('loads demo mode from the server', async () => {
+    document.title = 'VAL'
+    respond({ instance: 'demo' })
+    await loadRuntimeConfig()
+    expect(isDemoInstance()).toBe(true)
+    expect(usesTestTheme()).toBe(true)
+    expect(document.title).toBe('DEMO - VAL')
+  })
+
+  it('keeps defaults when the server has no settings', async () => {
+    respond('<html>', false, 'text/html')
+    await loadRuntimeConfig()
+    expect(getRuntimeConfig()).toEqual(buildDefaults())
+  })
+
+  it('keeps defaults when the request fails', async () => {
+    global.fetch = jest
+      .fn()
+      .mockRejectedValue(new Error('offline')) as unknown as typeof fetch
+    await expect(loadRuntimeConfig()).resolves.toEqual(buildDefaults())
+  })
+})

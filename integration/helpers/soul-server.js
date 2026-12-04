@@ -124,7 +124,9 @@ const waitForServer = async (baseUrl, child, getLog, timeoutMs = 15000) => {
  * Options: token expiry times; `port` (default: any free port); `cors`
  * (comma-separated origins, needed when a browser calls soul directly);
  * `extensions`: '_devExtensions' (default) or '_extensions', the production
- * set, which also serves the built frontend from dist/.
+ * set, which also serves the built frontend from dist/; `env`: extra
+ * environment variables; `dbDirFromEnv`: run soul in an empty directory and
+ * give the databases through RCO_DB_DIR (as the container image does).
  * @returns {Promise<{baseUrl, ids, dbPath, workDir, stop}>}
  */
 const startSoul = async ({
@@ -132,7 +134,9 @@ const startSoul = async ({
   refreshTokenExpiry = '60m',
   port: fixedPort,
   cors,
-  extensions = '_devExtensions'
+  extensions = '_devExtensions',
+  env: extraEnv = {},
+  dbDirFromEnv = false
 } = {}) => {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rco-it-'))
   fs.mkdirSync(path.join(workDir, 'db'))
@@ -166,9 +170,22 @@ const startSoul = async ({
   ]
   if (cors) args.push('-c', cors)
   let log = ''
+  const dbEnv = {}
+  let cwd = workDir
+  if (dbDirFromEnv) {
+    cwd = path.join(workDir, 'elsewhere')
+    fs.mkdirSync(cwd)
+    dbEnv.RCO_DB_DIR = path.join(workDir, 'db')
+  }
   const child = spawn(process.execPath, args, {
-    cwd: workDir,
-    env: { ...process.env, TOKEN_SECRET, NODE_ENV: 'test' },
+    cwd,
+    env: {
+      ...process.env,
+      TOKEN_SECRET,
+      NODE_ENV: 'test',
+      ...dbEnv,
+      ...extraEnv
+    },
     stdio: ['ignore', 'pipe', 'pipe']
   })
   child.stdout.on('data', (d) => (log += d))

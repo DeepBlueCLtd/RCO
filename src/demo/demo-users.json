@@ -1,0 +1,5 @@
+[
+  { "username": "demo", "name": "Demo Power User", "roleId": 3 },
+  { "username": "demo-user", "name": "Demo User", "roleId": 2 },
+  { "username": "demo-viewer", "name": "Demo Viewer", "roleId": 1 }
+]

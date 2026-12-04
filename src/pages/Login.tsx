@@ -8,11 +8,12 @@ import Container from '@mui/material/Container'
 import { useLogin, useNotify } from 'react-admin'
 import AppIcon from '../assets/rco_transparent.png'
 import * as constants from '../constants'
+import { usesTestTheme } from '../utils/runtime-config'
 
 export default function Login(): React.ReactElement {
   const login = useLogin()
   const notify = useNotify()
-  const isDevelopment = process.env.VAL_TEST === 'true'
+  const isDevelopment = usesTestTheme()
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
