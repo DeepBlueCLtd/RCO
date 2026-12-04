@@ -1,6 +1,6 @@
 const bcrypt = require('bcryptjs')
 const BS3Database = require('better-sqlite3')
-const path = require('path')
+const { mainDbPath } = require('./db-paths')
 const { authenticateRequest, canManagePasswords } = require('./auth-helper')
 
 const getUserById = (db, userId) => {
@@ -38,11 +38,12 @@ const updateBeforeController = async (req, res) => {
 
     if (!isSelfService && !canManageOthersPasswords) {
       return res.status(403).json({
-        message: 'Insufficient permissions. Can only clear your own password expiration unless you have rco-user or rco-power-user role.'
+        message:
+          'Insufficient permissions. Can only clear your own password expiration unless you have rco-user or rco-power-user role.'
       })
     }
 
-    mainDb = new BS3Database(path.join(process.cwd(), 'db/RCO2.sqlite'))
+    mainDb = new BS3Database(mainDbPath())
 
     clearUserUpdateBefore(mainDb, targetUserId)
     const user = getUserById(mainDb, targetUserId)

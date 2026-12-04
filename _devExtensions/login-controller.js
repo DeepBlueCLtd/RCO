@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs')
 const BS3Database = require('better-sqlite3')
 const { DateTime } = require('luxon')
-const path = require('path')
+const { mainDbPath } = require('./db-paths')
 
 const checkIfDateHasPassed = (dateString) => {
   const jsDate = new Date(dateString)
@@ -77,7 +77,7 @@ const loginController = (req, res) => {
     if (!password || !username)
       throw new Error('password and username is required')
 
-    db = new BS3Database(path.join(process.cwd(), 'db/RCO2.sqlite'))
+    db = new BS3Database(mainDbPath())
     const user = validateUser(username, password, db)
 
     res.status(200).json({ data: user })

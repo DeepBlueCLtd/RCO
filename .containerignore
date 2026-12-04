@@ -1,0 +1,24 @@
+# Build context of the container image (Containerfile): only what it needs.
+# Deliberately left out: .env (TOKEN_SECRET), node_modules, the large test
+# database, e2e and integration tests.
+*
+!package.json
+!yarn.lock
+!index.html
+!tsconfig.json
+!tsconfig.node.json
+!vite.config.ts
+!babel.config.cjs
+!src
+!public
+!_extensions
+!_devExtensions
+!db/Scripts
+!db/RCO2.sqlite
+!db/Security.sqlite
+!scripts/container-start.js
+!scripts/container
+**/__tests__
+**/*.test.ts
+**/*.test.tsx
+**/*.test.js

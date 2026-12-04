@@ -6,3 +6,7 @@ _extensions
 _devExtensions
 integration
 jest.integration.config.cjs
+# server-side Node (CommonJS), like _extensions
+scripts/container-start.js
+scripts/container
+db/Scripts
