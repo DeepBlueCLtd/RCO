@@ -27,3 +27,11 @@ export const seedDemoUsers = (db: Database): void => {
     )
   }
 }
+
+// as the container's demo mode does (scripts/container/demo.js)
+export const DEMO_REPORT_PREFIX = 'DEMO-'
+
+/** Mark the demo's reports, so a printout can't pass for a real one. */
+export const markDemoReports = (db: Database): void => {
+  db.run('UPDATE configData SET reportPrefix = ?', [DEMO_REPORT_PREFIX])
+}

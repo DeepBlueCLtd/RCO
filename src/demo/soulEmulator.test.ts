@@ -8,7 +8,7 @@ import initSqlJs, { type Database } from 'sql.js'
 import { getErrorDetails } from '../utils/helper'
 import { DEMO_PASSWORD, DEMO_USERS } from './credentials'
 import { demoAdapter } from '.'
-import { seedDemoUsers } from './seed'
+import { DEMO_REPORT_PREFIX, markDemoReports, seedDemoUsers } from './seed'
 import { createSoulEmulator, type EmulatorResponse } from './soulEmulator'
 
 const Q = '\u0027'
@@ -39,6 +39,17 @@ afterEach(() => {
   db.close()
 })
 
+describe('demo reports', () => {
+  it('use the DEMO- prefix, as in the container', () => {
+    markDemoReports(db)
+    const rows = db.exec('SELECT reportPrefix FROM configData')[0].values
+    expect(rows.length).toBeGreaterThan(0)
+    rows.forEach(([prefix]) => {
+      expect(prefix).toBe(DEMO_REPORT_PREFIX)
+    })
+  })
+})
+
 describe('demo accounts', () => {
   it.each(DEMO_USERS.map((u) => u.username))('%s can log in', (username) => {
     loginAs(username)
@@ -52,12 +63,12 @@ describe('demo accounts', () => {
 
   it('are published on the landing page and in preview comments', () => {
     const page = fs.readFileSync(path.join(ROOT, 'pages', 'index.html'), 'utf8')
-    expect(page).toContain(DEMO_PASSWORD)
+    expect(page).toContain(`password=${DEMO_PASSWORD}"`)
     const workflow = fs.readFileSync(
       path.join(ROOT, '.github', 'workflows', 'pr-preview.yml'),
       'utf8'
     )
-    expect(workflow).toContain(DEMO_PASSWORD)
+    expect(workflow).toContain(`password \`${DEMO_PASSWORD}\``)
     DEMO_USERS.forEach((u) => {
       expect(page).toContain(`>${u.username}<`)
     })

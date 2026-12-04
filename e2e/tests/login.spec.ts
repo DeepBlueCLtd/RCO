@@ -1,6 +1,7 @@
 import { test, expect } from '../fixtures'
 import {
   USERS,
+  PASSWORD,
   login,
   errorMessage,
   expectWelcome,
@@ -76,5 +77,33 @@ test.describe('refused login', () => {
     )
     await login(page, USERS.resetB.username)
     await expectRefused(page, /account is locked/)
+  })
+})
+
+test.describe('demo logins on the login page', () => {
+  test('are not shown on a normal instance', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('#username')).toBeVisible()
+    await expect(page.getByTestId('demo-logins')).toHaveCount(0)
+  })
+
+  test('are shown in demo mode, and fill in the form', async ({ page }) => {
+    // as the container's demo mode answers (_extensions/api.js)
+    await page.route('**/runtime-config.json', async (route) => {
+      await route.fulfill({
+        json: {
+          instance: 'demo',
+          demoLogins: { usernames: [USERS.user.username], password: PASSWORD }
+        }
+      })
+    })
+    await page.goto('/')
+    const box = page.getByTestId('demo-logins')
+    await expect(box).toContainText(`Demo logins: ${USERS.user.username}`)
+    await expect(box).toContainText(`password: ${PASSWORD}`)
+    await box.getByRole('button', { name: USERS.user.username }).click()
+    await expect(page.locator('#username')).toHaveValue(USERS.user.username)
+    await page.getByRole('button', { name: 'Login' }).click()
+    await expectWelcome(page)
   })
 })

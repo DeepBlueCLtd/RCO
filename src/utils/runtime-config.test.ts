@@ -1,10 +1,13 @@
 import {
+  applyHostedDemo,
   applyRuntimeConfig,
   buildDefaults,
   documentTitle,
+  getDemoLogins,
   getRuntimeConfig,
   isDemoInstance,
   loadRuntimeConfig,
+  parseDemoLogins,
   usesTestTheme
 } from './runtime-config'
 
@@ -76,5 +79,53 @@ describe('runtime config', () => {
       .fn()
       .mockRejectedValue(new Error('offline')) as unknown as typeof fetch
     await expect(loadRuntimeConfig()).resolves.toEqual(buildDefaults())
+  })
+
+  describe('demo logins', () => {
+    const logins = { usernames: ['demo', ' demo-user '], password: 'demo' }
+
+    it('are taken in demo mode', () => {
+      applyRuntimeConfig({ instance: 'demo', demoLogins: logins })
+      expect(getDemoLogins()).toEqual({
+        usernames: ['demo', 'demo-user'],
+        password: 'demo'
+      })
+    })
+
+    it('are ignored outside demo mode', () => {
+      applyRuntimeConfig({ instance: 'test', demoLogins: logins })
+      expect(getDemoLogins()).toBeUndefined()
+      applyRuntimeConfig({ demoLogins: logins })
+      expect(getDemoLogins()).toBeUndefined()
+    })
+
+    it.each([
+      ['not an object', 'demo'],
+      ['no usernames', { usernames: [], password: 'demo' }],
+      ['a blank username', { usernames: ['demo', ' '], password: 'demo' }],
+      ['a non-string username', { usernames: [1], password: 'demo' }],
+      ['no password', { usernames: ['demo'] }],
+      ['a blank password', { usernames: ['demo'], password: '' }],
+      ['a long password', { usernames: ['demo'], password: 'x'.repeat(200) }],
+      [
+        'too many usernames',
+        { usernames: Array(11).fill('demo'), password: 'demo' }
+      ]
+    ])('are refused with %s', (_, value) => {
+      expect(parseDemoLogins(value)).toBeUndefined()
+      applyRuntimeConfig({ instance: 'demo', demoLogins: value })
+      expect(getDemoLogins()).toBeUndefined()
+    })
+
+    it('make the hosted demo a demo instance', () => {
+      document.title = 'VAL'
+      applyHostedDemo({ usernames: ['demo'], password: 'demo' })
+      expect(getRuntimeConfig()).toEqual({
+        instance: 'demo',
+        demoLogins: { usernames: ['demo'], password: 'demo' }
+      })
+      expect(usesTestTheme()).toBe(true)
+      expect(document.title).toBe('DEMO - VAL')
+    })
   })
 })

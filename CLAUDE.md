@@ -97,10 +97,13 @@ Clients load it with podman; databases stay outside the container. Runbook:
 - `scripts/container/smoke-test.sh <image>` - the checks CI runs on the image
 - `scripts/container-start.js` - entrypoint: production (`RCO_DB_DIR`, or
   `RCO_DB` + `RCO_SECURITY_DB`, or a mounted `/data`) or demo mode (bundled
-  dev databases, copied to `/tmp`, random password). Rules and checks in
+  dev databases, copied to `/tmp`, password `demo`). Rules and checks in
   `scripts/container/startup.js`
 - `GET /runtime-config.json` (`_extensions/api.js`) sends `RCO_INSTANCE` and
-  `RCO_INSTANCE_LABEL` to the client (`src/utils/runtime-config.ts`)
+  `RCO_INSTANCE_LABEL` to the client (`src/utils/runtime-config.ts`), and in
+  demo mode only the demo logins (`RCO_DEMO_USERS`, `RCO_DEMO_PASSWORD`, set
+  by the entrypoint), which the login page shows. Demo password: `demo`
+  (container and hosted demo; `RCO_DEMO_PASSWORD` overrides it in the image)
 - The repo's `db/RCO2.sqlite` is the image's demo database: keep every
   migration applied to it (`db/Scripts/__tests__/migrate.test.js` checks)
 
@@ -156,6 +159,7 @@ For deploying to secure/air-gapped client environments:
 
    The release notes list new migrations; if in doubt, applying one again
    is safe (see Database Changes)
+
 6. Start server: `yarn serve`
 
 **Important Notes:**

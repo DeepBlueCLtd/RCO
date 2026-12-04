@@ -48,6 +48,32 @@ describe('GET /runtime-config.json', () => {
     expect(res.body).toEqual({ instance: 'demo', label: 'Site A' })
   })
 
+  test('sends the demo logins in demo mode', async () => {
+    const client = await start({
+      RCO_INSTANCE: 'demo',
+      RCO_DEMO_USERS: 'demo, demo-user,demo-viewer',
+      RCO_DEMO_PASSWORD: 'demo'
+    })
+    const res = await client.get('/runtime-config.json')
+    expect(res.body).toEqual({
+      instance: 'demo',
+      demoLogins: {
+        usernames: ['demo', 'demo-user', 'demo-viewer'],
+        password: 'demo'
+      }
+    })
+  })
+
+  test('never sends the demo logins outside demo mode', async () => {
+    const client = await start({
+      RCO_INSTANCE: 'test',
+      RCO_DEMO_USERS: 'demo',
+      RCO_DEMO_PASSWORD: 'demo'
+    })
+    const res = await client.get('/runtime-config.json')
+    expect(res.body).toEqual({ instance: 'test' })
+  })
+
   test('ignores an unknown instance', async () => {
     const res = await (
       await start({ RCO_INSTANCE: 'prod' })
