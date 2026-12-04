@@ -8,7 +8,7 @@ import initSqlJs, { type Database } from 'sql.js'
 import { getErrorDetails } from '../utils/helper'
 import { DEMO_PASSWORD, DEMO_USERS } from './credentials'
 import { demoAdapter } from '.'
-import { seedDemoUsers } from './seed'
+import { DEMO_REPORT_PREFIX, markDemoReports, seedDemoUsers } from './seed'
 import { createSoulEmulator, type EmulatorResponse } from './soulEmulator'
 
 const Q = '\u0027'
@@ -37,6 +37,17 @@ beforeEach(async () => {
 
 afterEach(() => {
   db.close()
+})
+
+describe('demo reports', () => {
+  it('use the DEMO- prefix, as in the container', () => {
+    markDemoReports(db)
+    const rows = db.exec('SELECT reportPrefix FROM configData')[0].values
+    expect(rows.length).toBeGreaterThan(0)
+    rows.forEach(([prefix]) => {
+      expect(prefix).toBe(DEMO_REPORT_PREFIX)
+    })
+  })
 })
 
 describe('demo accounts', () => {

@@ -28,9 +28,15 @@ workflow token cannot write to the repository).
 - opens a copy of `db/RCO2.sqlite` in memory with
   [sql.js](https://sql.js.org) (SQLite compiled to WebAssembly);
 - adds the demo accounts from `src/demo/credentials.ts`;
+- marks reports with the `DEMO-` prefix;
 - installs an axios adapter that answers the app's API calls
   (`src/demo/soulEmulator.ts`): soul-cli's rows API with auth on, and the
   login and password endpoints in `_devExtensions/`.
+
+It then runs as a demo instance, as the container image's demo mode does:
+test colours, a "DEMO DATA" banner, "DEMO" in the tab title, and the demo
+logins on the sign-in page (`applyHostedDemo` in
+`src/utils/runtime-config.ts`).
 
 So the demo runs the production code paths: the same data provider, auth
 provider and role permissions (from `_roles_permissions`) as a real server.

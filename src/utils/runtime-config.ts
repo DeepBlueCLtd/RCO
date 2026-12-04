@@ -1,7 +1,8 @@
 // Per-instance settings read at runtime, so one build (and one container
 // image) serves every client. The server sends them from its environment
 // (GET /runtime-config.json, see _extensions/api.js); where it sends none
-// (dev server, mock mode, hosted demo, older server), the build's values stay.
+// (dev server, mock mode, older server), the build's values stay. The hosted
+// demo sets its own (applyHostedDemo).
 
 export type Instance = 'production' | 'test' | 'demo'
 
@@ -16,7 +17,7 @@ export interface RuntimeConfig {
   instance: Instance
   /** optional text shown in the app bar, e.g. the site name */
   label?: string
-  /** demo instances (and the hosted demo) only */
+  /** demo instances only */
   demoLogins?: DemoLogins
 }
 
@@ -57,12 +58,6 @@ export const parseDemoLogins = (value: unknown): DemoLogins | undefined => {
   return { usernames: usernames.map((name) => name.trim()), password }
 }
 
-/** The hosted demo has no server to ask: it supplies its logins itself. */
-export const setDemoLogins = (logins: DemoLogins): RuntimeConfig => {
-  current = { ...current, demoLogins: parseDemoLogins(logins) }
-  return current
-}
-
 export const getDemoLogins = (): DemoLogins | undefined => current.demoLogins
 
 /** Merge what the server sent over the build's defaults. */
@@ -89,6 +84,16 @@ export const DEMO_TITLE_PREFIX = 'DEMO'
 
 export const documentTitle = (base: string, config = current): string =>
   config.instance === 'demo' ? `${DEMO_TITLE_PREFIX} - ${base}` : base
+
+/**
+ * The hosted demo (VITE_DEMO) has no server to ask: it is a demo instance,
+ * as the container's demo mode is, with its own logins.
+ */
+export const applyHostedDemo = (demoLogins: DemoLogins): RuntimeConfig => {
+  applyRuntimeConfig({ instance: 'demo', demoLogins })
+  document.title = documentTitle(document.title)
+  return current
+}
 
 /** Fetch the server's settings. Never throws: on any failure, keep defaults. */
 export const loadRuntimeConfig = async (): Promise<RuntimeConfig> => {

@@ -1,4 +1,5 @@
 import {
+  applyHostedDemo,
   applyRuntimeConfig,
   buildDefaults,
   documentTitle,
@@ -7,7 +8,6 @@ import {
   isDemoInstance,
   loadRuntimeConfig,
   parseDemoLogins,
-  setDemoLogins,
   usesTestTheme
 } from './runtime-config'
 
@@ -117,10 +117,15 @@ describe('runtime config', () => {
       expect(getDemoLogins()).toBeUndefined()
     })
 
-    it('can be set by the hosted demo, which has no server', () => {
-      setDemoLogins({ usernames: ['demo'], password: 'demo' })
-      expect(getDemoLogins()).toEqual({ usernames: ['demo'], password: 'demo' })
-      expect(getRuntimeConfig().instance).toBe('production')
+    it('make the hosted demo a demo instance', () => {
+      document.title = 'VAL'
+      applyHostedDemo({ usernames: ['demo'], password: 'demo' })
+      expect(getRuntimeConfig()).toEqual({
+        instance: 'demo',
+        demoLogins: { usernames: ['demo'], password: 'demo' }
+      })
+      expect(usesTestTheme()).toBe(true)
+      expect(document.title).toBe('DEMO - VAL')
     })
   })
 })

@@ -5,9 +5,9 @@ import './index.css'
 import NotificationContext from './context/NotificationContext'
 import DemoBanner, { DEMO_BANNER_HEIGHT } from './components/DemoBanner'
 import {
+  applyHostedDemo,
   isDemoInstance,
-  loadRuntimeConfig,
-  setDemoLogins
+  loadRuntimeConfig
 } from './utils/runtime-config'
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
@@ -31,7 +31,8 @@ if (process.env.VITE_DEMO) {
   import('./demo')
     .then(async ({ startDemoBackend, demoLogins }) => {
       await startDemoBackend()
-      setDemoLogins(demoLogins)
+      // demo theme, banner, tab title and logins, as the container's demo mode
+      applyHostedDemo(demoLogins)
       render()
     })
     .catch((error: Error) => {

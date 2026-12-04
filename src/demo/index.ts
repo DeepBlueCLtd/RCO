@@ -10,7 +10,7 @@ import axios, {
   type InternalAxiosRequestConfig
 } from 'axios'
 import initSqlJs from 'sql.js'
-import { seedDemoUsers } from './seed'
+import { markDemoReports, seedDemoUsers } from './seed'
 import { DEMO_PASSWORD, DEMO_USERS } from './credentials'
 import { type DemoLogins } from '../utils/runtime-config'
 import {
@@ -105,6 +105,7 @@ export const startDemoBackend = async (): Promise<void> => {
   ])
   const db = new SQL.Database(dbFile)
   seedDemoUsers(db)
+  markDemoReports(db)
   axios.defaults.adapter = demoAdapter(
     createSoulEmulator(db, tabSessionStore())
   )
