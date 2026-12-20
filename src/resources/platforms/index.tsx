@@ -30,7 +30,11 @@ const PlatformForm = ({ isEdit }: { isEdit?: boolean }): React.ReactElement => {
       defaultValues={defaultValues}
       resolver={yupResolver(schema)}
       toolbar={<EditToolBar />}>
-      <Typography variant='h6' fontWeight='bold'>
+      <Typography
+        variant='h6'
+        sx={{
+          fontWeight: 'bold'
+        }}>
         {pageTitle}
       </Typography>
       <TextInput source='name' variant='outlined' sx={{ width: '100%' }} />

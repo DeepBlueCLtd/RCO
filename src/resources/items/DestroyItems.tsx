@@ -104,7 +104,10 @@ export default function DestroyItems(props: Props): React.ReactElement {
       </Typography>
       <Box>
         {items.length === 0 ? (
-          <Typography marginY={3}>
+          <Typography
+            sx={{
+              marginY: 3
+            }}>
             Please create the destruction before destroying items
           </Typography>
         ) : (

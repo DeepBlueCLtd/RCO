@@ -38,7 +38,11 @@ export default function RefTableFieldWithLabel<
 
   return (
     <Box>
-      <Typography fontWeight='bold' sx={{ minWidth: '300px' }}>
+      <Typography
+        sx={{
+          fontWeight: 'bold',
+          minWidth: '300px'
+        }}>
         {label}
       </Typography>
       <>

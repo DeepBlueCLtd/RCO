@@ -37,7 +37,11 @@ export default function AddressForm(props: Props): React.ReactElement {
       defaultValues={defaultValues}
       resource={R_ADDRESSES}
       toolbar={isEdit ?? create ? <EditToolBar /> : false}>
-      <Typography variant='h6' fontWeight='bold'>
+      <Typography
+        variant='h6'
+        sx={{
+          fontWeight: 'bold'
+        }}>
         {formTitle}
       </Typography>
       <TextInput sx={sx} disabled={show} multiline source='fullAddress' />

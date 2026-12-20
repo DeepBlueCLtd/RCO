@@ -75,22 +75,45 @@ export default function ReferenceData(): React.ReactElement {
   return (
     <div>
       <h1></h1>
-      <Box display='flex' flexWrap='wrap' gap='20px' padding='20px'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '20px',
+          padding: '20px'
+        }}>
         {mainReferenceRoutes.map((route) => (
           <CardWithNavigation key={route.title} {...route} />
         ))}
       </Box>
 
-      <Box display='flex' flexWrap='wrap' gap='20px' padding='20px'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '20px',
+          padding: '20px'
+        }}>
         {rarelyUsedRoutes.map((route) => (
           <CardWithNavigation isRarelyUsed key={route.title} {...route} />
         ))}
       </Box>
 
-      <Typography padding='20px' sx={{ fontWeight: '600', fontSize: '18px' }}>
+      <Typography
+        sx={{
+          padding: '20px',
+          fontWeight: '600',
+          fontSize: '18px'
+        }}>
         Maintainers Only
       </Typography>
-      <Box display='flex' flexWrap='wrap' gap='20px' padding='20px'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '20px',
+          padding: '20px'
+        }}>
         {rarelyThirdRowUsedRoutes.map((route) => (
           <CardWithNavigation isRarelyUsed key={route.title} {...route} />
         ))}

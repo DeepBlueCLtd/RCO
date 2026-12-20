@@ -87,7 +87,11 @@ const ChangeId = ({ handleClose, name }: Props): React.ReactElement => {
         Changing the Id of a row that is in use in VAL may silently fail. Please
         check the displayed value.
       </Typography>
-      <FlexBox marginTop='20px' justifyContent='center'>
+      <FlexBox
+        sx={{
+          marginTop: '20px',
+          justifyContent: 'center'
+        }}>
         <Button
           variant='contained'
           onClick={onSave}
@@ -220,11 +224,18 @@ const FormContent = ({
   const pageTitle = isEdit ? `Edit ${resourceName}` : `Add new ${resourceName}`
   return (
     <>
-      <Typography variant='h6' fontWeight='bold'>
+      <Typography
+        variant='h6'
+        sx={{
+          fontWeight: 'bold'
+        }}>
         {pageTitle}
       </Typography>
       {resourcesWithListPage.includes(validName) && (
-        <FlexBox justifyContent='end'>
+        <FlexBox
+          sx={{
+            justifyContent: 'end'
+          }}>
           <TextInput source='id' variant='outlined' sx={{ width: '100%' }} />
           <Typography
             sx={{ fontWeight: '300', fontSize: '16px', color: 'red' }}>

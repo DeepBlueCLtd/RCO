@@ -4,21 +4,21 @@ import {
   LocalizationProvider,
   type DatePickerProps
 } from '@mui/x-date-pickers'
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFnsV3'
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import dayjs from 'dayjs'
 import { useMemo, useState, useEffect } from 'react'
 import { type TextInputProps, useInput } from 'react-admin'
 
 type Props = Omit<TextInputProps, 'format'> & {
   format?: string
-  dataPickerProps?: DatePickerProps<Date>
+  dataPickerProps?: DatePickerProps
 }
 
 const errorSx: SxProps<Theme> = (theme) => ({
   '& label': {
     color: theme.palette.error.main
   },
-  '& .MuiInputBase-root::before': {
+  '& .MuiPickersInputBase-root::before': {
     borderBottom: `1px solid ${theme.palette.error.main}`
   }
 })
@@ -67,7 +67,12 @@ export default function DatePicker(props: Props): React.ReactElement {
   }
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <Box display='flex' flexDirection='column' width='100%'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%'
+        }}>
         <MuiDatePicker
           sx={
             typeof errorMessage === 'string' && errorMessage !== ''
@@ -75,6 +80,9 @@ export default function DatePicker(props: Props): React.ReactElement {
               : undefined
           }
           onError={onError}
+          // pickers 9 draw their own field, which ignores the theme's
+          // filled TextField default
+          slotProps={{ textField: { variant: 'filled' } }}
           {...dataPickerProps}
           value={value}
           onChange={handleOnchange}

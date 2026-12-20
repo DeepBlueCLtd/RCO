@@ -51,13 +51,26 @@ export default function Printable(
 
   return (
     <Modal sx={style} hideBackdrop className='printable' {...rest}>
-      <Box width='100%' height='100%' display='flex' flexDirection='column'>
+      <Box
+        sx={{
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column'
+        }}>
         <Box
-          display='flex'
-          justifyContent='center'
-          marginBottom='10px'
-          position='relative'>
-          <Box position='absolute' top='10px' right='10px'>
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            marginBottom: '10px',
+            position: 'relative'
+          }}>
+          <Box
+            sx={{
+              position: 'absolute',
+              top: '10px',
+              right: '10px'
+            }}>
             <IconButton onClick={handleClose}>
               <Close />
             </IconButton>
@@ -66,8 +79,10 @@ export default function Printable(
         <Box sx={{ padding: '30px', overflowY: 'auto' }}>{children}</Box>
         <FlexBox
           className='noprint'
-          marginBottom='20px'
-          justifyContent='center'>
+          sx={{
+            marginBottom: '20px',
+            justifyContent: 'center'
+          }}>
           <Button variant='contained' onClick={handlePrint}>
             Print
           </Button>

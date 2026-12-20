@@ -181,7 +181,11 @@ export default function DestructionForm(props: Props): React.ReactElement {
       toolbar={<DestructionFormToolbar isEdit={isEdit} />}
       resolver={yupResolver(schema)}
       onSubmit={handleSubmit as any}>
-      <Typography variant='h6' fontWeight='bold'>
+      <Typography
+        variant='h6'
+        sx={{
+          fontWeight: 'bold'
+        }}>
         {pageTitle}
       </Typography>
       {isEdit && (

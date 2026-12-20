@@ -44,7 +44,12 @@ const ShowForm = ({ setRecord }: ShowFormProps): React.ReactElement => {
 
   return (
     <Box sx={{ padding: '10px', flex: 2 }}>
-      <Typography variant='h5' fontWeight='bold' sx={{ padding: '15px' }}>
+      <Typography
+        variant='h5'
+        sx={{
+          fontWeight: 'bold',
+          padding: '15px'
+        }}>
         <constants.ICON_ITEM /> {pageTitle}
       </Typography>
       <Form>
@@ -396,7 +401,12 @@ export default function ItemShow(): React.ReactElement {
     <Show
       resource={constants.R_ITEMS}
       actions={record !== undefined && <ItemShowActions record={record} />}>
-      <FlexBox columnGap={0} padding='10px' alignItems='start'>
+      <FlexBox
+        sx={{
+          columnGap: 0,
+          padding: '10px',
+          alignItems: 'start'
+        }}>
         <ShowForm setRecord={setRecord} />
         <ItemHistory />
       </FlexBox>

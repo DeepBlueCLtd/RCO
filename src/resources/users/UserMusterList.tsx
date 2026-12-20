@@ -29,7 +29,7 @@ interface CompositeFieldProps {
   label: string
 }
 
-const style = { fontSize: '12px' }
+const style = { sx: { fontSize: '12px' } }
 
 const CompositeField = (props: CompositeFieldProps): React.ReactElement => {
   const { label } = props
@@ -60,7 +60,13 @@ const CompositeField = (props: CompositeFieldProps): React.ReactElement => {
 const Title = (): React.ReactElement => {
   const record = useRecordContext<_Users>()
   return (
-    <Typography fontSize='18px' variant='h4' textAlign='center' margin='10px'>
+    <Typography
+      variant='h4'
+      sx={{
+        fontSize: '18px',
+        textAlign: 'center',
+        margin: '10px'
+      }}>
       VAL - Loans to {record?.name}
     </Typography>
   )
@@ -85,7 +91,11 @@ export default function UserMusterList<T extends _Users>(
                   <Header configData={configData} />
                 </TableHead>
 
-                <Box padding={'20px'} key={index}>
+                <Box
+                  key={index}
+                  sx={{
+                    padding: '20px'
+                  }}>
                   <Show<T>
                     component={'div'}
                     id={userId}
@@ -93,10 +103,12 @@ export default function UserMusterList<T extends _Users>(
                     actions={false}>
                     <Title />
                     <Typography
-                      fontSize='16px'
                       variant='h5'
-                      textAlign='center'
-                      margin='10px'>
+                      sx={{
+                        fontSize: '16px',
+                        textAlign: 'center',
+                        margin: '10px'
+                      }}>
                       {
                         <Count
                           resource={constants.R_ITEMS}

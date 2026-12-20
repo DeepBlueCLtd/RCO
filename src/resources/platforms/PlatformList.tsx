@@ -67,7 +67,12 @@ export default function PlatformList(props: Props): React.ReactElement {
       perPage={25}
       filters={filters}
       resource='platform'>
-      <Typography variant='h5' fontWeight={'bold'} style={{ padding: ' 15px' }}>
+      <Typography
+        variant='h5'
+        style={{ padding: ' 15px' }}
+        sx={{
+          fontWeight: 'bold'
+        }}>
         Platforms
       </Typography>
       <Datagrid rowClick='show' bulkActionButtons={false}>

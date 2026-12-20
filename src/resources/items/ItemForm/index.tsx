@@ -125,23 +125,30 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
           disabled
           sx={{ margin: '16px' }}
           defaultValue={batch?.batchNumber}
-          InputProps={{
-            sx: {
-              padding: '13px',
-              '& input': {
-                padding: 0,
-                lineHeight: 1
-              }
-            },
-            endAdornment: (
-              <InputAdornment position='end'>
-                <Save />
-              </InputAdornment>
-            )
+          slotProps={{
+            input: {
+              sx: {
+                padding: '13px',
+                '& input': {
+                  padding: 0,
+                  lineHeight: 1
+                }
+              },
+              endAdornment: (
+                <InputAdornment position='end'>
+                  <Save />
+                </InputAdornment>
+              )
+            }
           }}
         />
       )}
-      <Typography variant='h5' fontWeight='bold' sx={{ padding: '0 15px' }}>
+      <Typography
+        variant='h5'
+        sx={{
+          fontWeight: 'bold',
+          padding: '0 15px'
+        }}>
         <constants.ICON_ITEM /> {pageTitle}
       </Typography>
       <SimpleForm

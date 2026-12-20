@@ -31,10 +31,10 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@hookform/resolvers": "~3.0.1",
-    "@mui/icons-material": "^5.18.0",
-    "@mui/material": "^5.18.0",
-    "@mui/system": "^5.18.0",
-    "@mui/x-date-pickers": "^6.20.2",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@mui/system": "^9.6.0",
+    "@mui/x-date-pickers": "^9.20.0",
     "@types/bcryptjs": "^2.4.3",
     "axios": "^1.4.0",
     "bcryptjs": "^2.4.3",
@@ -132,7 +132,7 @@
   "resolutions": {
     "react-router": "6.30.6",
     "react-router-dom": "6.30.6",
-    "@mui/material": "5.18.0",
-    "@mui/icons-material": "5.18.0"
+    "@mui/material": "9.6.0",
+    "@mui/icons-material": "9.6.0"
   }
 }

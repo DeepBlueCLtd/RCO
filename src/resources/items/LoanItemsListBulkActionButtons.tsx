@@ -174,7 +174,10 @@ function LoanItemsReturn(props: LoanItemsModalProps): React.ReactElement {
   return (
     <Box>
       <Typography variant='h6'>{label}</Typography>
-      <FlexBox marginTop={4}>
+      <FlexBox
+        sx={{
+          marginTop: 4
+        }}>
         <Button
           variant='contained'
           color='primary'

@@ -256,12 +256,20 @@ const MyAppBar = (props: AppBarProps): React.ReactElement => {
           }}
         />
       </span>
-      <Box flex={1} />
+      <Box
+        sx={{
+          flex: 1
+        }}
+      />
       {title}
       {label !== undefined && (
         <span style={{ marginLeft: '0.5em' }}>{label}</span>
       )}
-      <Box flex={1} />
+      <Box
+        sx={{
+          flex: 1
+        }}
+      />
     </AppBar>
   )
 }

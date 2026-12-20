@@ -26,7 +26,11 @@ export default function RemarksBox(props: Props): React.ReactElement {
   return (
     <Modal open={open}>
       <Box sx={style}>
-        <Typography fontSize={20} fontWeight={500}>
+        <Typography
+          sx={{
+            fontSize: 20,
+            fontWeight: 500
+          }}>
           {title}
         </Typography>
         <TextInput

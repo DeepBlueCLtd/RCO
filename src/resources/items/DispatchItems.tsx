@@ -100,7 +100,10 @@ export default function DispatchItems(props: Props): React.ReactElement {
       <Typography variant='h6'>{ids.length} items added to Dispatch</Typography>
       <Box>
         {items.length === 0 ? (
-          <Typography marginY={3}>
+          <Typography
+            sx={{
+              marginY: 3
+            }}>
             Please create the dispatch before dispatching items
           </Typography>
         ) : (

@@ -97,7 +97,12 @@ export default function BatchShow(): React.ReactElement {
 
   return (
     <Show actions={<ShowActions />}>
-      <Typography variant='h5' fontWeight='bold' sx={{ padding: '15px' }}>
+      <Typography
+        variant='h5'
+        sx={{
+          fontWeight: 'bold',
+          padding: '15px'
+        }}>
         <constants.ICON_BATCH /> {pageTitle}
       </Typography>
       <TabbedShowLayout sx={{ paddingBottom: '4px' }}>

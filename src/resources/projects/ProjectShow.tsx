@@ -35,7 +35,13 @@ export const ValueField = ({
   sx?: SxProps<Theme>
 }): React.ReactElement => {
   return (
-    <Typography fontWeight='bold' sx={sx}>
+    <Typography
+      sx={[
+        {
+          fontWeight: 'bold'
+        },
+        ...(Array.isArray(sx) ? sx : [sx])
+      ]}>
       {label}: {children}
     </Typography>
   )
@@ -81,7 +87,12 @@ export default function ProjectShow(): React.ReactElement {
 
   return (
     <Show actions={<Actions />}>
-      <Typography variant='h5' fontWeight='bold' sx={{ padding: '15px' }}>
+      <Typography
+        variant='h5'
+        sx={{
+          fontWeight: 'bold',
+          padding: '15px'
+        }}>
         <constants.ICON_PROJECT /> {pageTitle}
       </Typography>
       <Card>

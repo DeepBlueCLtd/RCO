@@ -128,8 +128,16 @@ const Footer = (props: FooterProps): React.ReactElement => {
   return (
     <>
       {user && rolesThatCanCreateReceiptNote.includes(user.userRole) ? (
-        <FlexBox flexDirection='column' gap='6px' marginBottom='20px'>
-          <FlexBox justifyContent='space-around'>
+        <FlexBox
+          sx={{
+            flexDirection: 'column',
+            gap: '6px',
+            marginBottom: '20px'
+          }}>
+          <FlexBox
+            sx={{
+              justifyContent: 'space-around'
+            }}>
             <Button
               variant='outlined'
               label='Print Receipt'
@@ -155,7 +163,10 @@ const Footer = (props: FooterProps): React.ReactElement => {
             )}
           </FlexBox>
           {dispatched && !receiptReceived && (
-            <FlexBox justifyContent='space-around'>
+            <FlexBox
+              sx={{
+                justifyContent: 'space-around'
+              }}>
               <Tooltip title='Last Hastener Sent Date is updated automatically when hastener is printed'>
                 <span>
                   <Button
@@ -252,7 +263,10 @@ export default function DispatchShow(): React.ReactElement {
   }
 
   return (
-    <FlexBox alignItems={'flex-start'}>
+    <FlexBox
+      sx={{
+        alignItems: 'flex-start'
+      }}>
       <Box component='fieldset' style={{ width: '500px', padding: '0 15px' }}>
         <legend>
           <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>

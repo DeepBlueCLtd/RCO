@@ -71,14 +71,24 @@ export default function DispatchForm(props: Props): React.ReactElement {
     <SimpleForm
       toolbar={showForm ? false : <EditToolbar />}
       resolver={yupResolver(schema)}>
-      <Typography variant='h6' fontWeight='bold'>
+      <Typography
+        variant='h6'
+        sx={{
+          fontWeight: 'bold'
+        }}>
         {pageTitle}
       </Typography>
 
-      <FlexBox flexDirection={showForm ? 'row' : 'column'}>
+      <FlexBox
+        sx={{
+          flexDirection: showForm ? 'row' : 'column'
+        }}>
         <TextInput sx={sx} disabled={show} source='toName' />
       </FlexBox>
-      <FlexBox flexDirection={showForm ? 'row' : 'column'}>
+      <FlexBox
+        sx={{
+          flexDirection: showForm ? 'row' : 'column'
+        }}>
         <SourceInput
           source='toAddress'
           filter={{ active: true }}

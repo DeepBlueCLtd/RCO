@@ -16,7 +16,11 @@ export default function Confirm(props: Props): React.ReactElement {
     <Dialog open={open} onClose={onClose}>
       <DialogContent>{children}</DialogContent>
       <DialogActions>
-        <FlexBox justifyContent='end' padding={1}>
+        <FlexBox
+          sx={{
+            justifyContent: 'end',
+            padding: 1
+          }}>
           <Button variant='outlined' autoFocus onClick={onClose}>
             Cancel
           </Button>

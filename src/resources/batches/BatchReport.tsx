@@ -15,13 +15,25 @@ export default function BatchReport(props: Props): React.ReactElement {
   const configData = useConfigData()
 
   return (
-    <Box padding={'20px'}>
-      <Typography variant='h4' textAlign='center' margin='10px'>
+    <Box
+      sx={{
+        padding: '20px'
+      }}>
+      <Typography
+        variant='h4'
+        sx={{
+          textAlign: 'center',
+          margin: '10px'
+        }}>
         Batch Report
       </Typography>
 
       <Show actions={false} resource={constants.R_BATCHES} id={batch}>
-        <Typography variant='h6' margin='16px'>
+        <Typography
+          variant='h6'
+          sx={{
+            margin: '16px'
+          }}>
           Batch details:
         </Typography>
         <SimpleShowLayout>
