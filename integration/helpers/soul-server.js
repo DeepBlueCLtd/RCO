@@ -126,7 +126,8 @@ const waitForServer = async (baseUrl, child, getLog, timeoutMs = 15000) => {
  * `extensions`: '_devExtensions' (default) or '_extensions', the production
  * set, which also serves the built frontend from dist/; `env`: extra
  * environment variables; `dbDirFromEnv`: run soul in an empty directory and
- * give the databases through RCO_DB_DIR (as the container image does).
+ * give the databases through RCO_DB_DIR (as the container image does);
+ * `mainDb`: the file in db/ to serve as RCO2.sqlite (e.g. 'RCO2-large.sqlite').
  * @returns {Promise<{baseUrl, ids, dbPath, workDir, stop}>}
  */
 const startSoul = async ({
@@ -136,14 +137,18 @@ const startSoul = async ({
   cors,
   extensions = '_devExtensions',
   env: extraEnv = {},
-  dbDirFromEnv = false
+  dbDirFromEnv = false,
+  mainDb = 'RCO2.sqlite'
 } = {}) => {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rco-it-'))
   fs.mkdirSync(path.join(workDir, 'db'))
-  for (const file of ['RCO2.sqlite', 'Security.sqlite']) {
+  for (const [from, to] of [
+    [mainDb, 'RCO2.sqlite'],
+    ['Security.sqlite', 'Security.sqlite']
+  ]) {
     fs.copyFileSync(
-      path.join(REPO_ROOT, 'db', file),
-      path.join(workDir, 'db', file)
+      path.join(REPO_ROOT, 'db', from),
+      path.join(workDir, 'db', to)
     )
   }
   const dbPath = path.join(workDir, 'db', 'RCO2.sqlite')
