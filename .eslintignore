@@ -1,5 +1,5 @@
 dist
-vite.config.ts
+vite.config.mts
 e2e
 playwright.config.ts
 _extensions

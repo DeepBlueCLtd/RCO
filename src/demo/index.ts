@@ -85,7 +85,7 @@ export const demoAdapter = (
   }
 }
 
-// served next to index.html by the val-demo-files plugin (vite.config.ts)
+// served next to index.html by the val-demo-files plugin (vite.config.mts)
 const demoFile = (name: string): string => `demo-data/${name}`
 
 /** Shown on the login page (src/pages/Login.tsx). */

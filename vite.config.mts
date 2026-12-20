@@ -1,11 +1,34 @@
 import react from '@vitejs/plugin-react'
-import preval from 'vite-plugin-babel-macros'
-import EnvironmentPlugin from 'vite-plugin-environment'
 import dotenv from 'dotenv'
 import fs from 'node:fs'
-import { type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 dotenv.config()
+
+// process.env values the app reads, from the environment or .env files.
+// Unset ones are null. NODE_ENV is set by Vite itself.
+const APP_ENV = [
+  'VITE_KEY',
+  'VITE_APP_VERSION',
+  'VITE_DATA_VERSION',
+  'MOCK',
+  'VITE_DEMO',
+  'VAL_TEST'
+]
+
+const appEnv = (mode: string): Record<string, string> => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return Object.fromEntries(
+    APP_ENV.map((key) => [
+      `process.env.${key}`,
+      JSON.stringify(env[key] ?? null)
+    ])
+  )
+}
+
+// Shown in the footer (components/Layout/Footer.tsx)
+const buildDate = (): string =>
+  new Date().toISOString().slice(0, 19).replace('T', ' ')
 
 // Hosted demo only (VITE_DEMO, see src/demo/): the in-browser backend needs
 // the SQLite engine and the development database, served next to the app.
@@ -42,20 +65,14 @@ const demoFiles = (): Plugin => ({
   }
 })
 
-// https://vitejs.dev/config/
-export default {
-  plugins: [
-    react(),
-    preval(),
-    EnvironmentPlugin({
-      VITE_KEY: null,
-      VITE_APP_VERSION: null,
-      VITE_DATA_VERSION: null,
-      MOCK: null,
-      VITE_DEMO: null,
-      VAL_TEST: null
-    }),
-    ...(process.env.VITE_DEMO ? [demoFiles()] : [])
-  ],
+// https://vite.dev/config/
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), ...(process.env.VITE_DEMO ? [demoFiles()] : [])],
+  define: {
+    ...appEnv(mode),
+    VAL_BUILD_DATE: JSON.stringify(buildDate())
+  },
+  // only the app: not the HTML of local e2e and coverage reports
+  optimizeDeps: { entries: ['index.html'] },
   base: './'
-}
+}))
