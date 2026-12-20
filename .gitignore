@@ -31,3 +31,9 @@ playwright-report/
 coverage-e2e
 .gh-pages-work
 *.tsbuildinfo
+
+# personal editor and tool settings
+.claude/settings.local.json
+.vscode/settings.json
+db/.dbeaver/
+db/.project

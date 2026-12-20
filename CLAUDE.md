@@ -37,7 +37,15 @@ with role-based access control and comprehensive audit logging.
   - Uses SQLite database at `./db/RCO2.sqlite`
   - Requires `.env` file with `TOKEN_SECRET`
   - Default port: 8000 (configurable via `PORT` env var)
-- `yarn serve:large` - Serve with large test database
+- `yarn serve:large` - Serve with large test database (schema out of date,
+  see issue #1202)
+
+### Heroku (`main-rco`)
+
+The Heroku app `main-rco` deploys this repo: the Node buildpack runs
+`yarn build`, then `Procfile` runs `yarn serve $PORT`. It serves the committed
+`db/RCO2.sqlite` and reads the committed `.env`, so keep `Procfile` and `.env`
+tracked; set `TOKEN_SECRET` as a Heroku config var, not in `.env`.
 
 ### Testing
 
