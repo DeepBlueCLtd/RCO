@@ -31,7 +31,10 @@ const listSources = (dir) =>
     return /\.tsx?$/.test(entry.name) ? [file] : []
   })
 
-const isAppSource = (file) => !EXCLUDE.some((re) => re.test(file))
+// Only TypeScript: Vite also serves assets as modules (app-icon.png?import),
+// whose report pages get a '?' in their name, which artifact uploads refuse
+const isAppSource = (file) =>
+  /\.tsx?$/.test(file) && !EXCLUDE.some((re) => re.test(file))
 
 const inlineSourceMap = (source) => {
   const match =
