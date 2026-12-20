@@ -40,7 +40,7 @@ import * as constants from './constants'
 import platforms from './resources/platforms'
 import vaultlocations from './resources/vault-locations'
 import loadDefaultData from './utils/init-data'
-import { type FilterType } from './resources/audit/AuditList'
+import type { FilterType } from './resources/audit/AuditList'
 import { canAccess } from './providers/authProvider/permissions'
 import { protectedRoutes } from './hooks/useCanAccess'
 import addresses from './resources/addresses'
@@ -120,9 +120,9 @@ function App(): React.ReactElement {
     removeUserToken()
   }
   const handleOnAction = (): void => {
-    reset()
+    idleTimer.reset()
   }
-  const { reset } = useIdleTimer({
+  const idleTimer = useIdleTimer({
     timeout: 1000 * 60 * 60,
     onIdle: handleOnIdle,
     onActive: handleOnAction
@@ -219,11 +219,7 @@ function App(): React.ReactElement {
 
   const onSubmit = async (data: PasswordForm): Promise<void> => {
     const { newPassword } = data
-    if (
-      dataProvider !== undefined &&
-      authProvider !== undefined &&
-      authProvider.getIdentity
-    ) {
+    if (dataProvider !== undefined && authProvider?.getIdentity) {
       const user = await authProvider.getIdentity()
 
       try {
@@ -325,7 +321,7 @@ function App(): React.ReactElement {
 
   useEffect(() => {
     const fetchUserId = async (): Promise<void> => {
-      if (dataProvider && authProvider && authProvider.getIdentity) {
+      if (dataProvider && authProvider?.getIdentity) {
         const user = await authProvider.getIdentity()
         if (user) {
           const {

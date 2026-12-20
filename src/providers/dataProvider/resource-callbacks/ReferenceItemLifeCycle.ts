@@ -1,20 +1,16 @@
 import { AuditType } from '../../../utils/activity-types'
-import {
-  type CreateResult,
-  type ResourceCallbacks,
-  type UpdateParams
-} from 'ra-core'
+import type { CreateResult, ResourceCallbacks, UpdateParams } from 'ra-core'
 import {
   auditForUpdatedChanges,
   type AuditFunctionType
 } from '../dataprovider-utils'
-import { type ResourceTypes } from '../../../constants'
+import type { ResourceTypes } from '../../../constants'
 
 export default (
   audit: AuditFunctionType,
   resource: ResourceTypes,
   securityRelated?: (record: UpdateParams<RCOResource>) => boolean
-): ResourceCallbacks<any> => ({
+): ResourceCallbacks => ({
   resource,
   afterCreate: async (record: CreateResult<RCOResource>) => {
     await audit({

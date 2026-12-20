@@ -1,4 +1,4 @@
-import { type CreateResult, type ResourceCallbacks } from 'ra-core'
+import type { CreateResult, ResourceCallbacks } from 'ra-core'
 
 import {
   withCreatedByAt,
@@ -7,9 +7,9 @@ import {
 } from '../dataprovider-utils'
 import { AuditType } from '../../../utils/activity-types'
 import { R_DESTRUCTION } from '../../../constants'
-import { type DataProvider, type CreateParams } from 'react-admin'
+import type { DataProvider, CreateParams } from 'react-admin'
 
-export default (audit: AuditFunctionType): ResourceCallbacks<any> => ({
+export default (audit: AuditFunctionType): ResourceCallbacks => ({
   resource: R_DESTRUCTION,
   beforeCreate: async (record: CreateParams<Destruction>) => {
     return withCreatedByAt(record)

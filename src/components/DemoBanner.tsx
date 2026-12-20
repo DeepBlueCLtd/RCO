@@ -1,4 +1,4 @@
-import { type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 
 export const DEMO_BANNER_TEXT = 'DEMO DATA — not for operational use'
 export const DEMO_BANNER_HEIGHT = 32

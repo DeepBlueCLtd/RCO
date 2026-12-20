@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon'
 import { DateField, useRecordContext } from 'react-admin'
 import { DATE_FORMAT } from '../constants'
-import { type Theme } from '@mui/material'
+import type { Theme } from '@mui/material'
 
 interface Props {
   source: string

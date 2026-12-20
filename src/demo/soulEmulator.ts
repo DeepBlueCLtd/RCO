@@ -11,7 +11,7 @@
 // Not emulated: token expiry, refresh-token revocation, websockets, and the
 // table-management endpoints (/api/tables without /rows), which RCO never calls.
 import bcrypt from 'bcryptjs'
-import { type Database, type SqlValue } from 'sql.js'
+import type { Database, SqlValue } from 'sql.js'
 import { common as passwordSchema } from '../utils/password-validation.schema'
 
 export interface EmulatorRequest {
@@ -83,7 +83,10 @@ const section = (body: unknown, key?: string): Fields => {
 }
 
 const text = (value: unknown): string =>
-  typeof value === 'string' ? value : String(value ?? '')
+  typeof value === 'string'
+    ? value
+    : // eslint-disable-next-line @typescript-eslint/no-base-to-string -- as soul does
+      String(value ?? '')
 
 const toBoolean = (value: unknown): boolean =>
   value === true ||

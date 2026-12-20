@@ -25,7 +25,8 @@ import * as constants from '../../constants'
 import CreatedByMeFilter from '../../components/CreatedByMeFilter'
 import { ItemAssetReport } from './ItemsReport'
 import { Box, Button, Modal } from '@mui/material'
-import React, { useEffect, useMemo, useState } from 'react'
+import type React from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import FlexBox from '../../components/FlexBox'
 import ChangeLocation from './ItemForm/ChangeLocation'
 import DateFilter, { ResetDateFilter } from '../../components/DateFilter'
@@ -374,31 +375,34 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
   }
 
   const removeFromDispatch = async (): Promise<void> => {
-    selectedIds.map(async (itemId) => {
-      const { data } = await dataProvider.getOne<Item>(constants.R_ITEMS, {
-        id: itemId
-      })
+    // not awaited, as before: the audit runs alongside the update
+    void Promise.all(
+      selectedIds.map(async (itemId) => {
+        const { data } = await dataProvider.getOne<Item>(constants.R_ITEMS, {
+          id: itemId
+        })
 
-      const auditData = {
-        activityType: AuditType.EDIT,
-        activityDetail: 'Item removed',
-        securityRelated: false,
-        // TODO: TAHA - the next line should be the id of the dispatch (not the item)
-        dataId: data.dispatchJob,
-        resource: constants.R_DISPATCH,
-        subjectId: itemId,
-        subjectResource: constants.R_ITEMS
-      }
-      await audit(auditData)
-      await audit({
-        ...auditData,
-        activityDetail: 'Dispatch Item removed',
-        resource: constants.R_ITEMS,
-        // TODO: TAHA - the subject for this is the dispatch id, and R_DISPATCH
-        subjectId: data.dispatchJob,
-        subjectResource: constants.R_DISPATCH
+        const auditData = {
+          activityType: AuditType.EDIT,
+          activityDetail: 'Item removed',
+          securityRelated: false,
+          // TODO: TAHA - the next line should be the id of the dispatch (not the item)
+          dataId: data.dispatchJob,
+          resource: constants.R_DISPATCH,
+          subjectId: itemId,
+          subjectResource: constants.R_ITEMS
+        }
+        await audit(auditData)
+        await audit({
+          ...auditData,
+          activityDetail: 'Dispatch Item removed',
+          resource: constants.R_ITEMS,
+          // TODO: TAHA - the subject for this is the dispatch id, and R_DISPATCH
+          subjectId: data.dispatchJob,
+          subjectResource: constants.R_DISPATCH
+        })
       })
-    })
+    )
 
     await dataProvider.updateMany<Item>(constants.R_ITEMS, {
       ids: selectedIds,
@@ -411,30 +415,33 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
   }
 
   const returnDispatchedItems = async (): Promise<void> => {
-    selectedIds.map(async (itemId) => {
-      const { data } = await dataProvider.getOne<Item>(constants.R_ITEMS, {
-        id: itemId
+    // not awaited, as before: the audit runs alongside the update
+    void Promise.all(
+      selectedIds.map(async (itemId) => {
+        const { data } = await dataProvider.getOne<Item>(constants.R_ITEMS, {
+          id: itemId
+        })
+        const auditData = {
+          activityType: AuditType.RETURN,
+          activityDetail: 'Item returned',
+          securityRelated: false,
+          dataId: data.dispatchJob,
+          resource: constants.R_DISPATCH,
+          subjectId: itemId,
+          subjectResource: constants.R_ITEMS
+        }
+        await audit(auditData)
+        await audit({
+          ...auditData,
+          activityType: AuditType.RETURN,
+          activityDetail: 'Dispatched Item returned',
+          resource: constants.R_ITEMS,
+          dataId: itemId,
+          subjectId: data.dispatchJob,
+          subjectResource: constants.R_DISPATCH
+        })
       })
-      const auditData = {
-        activityType: AuditType.RETURN,
-        activityDetail: 'Item returned',
-        securityRelated: false,
-        dataId: data.dispatchJob,
-        resource: constants.R_DISPATCH,
-        subjectId: itemId,
-        subjectResource: constants.R_ITEMS
-      }
-      await audit(auditData)
-      await audit({
-        ...auditData,
-        activityType: AuditType.RETURN,
-        activityDetail: 'Dispatched Item returned',
-        resource: constants.R_ITEMS,
-        dataId: itemId,
-        subjectId: data.dispatchJob,
-        subjectResource: constants.R_DISPATCH
-      })
-    })
+    )
 
     await dataProvider.updateMany<Item>(constants.R_ITEMS, {
       ids: selectedIds,
@@ -457,14 +464,18 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
       <>
         <Button
           disabled={!canReturn}
-          onClick={returnDispatchedItems as any}
+          onClick={() => {
+            void returnDispatchedItems()
+          }}
           size='small'
           variant='outlined'>
           Return
         </Button>
         {canRemove && (
           <Button
-            onClick={removeFromDispatch as any}
+            onClick={() => {
+              void removeFromDispatch()
+            }}
             size='small'
             variant='outlined'>
             Remove
@@ -687,10 +698,7 @@ export default function ItemList(
 
 interface Props {
   preferenceKey: string
-  bulkActionButtons:
-    | false
-    | React.ReactElement<any, string | React.JSXElementConstructor<any>>
-    | undefined
+  bulkActionButtons: false | React.ReactElement | undefined
   resource: string
   storeKey: string | false
   projectName?: string

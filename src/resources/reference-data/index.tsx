@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { Create, Edit, useRedirect } from 'react-admin'
 import ReferenceDataForm from './ReferenceDataForm'
 import * as constants from '../../constants'

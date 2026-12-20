@@ -12,7 +12,7 @@ import axios, {
 import initSqlJs from 'sql.js'
 import { markDemoReports, seedDemoUsers } from './seed'
 import { DEMO_PASSWORD, DEMO_USERS } from './credentials'
-import { type DemoLogins } from '../utils/runtime-config'
+import type { DemoLogins } from '../utils/runtime-config'
 import {
   createSoulEmulator,
   type Session,

@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import * as constants from '../constants'
 import { ICON_PROJECT, ICON_BATCH, ICON_DISPATCH } from '../constants'
 import Recent from '../components/Recent'

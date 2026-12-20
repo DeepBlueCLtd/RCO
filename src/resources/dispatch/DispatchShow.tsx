@@ -31,10 +31,7 @@ import DispatchReport from './DispatchReport'
 import HastenerReport from './HastenerReport'
 import HistoryButton from '../../components/HistoryButton'
 import { getUser } from '../../providers/authProvider'
-import {
-  executeDispatch,
-  type UpdateManyFunction
-} from './dispatch-operations'
+import { executeDispatch, type UpdateManyFunction } from './dispatch-operations'
 import {
   recordReceiptReceived,
   saveDispatchReportPrinted,
@@ -121,12 +118,7 @@ const Footer = (props: FooterProps): React.ReactElement => {
 
   const sendReceiptReceived = async (): Promise<void> => {
     if (!record) return
-    await recordReceiptReceived(
-      record.id,
-      record,
-      update,
-      notify
-    )
+    await recordReceiptReceived(record.id, record, update, notify)
     refresh()
   }
 
@@ -175,7 +167,9 @@ const Footer = (props: FooterProps): React.ReactElement => {
               <Button
                 variant='outlined'
                 label='Receipt Note Received'
-                onClick={sendReceiptReceived as any}
+                onClick={() => {
+                  void sendReceiptReceived()
+                }}
               />
             </FlexBox>
           )}
@@ -187,7 +181,9 @@ const Footer = (props: FooterProps): React.ReactElement => {
         onClose={() => {
           setOpen(false)
         }}
-        onOk={onConfirm as any}>
+        onOk={() => {
+          void onConfirm()
+        }}>
         <Typography>
           Are you sure{' '}
           <Count
@@ -211,11 +207,16 @@ export default function DispatchShow(): React.ReactElement {
   const audit = useAudit()
   const refresh = useRefresh()
   const { id } = useParams()
-  const { data: itemsAdded = [] as Item[] } = useGetList<Item>(constants.R_ITEMS, {
-    filter: { dispatchJob: id },
-    pagination: { page: 1, perPage: 1000 }
+  const { data: itemsAdded = [] as Item[] } = useGetList<Item>(
+    constants.R_ITEMS,
+    {
+      filter: { dispatchJob: id },
+      pagination: { page: 1, perPage: 1000 }
+    }
+  )
+  const { data: record } = useGetOne<Dispatch>(constants.R_DISPATCH, {
+    id: Number(id)
   })
-  const { data: record } = useGetOne<Dispatch>(constants.R_DISPATCH, { id: Number(id) })
 
   const handleOpen = (name: DestructionModal): void => {
     setOpen(name)
@@ -238,24 +239,14 @@ export default function DispatchShow(): React.ReactElement {
 
   const saveReportPrinted = (): void => {
     if (!record) return
-    saveDispatchReportPrinted(
-      record.id,
-      record,
-      update
-    )
+    saveDispatchReportPrinted(record.id, record, update)
       .then(console.log)
       .catch(console.error)
   }
 
   const saveHastenerPrintedCallback = async (): Promise<void> => {
     if (!record) return
-    await saveHastenerPrinted(
-      record.id,
-      record,
-      update,
-      audit,
-      notify
-    )
+    await saveHastenerPrinted(record.id, record, update, audit, notify)
     refresh()
   }
 

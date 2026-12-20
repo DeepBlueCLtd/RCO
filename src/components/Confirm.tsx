@@ -1,6 +1,6 @@
 import { Dialog, DialogActions, Button, DialogContent } from '@mui/material'
 import FlexBox from './FlexBox'
-import React from 'react'
+import type React from 'react'
 
 interface Props {
   onClose?: () => void

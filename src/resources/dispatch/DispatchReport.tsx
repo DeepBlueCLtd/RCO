@@ -1,5 +1,5 @@
 import Printable from '../../components/Printable'
-import { type DestructionModal } from './DispatchShow'
+import type { DestructionModal } from './DispatchShow'
 import ReportData from './ReportData'
 interface Props {
   open: boolean

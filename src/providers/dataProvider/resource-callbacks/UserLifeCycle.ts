@@ -5,17 +5,17 @@ import {
 } from '../dataprovider-utils'
 import { R_USERS } from '../../../constants'
 import { AuditType } from '../../../utils/activity-types'
-import {
-  type UpdateResult,
-  type CreateParams,
-  type ResourceCallbacks,
-  type UpdateParams
+import type {
+  UpdateResult,
+  CreateParams,
+  ResourceCallbacks,
+  UpdateParams
 } from 'react-admin'
 import { DateTime } from 'luxon'
 
 const lifeCycles = (
   audit: AuditFunctionType
-): Omit<ResourceCallbacks<any>, 'resource'> => {
+): Omit<ResourceCallbacks, 'resource'> => {
   let passwordAssigned = false
   return {
     beforeCreate: async (record: CreateParams<_Users>) => {
@@ -56,6 +56,6 @@ const lifeCycles = (
 
 const securityRelated = (): boolean => true
 
-export default (audit: AuditFunctionType): ResourceCallbacks<any> => {
+export default (audit: AuditFunctionType): ResourceCallbacks => {
   return extendLifeCycle(R_USERS, audit, securityRelated, lifeCycles(audit))
 }

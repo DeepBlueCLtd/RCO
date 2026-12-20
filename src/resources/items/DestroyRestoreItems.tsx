@@ -1,11 +1,10 @@
 import { Box, Button, Typography } from '@mui/material'
 import FlexBox from '../../components/FlexBox'
 import { useDataProvider, useNotify } from 'react-admin'
-import React from 'react'
+import type React from 'react'
 import useAudit from '../../hooks/useAudit'
 import {
   removeItemsFromDestruction,
-  type AuditFunction,
   type NotifyFunction,
   type DataProvider
 } from './item-operations'
@@ -41,7 +40,7 @@ export default function DestroyRestoreItems(props: Props): React.ReactElement {
       data,
       ids,
       dataProvider as DataProvider,
-      audit as AuditFunction,
+      audit,
       notify as NotifyFunction
     )
     successCallback()
@@ -53,7 +52,11 @@ export default function DestroyRestoreItems(props: Props): React.ReactElement {
         Remove {ids.length} items from destruction
       </Typography>
       <FlexBox>
-        <Button onClick={onRemove as any} variant='contained'>
+        <Button
+          onClick={() => {
+            void onRemove()
+          }}
+          variant='contained'>
           Remove
         </Button>
         <Button onClick={onClose} variant='outlined'>

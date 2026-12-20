@@ -1,7 +1,7 @@
 import * as constants from '../../../constants'
 import { describe, it, beforeAll } from '@jest/globals'
 import { getDataProvider } from '..'
-import { type DataProvider } from 'react-admin'
+import type { DataProvider } from 'react-admin'
 import { generateBatchId } from '../resource-callbacks/BatchLifeCycle'
 interface BatchType {
   data: Batch[]

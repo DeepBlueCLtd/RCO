@@ -1,10 +1,10 @@
-import { type Theme } from '@mui/material'
+import type { Theme } from '@mui/material'
 import { Show, type ShowProps, TextField } from 'react-admin'
-import { type ReactElement } from 'react'
-import { type SystemStyleObject } from '@mui/system'
+import type { ReactElement } from 'react'
+import type { SystemStyleObject } from '@mui/system'
 
 export const sx = (theme: Theme): SystemStyleObject<Theme> => {
-  const color: string = `${theme.palette.common.white} !important`
+  const color = `${theme.palette.common.white} !important`
 
   return {
     width: '150px',

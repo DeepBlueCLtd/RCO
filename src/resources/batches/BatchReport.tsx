@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material'
-import React from 'react'
+import type React from 'react'
 import { TextField, Show, SimpleShowLayout, DateField } from 'react-admin'
 import SourceField from '../../components/SourceField'
 import * as constants from '../../constants'

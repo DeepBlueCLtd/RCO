@@ -3,7 +3,7 @@ import Recent from './Recent'
 import * as constants from '../constants'
 import { DateField, type Identifier, useGetList } from 'react-admin'
 import HastenerSentField from './HastenerSentField'
-import { type SxProps } from '@mui/material'
+import type { SxProps } from '@mui/material'
 
 const rowStyle = (dispatch: Dispatch): SxProps => {
   const { dispatchedAt, lastHastenerSent, receiptReceived } = dispatch

@@ -1,5 +1,6 @@
-import React, { useMemo } from 'react'
-import { type Theme } from '@mui/material'
+import type React from 'react'
+import { useMemo } from 'react'
+import type { Theme } from '@mui/material'
 import { makeStyles } from '@mui/styles'
 import { Menu, MenuItemLink } from 'react-admin'
 import { LibraryBooks, Home } from '@mui/icons-material'

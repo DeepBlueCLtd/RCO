@@ -37,8 +37,8 @@ const getFilter = (value: Values, source: string, format: string): Filter[] => {
     return formattedDate
   }
 
-  const gteKeyName: string = `${source}_gte`
-  const lteKeyName: string = `${source}_lte`
+  const gteKeyName = `${source}_gte`
+  const lteKeyName = `${source}_lte`
 
   const resetTodayFilter: Filter = { key: source, value: undefined }
   const resetGTFilter: Filter = { key: gteKeyName, value: undefined }

@@ -7,7 +7,7 @@ import {
   Typography
 } from '@mui/material'
 import { makeStyles } from '@mui/styles'
-import React from 'react'
+import type React from 'react'
 import { type CreatePathParams, useCreatePath, useRedirect } from 'react-admin'
 import { useConfigData } from '../utils/useConfigData'
 
@@ -54,14 +54,14 @@ const CardWithNavigation = (
   const styles = useStyles()
   const redirect = useRedirect()
   const pathStr: string = path
-  const to = createPath({ resource: `${pathStr}`, type })
+  const to = createPath({ resource: pathStr, type })
   const rootStyle: string = styles.root
   return (
     <Card
       onClick={() => {
         redirect(to)
       }}
-      className={`${rootStyle}`}>
+      className={rootStyle}>
       <CardActionArea>
         <CardContent
           className={

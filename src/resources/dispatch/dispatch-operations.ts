@@ -1,10 +1,10 @@
-import { type UpdateParams, type RaRecord, type Identifier } from 'react-admin'
-import { type AuditData } from '../../utils/audit'
+import type { UpdateParams, RaRecord } from 'react-admin'
+import type { AuditData } from '../../utils/audit'
 import { AuditType } from '../../utils/activity-types'
 import * as constants from '../../constants'
 import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
 
-export type UpdateFunction<RecordType extends RaRecord<Identifier> = RaRecord<Identifier>> = (
+export type UpdateFunction<RecordType extends RaRecord = RaRecord> = (
   resource: string,
   params: UpdateParams<RecordType>
 ) => Promise<unknown>
@@ -49,7 +49,6 @@ export const executeDispatch = async (
   audit: AuditFunction,
   notify: NotifyFunction
 ): Promise<void> => {
-
   // Audit the dispatch job itself
   await audit({
     activityType: AuditType.SENT,

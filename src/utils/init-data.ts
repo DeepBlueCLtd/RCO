@@ -15,7 +15,7 @@ import { ID_FIX } from '../constants'
 import localForage from 'localforage'
 import { DateTime } from 'luxon'
 import { getDataProvider } from '../providers/dataProvider'
-import { type DataProvider } from 'react-admin'
+import type { DataProvider } from 'react-admin'
 import bcrypt from 'bcryptjs'
 import { checkIfUserIsActive } from './helper'
 

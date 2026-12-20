@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import {
   DatagridConfigurable,
   type DatagridConfigurableProps,
@@ -7,7 +7,7 @@ import {
   useCreatePath,
   useListContext
 } from 'react-admin'
-import { type ResourceTypes } from '../constants'
+import type { ResourceTypes } from '../constants'
 import { Preview } from '@mui/icons-material'
 import { ButtonBase } from '@mui/material'
 

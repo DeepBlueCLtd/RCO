@@ -8,7 +8,8 @@ import {
   useRedirect,
   Link
 } from 'react-admin'
-import React, { useEffect } from 'react'
+import type React from 'react'
+import { useEffect } from 'react'
 import SourceInput from '../../components/SourceInput'
 import { R_ADDRESSES, R_DISPATCH, R_USERS, R_VAULT } from '../../constants'
 import { yupResolver } from '@hookform/resolvers/yup'

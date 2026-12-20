@@ -2,11 +2,11 @@ import { AuditType } from '../utils/activity-types'
 import useAudit from './useAudit'
 import * as constants from '../constants'
 import { useDataProvider, useListContext, useRecordContext } from 'react-admin'
-import { type AuditData } from '../utils/audit'
+import type { AuditData } from '../utils/audit'
 
 type UseVaultLocationAudit = (
   vaultLocationId: number,
-  itemId?: number | undefined,
+  itemId?: number,
   editRemarks?: string
 ) => Promise<void>
 
@@ -75,7 +75,7 @@ export default function useVaultLocationAudit(): UseVaultLocationAudit {
 
     const selectedVIds = newIds
       .map((id: number) => selectedItems?.[id]?.vaultLocation)
-      .filter((id: number | null) => id !== null) as number[]
+      .filter((id: number | null): id is number => id !== null)
 
     const vaultLocations = await getVLocationByIds(selectedVIds)
 

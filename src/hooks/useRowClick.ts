@@ -1,4 +1,4 @@
-import { type ResourceTypes } from '../constants'
+import type { ResourceTypes } from '../constants'
 import { useListContext } from 'react-admin'
 
 const useRowClick = (resource: ResourceTypes): ((id: number) => false) => {

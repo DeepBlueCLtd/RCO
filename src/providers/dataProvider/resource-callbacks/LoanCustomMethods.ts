@@ -1,4 +1,4 @@
-import { type DataProvider } from 'ra-core'
+import type { DataProvider } from 'ra-core'
 import { trackEvent } from '../../../utils/audit'
 import { nowDate } from '../dataprovider-utils'
 import { R_ITEMS, R_LOAN_USERS, R_USERS } from '../../../constants'
@@ -115,7 +115,7 @@ export const customMethods = (
         const users = itemsData
           .filter((item) => item.loanedTo !== null)
           .map((item) => item.loanedTo)
-          .filter((user) => user !== null) as number[]
+          .filter((user): user is number => user !== null)
 
         users.forEach((user) => {
           const fn = async (): Promise<void> => {

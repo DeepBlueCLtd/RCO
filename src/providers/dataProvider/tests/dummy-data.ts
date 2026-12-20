@@ -1,8 +1,8 @@
 import { DateTime } from 'luxon'
-import { type ResourceTypes } from '../../../constants'
-import { type DataProvider } from 'react-admin'
+import type { ResourceTypes } from '../../../constants'
+import type { DataProvider } from 'react-admin'
 
-const year: number = 2025
+const year = 2025
 
 interface NewBatch extends Omit<Batch, 'id' | 'createdAt' | 'createdBy'> {
   readonly id?: number

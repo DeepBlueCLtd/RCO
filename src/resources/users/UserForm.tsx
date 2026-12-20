@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
 import {
   SimpleForm,
   TextInput,
@@ -150,13 +151,11 @@ const CustomSaveButton: React.FC<{
           alwaysEnable={touched}
           onClick={() => {
             if (isEdit) {
-              updateUserRole()
-                .then(() => {})
-                .catch(() => {
-                  notify('The user role could not be changed', {
-                    type: 'error'
-                  })
+              updateUserRole().catch(() => {
+                notify('The user role could not be changed', {
+                  type: 'error'
                 })
+              })
             }
           }}
         />

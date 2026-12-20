@@ -16,7 +16,7 @@ const respond = (body: unknown, ok = true, type = 'application/json'): void => {
     ok,
     headers: { get: () => type },
     json: async () => body
-  }) as unknown as typeof fetch
+  })
 }
 
 describe('runtime config', () => {
@@ -75,9 +75,7 @@ describe('runtime config', () => {
   })
 
   it('keeps defaults when the request fails', async () => {
-    global.fetch = jest
-      .fn()
-      .mockRejectedValue(new Error('offline')) as unknown as typeof fetch
+    global.fetch = jest.fn().mockRejectedValue(new Error('offline'))
     await expect(loadRuntimeConfig()).resolves.toEqual(buildDefaults())
   })
 

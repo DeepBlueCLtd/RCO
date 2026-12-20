@@ -93,10 +93,7 @@ export const common = yup
   .matches(/[A-Z]/, 'Password must contain at least one uppercase letter')
   .matches(/[a-z]/, 'Password must contain at least one lowercase letter')
   .matches(/[0-9]/, 'Password must contain at least one numeric digit')
-  .matches(
-    /[!@#$%^&*(),.?":{}|<>]/,
-    `${PASSWORD_SPECIAL_CHARACTER}`
-  )
+  .matches(/[!@#$%^&*(),.?":{}|<>]/, PASSWORD_SPECIAL_CHARACTER)
   .test(
     'no-common-patterns',
     'Password cannot match common patterns',

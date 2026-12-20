@@ -1,4 +1,4 @@
-import { type DataProvider } from 'react-admin'
+import type { DataProvider } from 'react-admin'
 import { getUser } from '../providers/authProvider'
 import * as constants from '../constants'
 import { getActivityTypeLabel } from './activity-types'

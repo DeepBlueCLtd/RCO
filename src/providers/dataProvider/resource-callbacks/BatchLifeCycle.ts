@@ -3,14 +3,10 @@ import {
   withCreatedByAt,
   extendLifeCycle
 } from '../dataprovider-utils'
-import { type CreateResult, type DataProvider } from 'ra-core'
+import type { CreateResult, DataProvider } from 'ra-core'
 import { AuditType } from '../../../utils/activity-types'
 import { R_BATCHES } from '../../../constants'
-import {
-  type UpdateParams,
-  type ResourceCallbacks,
-  type CreateParams
-} from 'react-admin'
+import type { UpdateParams, ResourceCallbacks, CreateParams } from 'react-admin'
 import { isNumber } from '../../../utils/number'
 
 const compareVersions = (v1: string, v2: string): number => {
@@ -67,7 +63,7 @@ export const generateBatchId = async (
 const lifeCycles = (
   provider: DataProvider,
   audit: AuditFunctionType
-): Omit<ResourceCallbacks<any>, 'resource'> => ({
+): Omit<ResourceCallbacks, 'resource'> => ({
   beforeCreate: async (record: CreateParams<Batch>) => {
     const createdByAt = withCreatedByAt(record)
     return createdByAt
@@ -102,13 +98,13 @@ const lifeCycles = (
   }
 })
 
-const securityRelated = (record: UpdateParams<any>): boolean =>
+const securityRelated = (record: UpdateParams): boolean =>
   record.previousData.protectiveMarking !== record.data.protectiveMarking
 
 export default (
   audit: AuditFunctionType,
   provider: DataProvider
-): ResourceCallbacks<any> => {
+): ResourceCallbacks => {
   return extendLifeCycle(
     R_BATCHES,
     audit,

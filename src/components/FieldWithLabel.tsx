@@ -52,7 +52,7 @@ const FieldWithLabel = <T extends Dispatch>(
     return <TextField source={source as string} {...textProps} />
   }, [])
 
-  const labelWithSeparator: string = `${label}${separator}`
+  const labelWithSeparator = `${label}${separator}`
 
   return (
     <Box fontWeight='bold'>

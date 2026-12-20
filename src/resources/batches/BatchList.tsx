@@ -1,5 +1,6 @@
 import { Chip } from '@mui/material'
-import React, { useEffect, useState } from 'react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
 import {
   List,
   TextField,
@@ -62,7 +63,10 @@ interface PlatformFilterType {
 
 const PlatformFilter = (props: PlatformFilterType): React.ReactElement => {
   const { data: batches } = useGetList<Batch>(constants.R_BATCHES)
-  const platformIds = batches?.map((batch) => batch.platform).filter((id): id is number => id !== null) ?? []
+  const platformIds =
+    batches
+      ?.map((batch) => batch.platform)
+      .filter((id): id is number => id !== null) ?? []
   const { label, reference } = props
   const { setFilters, displayedFilters } = useListContext()
   const { data } = useGetMany<Platform>(reference, { ids: platformIds })

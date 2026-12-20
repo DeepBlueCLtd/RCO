@@ -1,14 +1,10 @@
-import {
-  type UserIdentity,
-  type AuthProvider,
-  type DataProvider
-} from 'react-admin'
+import type { UserIdentity, AuthProvider, DataProvider } from 'react-admin'
 import * as constants from '../../constants'
 import { trackEvent } from '../../utils/audit'
 import { AuditType } from '../../utils/activity-types'
 import { decryptData, encryptData } from '../../utils/encryption'
 import { getPermissionsByRoles } from './permissions'
-import { type AuditFunctionType } from '../dataProvider/dataprovider-utils'
+import type { AuditFunctionType } from '../dataProvider/dataprovider-utils'
 import { getErrorDetails, login, logout } from '../../utils/helper'
 import axios, { isAxiosError } from 'axios'
 import { isSuperuser } from '../../utils/superuser'
@@ -49,7 +45,7 @@ const createUserToken = async (
     userRole
   }
   delete clonedUser.hashed_password
-  const token = encryptData(`${JSON.stringify(clonedUser)}`)
+  const token = encryptData(JSON.stringify(clonedUser))
   setToken(token)
   await audit({
     activityType: AuditType.LOGIN,
