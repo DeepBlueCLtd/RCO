@@ -9,7 +9,7 @@ module.exports = {
         }
       }
     ],
-    // the React 18 JSX transform, as tsconfig and Vite use
+    // the automatic JSX runtime, as tsconfig and Vite use
     ['@babel/preset-react', { runtime: 'automatic' }],
     '@babel/preset-typescript'
   ]

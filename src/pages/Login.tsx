@@ -62,7 +62,7 @@ export default function Login(): React.ReactElement {
     setUsername(name)
     setPassword(demoLogins?.password ?? '')
   }
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     const username = formData.get('username') as string

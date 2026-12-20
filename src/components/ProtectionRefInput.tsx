@@ -38,6 +38,10 @@ interface Props<T, RefTable> {
   show?: boolean
 }
 
+// One empty list for every render: a new [] each time re-ran the effects
+// below on every render while the lists load, an endless update loop
+const NO_RECORDS: never[] = []
+
 export default function ProtectionRefInput<
   T extends RaRecord,
   RefTable extends RaRecord
@@ -78,7 +82,7 @@ export default function ProtectionRefInput<
     source as string,
     resource
   )
-  const { data: options = [] } = useGetList<T>(reference, {
+  const { data: options = NO_RECORDS } = useGetList<T>(reference, {
     sort: { field: 'id', order: 'ASC' },
     ...(!isEdit && !show ? { filter: { active: true } } : null)
   })
@@ -90,7 +94,7 @@ export default function ProtectionRefInput<
     })
     return results
   }, [options])
-  const { data: selectedItems = [] } = useGetList<RefTable>(refTable, {
+  const { data: selectedItems = NO_RECORDS } = useGetList<RefTable>(refTable, {
     filter: {
       [resource]: process.env.MOCK ? record?.id : record?.id ?? null
     }
@@ -175,7 +179,7 @@ export default function ProtectionRefInput<
 
   // A new item's id arrives after react-admin 5 has finished the submit
   // (and the form may have been reset), so its rows are saved on the id
-  const savedItemId = useRef<number>()
+  const savedItemId = useRef<number | undefined>(undefined)
   useEffect(() => {
     if (record?.id || id === undefined || id === savedItemId.current) return
     savedItemId.current = id
