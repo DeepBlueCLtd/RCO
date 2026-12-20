@@ -221,7 +221,7 @@ const danglingUserRefs = (db) => {
   return found
 }
 
-if (require.main === module) {
+const main = () => {
   try {
     rebuild()
     console.log(`Done: ${LARGE}`)
@@ -230,5 +230,7 @@ if (require.main === module) {
     process.exit(1)
   }
 }
+
+if (require.main === module) main()
 
 module.exports = { rebuild, danglingUserRefs, USER_COLUMNS }
