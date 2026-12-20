@@ -1,7 +1,8 @@
 import { AuditType } from '../utils/activity-types'
 import useAudit from './useAudit'
 import * as constants from '../constants'
-import { useDataProvider, useListContext, useRecordContext } from 'react-admin'
+import { useContext } from 'react'
+import { ListContext, useDataProvider, useRecordContext } from 'react-admin'
 import type { AuditData } from '../utils/audit'
 
 type UseVaultLocationAudit = (
@@ -13,7 +14,11 @@ type UseVaultLocationAudit = (
 export default function useVaultLocationAudit(): UseVaultLocationAudit {
   const audit = useAudit()
   const dataProvider = useDataProvider()
-  const { selectedIds, data = [] } = useListContext<Item>()
+  // also used by the item form, which has no list (react-admin 5 throws
+  // from useListContext there)
+  const list = useContext(ListContext)
+  const selectedIds = list?.selectedIds ?? []
+  const data = (list?.data ?? []) as Item[]
   const record = useRecordContext<Item>()
   const ids = selectedIds
   const getItemsByIds = async (

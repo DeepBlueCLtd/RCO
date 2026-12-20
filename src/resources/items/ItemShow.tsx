@@ -32,13 +32,13 @@ interface ShowFormProps {
 }
 
 const ShowForm = ({ setRecord }: ShowFormProps): React.ReactElement => {
-  const { record, isLoading } = useShowContext<Item>()
+  const { record, isPending } = useShowContext<Item>()
 
   useEffect(() => {
-    if (!isLoading) setRecord(record)
-  }, [isLoading])
+    if (!isPending) setRecord(record)
+  }, [isPending])
 
-  if (isLoading !== undefined && isLoading) return <Loading />
+  if (isPending !== undefined && isPending) return <Loading />
 
   const pageTitle = 'View Item'
 

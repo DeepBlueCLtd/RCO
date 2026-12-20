@@ -178,7 +178,7 @@ function App(): React.ReactElement {
     const authenticationProvider = rcoAuthProvider(provider)
     setAuthProvider(authenticationProvider)
     authenticationProvider
-      .getPermissions({})
+      .getPermissions?.({})
       .then(setPermissions)
       .catch(console.log)
     if (provider !== undefined && dataProvider === undefined) {
@@ -468,6 +468,7 @@ function App(): React.ReactElement {
           authProvider={authProvider}
           layout={MyLayout}
           theme={getRcoTheme()}
+          requireAuth
           disableTelemetry>
           <Resource
             key={constants.R_VAULT_LOCATION}

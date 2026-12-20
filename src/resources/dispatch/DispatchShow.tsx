@@ -61,7 +61,7 @@ const ShowActions = (props: ShowActionsProps): React.ReactElement => {
             onClick={() => {
               redirect(
                 `/audit?filter=${JSON.stringify({
-                  dataId: record.id,
+                  dataId: record?.id,
                   resource: constants.R_DISPATCH
                 })}`
               )
@@ -107,6 +107,7 @@ const Footer = (props: FooterProps): React.ReactElement => {
   }
   const onConfirm = async (): Promise<void> => {
     setOpen(false)
+    if (record === undefined) return
     await dispatch({
       id: record.id,
       previousData: record,

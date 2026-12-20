@@ -30,11 +30,11 @@ export default function RefTableFieldWithLabel<
   const { data: referenceData = [] } = useGetList<T>(reference)
   const { id } = useParams()
 
-  const { data = [], isLoading } = useGetList<ResourceType>(resourceTable, {
+  const { data = [], isPending } = useGetList<ResourceType>(resourceTable, {
     [resource]: id
   })
 
-  if (isLoading) return <></>
+  if (isPending) return <></>
 
   return (
     <Box>

@@ -6,10 +6,10 @@ import {
   useGetList,
   useRecordContext,
   TextField,
-  ReferenceField,
   type Identifier,
   FunctionField
 } from 'react-admin'
+import ReferenceField from '../../components/ReferenceField'
 import {
   List as MuiList,
   ListItem,
@@ -36,7 +36,7 @@ const ItemsCount = (): React.ReactElement => {
         <Count
           resource={constants.R_ITEMS}
           sx={{ fontSize: '1.5rem' }}
-          filter={{ destruction: record.id }}
+          filter={{ destruction: record?.id }}
         />
       }{' '}
       ITEMS
@@ -243,9 +243,10 @@ const TablesData = ({
   const record = useRecordContext<Destruction>()
   const { total } = useGetList<Item>(constants.R_ITEMS, {
     filter: {
-      destruction: record.id
+      destruction: record?.id
     }
   })
+  if (record === undefined) return <></>
 
   return (
     <Box>

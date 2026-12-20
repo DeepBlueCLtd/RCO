@@ -66,17 +66,18 @@ test('the main pages open without browser errors', async ({ page }) => {
   await page.reload()
   await expectWelcome(page)
 
+  // a list's own default filters may add a query string
   const menu = page.getByRole('menu')
   for (const [name, url] of [
-    ['Projekts', /#\/project$/],
-    ['Batches', /#\/batch$/],
-    ['Live Items', /#\/richItem$/],
-    ['Vault Locations', /#\/vaultLocation$/],
-    ['Users', /#\/_users$/],
-    ['Dispatches', /#\/dispatch$/],
-    ['Destructions', /#\/destruction$/],
-    ['All Items', /#\/allItems$/],
-    ['Reference Data', /#\/reference-data$/]
+    ['Projekts', /#\/project(\?.*)?$/],
+    ['Batches', /#\/batch(\?.*)?$/],
+    ['Live Items', /#\/richItem(\?.*)?$/],
+    ['Vault Locations', /#\/vaultLocation(\?.*)?$/],
+    ['Users', /#\/_users(\?.*)?$/],
+    ['Dispatches', /#\/dispatch(\?.*)?$/],
+    ['Destructions', /#\/destruction(\?.*)?$/],
+    ['All Items', /#\/allItems(\?.*)?$/],
+    ['Reference Data', /#\/reference-data(\?.*)?$/]
   ] as const) {
     await menu.getByRole('menuitem', { name }).click()
     await expect(page).toHaveURL(url)

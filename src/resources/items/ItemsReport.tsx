@@ -104,14 +104,13 @@ export default function ItemsReport(
       actions={false}
       sx={{ margin: '20px 0' }}
       perPage={1000}
-      hasCreate={false}
       disableSyncWithLocation
       {...rest}>
       <Typography variant='h6' margin='16px' {...headStyle}>
         Items:
       </Typography>
 
-      <Datagrid bulkActionButtons={false} sx={sx}>
+      <Datagrid bulkActionButtons={false} rowClick={false} sx={sx}>
         {children !== undefined ? (
           children
         ) : (

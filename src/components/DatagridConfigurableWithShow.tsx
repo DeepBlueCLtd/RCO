@@ -16,7 +16,7 @@ const PreviewButton = ({
 }: {
   resource: ResourceTypes
 }): React.ReactElement => {
-  const { id } = useRecordContext()
+  const id = useRecordContext()?.id
   const redirect = useRedirect()
   const createPath = useCreatePath()
   const handleClick = (): void => {
@@ -43,7 +43,8 @@ interface Props {
 export default function DatagridConfigurableWithShow(
   props: DatagridConfigurableProps & Props
 ): React.ReactElement {
-  const { children, resource, storeKey = '', ...rest } = props
+  // rows don't navigate (the preview button does), as before react-admin 5
+  const { children, resource, storeKey = '', rowClick = false, ...rest } = props
 
   const { selectedIds } = useListContext()
 
@@ -67,7 +68,7 @@ export default function DatagridConfigurableWithShow(
   const sx = itemsStoreKeys.includes(storeKey as string) ? styles : null
 
   return (
-    <DatagridConfigurable sx={sx} {...rest}>
+    <DatagridConfigurable sx={sx} rowClick={rowClick} {...rest}>
       <PreviewButton resource={resource} />
       {children}
     </DatagridConfigurable>

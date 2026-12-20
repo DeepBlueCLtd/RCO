@@ -30,7 +30,8 @@ const codeSelect = (page: Page): ReturnType<Page['locator']> =>
   page
     .locator('.MuiFormControl-root')
     .filter({ has: page.locator('label', { hasText: /^Code$/ }) })
-    .getByRole('button')
+    // MUI 5.14+ gives the select role combobox (was button)
+    .locator('.MuiSelect-select')
 
 const pick = async (page: Page, label: string): Promise<void> => {
   const box = page.getByRole('combobox', { name: label, exact: true })

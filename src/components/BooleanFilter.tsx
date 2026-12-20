@@ -18,7 +18,7 @@ export default function BooleanFilter<T extends RaRecord>(
   const { setFilters, displayedFilters, filterValues } = useListContext<T>()
 
   const filterKey = `${[fieldName]}_${nullable ? 'eq' : 'neq'}`
-  const { data = [], isLoading } = useGetList<T>(resource, {
+  const { data = [], isPending } = useGetList<T>(resource, {
     filter: {
       [filterKey]: process.env.MOCK ? undefined : null
     }
@@ -37,7 +37,7 @@ export default function BooleanFilter<T extends RaRecord>(
         displayedFilters
       )
     }
-  }, [isLoading, data])
+  }, [isPending, data])
 
   return <Chip sx={{ marginBottom: 1 }} label={label} />
 }

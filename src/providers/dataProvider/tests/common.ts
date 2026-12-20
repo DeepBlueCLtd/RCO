@@ -114,7 +114,7 @@ const common = (
 }
 
 const commonBeforeEach = async (TO_CLEAR: any[]): Promise<DataProvider> => {
-  const withOutLifecycleProvider = await localForageDataProvider({
+  const withOutLifecycleProvider = localForageDataProvider({
     prefixLocalForageKey: TEST_STORAGE_KEY
   })
   const provider = withLifecycleCallbacks(

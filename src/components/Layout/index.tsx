@@ -1,6 +1,11 @@
+import {
+  LockReset as LockResetIcon,
+  FilterList as FilterListIcon,
+  ViewWeek as ViewWeekIcon,
+  Login
+} from '@mui/icons-material'
 import type React from 'react'
 import { useEffect, useState } from 'react'
-import { Login } from '@mui/icons-material'
 import { Box, Icon, Typography, Button } from '@mui/material'
 import { makeStyles } from '@mui/styles'
 import mitt from 'mitt'
@@ -22,10 +27,7 @@ import Footer from './Footer'
 import AppIcon from '../../assets/app-icon.png'
 import * as constants from '../../constants'
 import { getUser } from '../../providers/authProvider'
-import LockResetIcon from '@mui/icons-material/LockReset'
 import { CHANGE_PASSWORD_EVENT } from '../../constants'
-import FilterListIcon from '@mui/icons-material/FilterList'
-import ViewWeekIcon from '@mui/icons-material/ViewWeek'
 import { getRuntimeConfig, type Instance } from '../../utils/runtime-config'
 // eslint-disable-next-line
 type Events = {

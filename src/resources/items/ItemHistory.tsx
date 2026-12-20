@@ -27,7 +27,7 @@ export default function ItemHistory(): React.ReactElement {
           field: 'dateTime',
           order: 'DESC'
         }}>
-        <Datagrid bulkActionButtons={false}>
+        <Datagrid bulkActionButtons={false} rowClick={false}>
           <DateField source='dateTime' label='Date' />
           <TextField<Audit> source='activityType' label='Status' />
           <TextField<Audit> source='activityDetail' label='Remarks' />

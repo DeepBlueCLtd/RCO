@@ -8,9 +8,9 @@ import {
   Count,
   useRecordContext,
   DateField,
-  ReferenceField,
   FunctionField
 } from 'react-admin'
+import ReferenceField from '../../components/ReferenceField'
 import ItemsReport from '../items/ItemsReport'
 import SourceField from '../../components/SourceField'
 import * as constants from '../../constants'
@@ -61,7 +61,7 @@ const Title = (): React.ReactElement => {
   const record = useRecordContext<_Users>()
   return (
     <Typography fontSize='18px' variant='h4' textAlign='center' margin='10px'>
-      VAL - Loans to {record.name}
+      VAL - Loans to {record?.name}
     </Typography>
   )
 }

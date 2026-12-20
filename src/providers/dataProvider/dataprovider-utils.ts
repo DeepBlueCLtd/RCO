@@ -1,4 +1,4 @@
-import type { UpdateParams, CreateResult, RaRecord } from 'ra-core'
+import type { UpdateParams, RaRecord } from 'ra-core'
 import { DateTime } from 'luxon'
 import { AuditType } from '../../utils/activity-types'
 import { isSameDate } from '../../utils/date'
@@ -142,9 +142,11 @@ export const convertDateToISO = <T>(
   return record
 }
 /** utility method to initialise the created by and created at fields */
-export const withCreatedByAt = (
-  record: CreateResult<ResourceWithCreation>
-): CreateResult<ResourceWithCreation> => {
+export const withCreatedByAt = <
+  P extends { data: Partial<ResourceWithCreation> }
+>(
+  record: P
+): P => {
   const user = getUser()
   if (user !== undefined) {
     record.data.createdBy = user.id

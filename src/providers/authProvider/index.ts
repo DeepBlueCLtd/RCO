@@ -27,7 +27,7 @@ const setToken = (token: string): void => {
 }
 
 export const removeUserToken = (): void => {
-  void logout()
+  logout().catch(() => undefined)
   removeLocalStorageItem(constants.ACCESS_TOKEN_KEY)
 }
 
@@ -105,6 +105,9 @@ const authProvider = (dataProvider: DataProvider): AuthProvider => {
     },
     logout: async (): Promise<void> => {
       const user = getUser()
+      // react-admin 5 also logs out when checkAuth rejects (no session):
+      // there is nothing to audit or end then
+      if (user === undefined) return
       await audit({
         activityType: AuditType.LOGOUT,
         resource: constants.R_USERS,
@@ -119,12 +122,12 @@ const authProvider = (dataProvider: DataProvider): AuthProvider => {
     },
     checkAuth: async (): Promise<void> => {
       // NOTE: we just do superficial check of auth here,
-      // because every backend interaction includes auth validation
+      // because every backend interaction includes auth validation.
+      // react-admin 5 (requireAuth) shows the login page when this rejects;
+      // getItem gives null, not undefined, when there is no token.
       await Promise.resolve()
       const token = localStorage.getItem(constants.ACCESS_TOKEN_KEY)
-      token !== undefined
-        ? await Promise.resolve(true)
-        : await Promise.reject(new Error('Token not found'))
+      if (token === null) throw new Error('Token not found')
     },
     checkError: async (error): Promise<any> => {
       const status = error.status

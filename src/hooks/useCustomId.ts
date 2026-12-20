@@ -1,19 +1,14 @@
 import { useFormContext } from 'react-hook-form'
 import { ID_FIX } from '../constants'
-import {
-  useCreate,
-  useCreatePath,
-  useGetList,
-  useRedirect,
-  useResourceContext
-} from 'react-admin'
+import useRequiredResource from './useRequiredResource'
+import { useCreate, useCreatePath, useGetList, useRedirect } from 'react-admin'
 
 type UseCustomId = (event: React.SyntheticEvent) => void
 
 export default function useCustomid(): UseCustomId {
   const { getValues } = useFormContext()
   const [create] = useCreate() as any
-  const resource = useResourceContext()
+  const resource = useRequiredResource()
   const { data: existingRcordes } = useGetList(resource, {
     sort: { field: 'id', order: 'DESC' },
     pagination: { page: 1, perPage: 1 }

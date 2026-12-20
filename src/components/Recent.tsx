@@ -1,3 +1,4 @@
+import { Card, CardContent } from '@mui/material'
 import { Box, type Theme, Typography, type SxProps } from '@mui/material'
 import React from 'react'
 import {
@@ -10,8 +11,6 @@ import {
 } from 'react-admin'
 import { makeStyles } from '@mui/styles'
 import { Link } from 'react-router-dom'
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
 import { ICON_BATCH, R_BATCHES } from '../constants'
 import SourceField from './SourceField'
 
@@ -60,7 +59,7 @@ interface Props<T> extends DatagridProps {
   fields: Array<Field<T>>
   filter?: FilterPayload
   search?: string
-  rowStyle?: (data: T) => SxProps
+  rowSx?: (data: T) => SxProps
   isTitleClickable?: boolean
 }
 
@@ -142,7 +141,7 @@ export default function Recent<T extends Batch | Dispatch | LoanUser>(
     fields = [],
     filter,
     search,
-    rowStyle,
+    rowSx,
     rowClick,
     isTitleClickable
   } = props
@@ -157,14 +156,13 @@ export default function Recent<T extends Batch | Dispatch | LoanUser>(
         <List
           filter={filter}
           storeKey={`recent-${resource}`}
-          hasCreate={false}
           actions={false}
           perPage={itemsCount}
           pagination={false}
           sort={{ field: 'id', order: 'DESC' }}
           empty={<></>}>
           <Datagrid
-            rowStyle={rowStyle}
+            rowSx={rowSx}
             /* include headers header={() => null} */
             bulkActionButtons={false}
             rowClick={rowClick ?? 'show'}>

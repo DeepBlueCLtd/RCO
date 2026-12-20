@@ -16,10 +16,10 @@ export default function CreatedByMeFilter(
   props: Props
 ): React.ReactElement | null {
   const { source } = props
-  const { data, isLoading } = useGetIdentity()
+  const { data, isPending } = useGetIdentity()
   const { setFilters, displayedFilters, filterValues } = useListContext()
   const notify = useNotify()
-  const loading: boolean = isLoading
+  const loading: boolean = isPending
 
   useEffect(() => {
     if (!loading) {

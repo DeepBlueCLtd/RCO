@@ -62,11 +62,11 @@ export const ConditionalReferenceInput = <T extends IntegerReferenceItem>(
     groupBy,
     inputProps
   } = props
-  const { data, isLoading } = useGetList<T>(
+  const { data, isPending } = useGetList<T>(
     reference,
     !isEdit ? { filter: { active: true } } : undefined
   )
-  if (isLoading) return null
+  if (isPending) return null
   if (data === undefined) return null
 
   return (
@@ -83,7 +83,10 @@ export const ConditionalReferenceInput = <T extends IntegerReferenceItem>(
           choice.active ? choice.name : `${choice.name} (Legacy)`
         }
         inputText={(choice) => choice.name}
-        disabled={data?.length === 1 || show}
+        // disabled inputs are not submitted (react-admin 5); a single
+        // auto-selected choice must still be saved, so it is read-only
+        disabled={show}
+        readOnly={data.length === 1}
         groupBy={groupBy}
         {...inputProps}
       />

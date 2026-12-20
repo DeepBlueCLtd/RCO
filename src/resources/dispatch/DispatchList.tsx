@@ -162,9 +162,9 @@ export const ConditionalDateField = <T extends Dispatch | Destruction>({
   source,
   resource
 }: Props<T>): React.ReactElement => {
-  const data = useRecordContext(resource)
+  const value = useRecordContext(resource)?.[source as string]
 
-  return data[source as string] !== 'null' && !!data[source as string] ? (
+  return value !== 'null' && !!value ? (
     <DateField source={source as string} label={label} />
   ) : (
     <></>

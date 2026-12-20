@@ -1,10 +1,10 @@
 import {
-  ReferenceField,
   TextField,
   type TextFieldProps,
   type LinkToType,
   FunctionField
 } from 'react-admin'
+import ReferenceField from './ReferenceField'
 import { R_USERS } from '../constants'
 
 interface SourceFieldProps<T> {
@@ -12,7 +12,8 @@ interface SourceFieldProps<T> {
   label?: string | false
   reference: string | null
   sourceField?: string
-  textProps?: TextFieldProps
+  // for the field that shows the value; its source comes from `source`
+  textProps?: Omit<TextFieldProps, 'source'>
   link?: LinkToType
 }
 
@@ -40,12 +41,8 @@ const SourceField = <
     link,
     textProps = {}
   } = props
-  // FunctionField renders the referenced user, not a source of this record
-  const {
-    source: _textSource,
-    record: _textRecord,
-    ...functionProps
-  } = textProps
+  // FunctionField renders the referenced user, not a field of this record
+  const { record: _textRecord, ...functionProps } = textProps
   return (
     <ReferenceField
       link={link}

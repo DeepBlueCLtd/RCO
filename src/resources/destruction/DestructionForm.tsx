@@ -138,6 +138,7 @@ export default function DestructionForm(props: Props): React.ReactElement {
   if (typeof loading !== 'undefined' && loading) return <></>
 
   const updateJob = async (data: Destruction): Promise<void> => {
+    if (record === undefined) return
     const changedFields: string[] = []
 
     if (data.remarks !== record.remarks) {
@@ -157,10 +158,10 @@ export default function DestructionForm(props: Props): React.ReactElement {
         data
       },
       {
-        onSuccess: async () => {
+        onSuccess: () => {
           notify('Element updated')
           onSuccess(data.id)
-          await audit({
+          void audit({
             resource: constants.R_DESTRUCTION,
             activityType: AuditType.EDIT,
             dataId: data.id,

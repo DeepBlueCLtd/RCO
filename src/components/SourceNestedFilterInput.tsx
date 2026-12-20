@@ -61,7 +61,6 @@ export default function SourceNestedFilterInput(
   return (
     <>
       <SelectInput
-        key={label}
         label={label}
         source={'batch'}
         optionValue={'batch'}

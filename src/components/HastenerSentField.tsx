@@ -9,7 +9,7 @@ interface Props {
 
 export default function HastenerSentField(props: Props): React.ReactElement {
   const { source } = props
-  const { dispatchedAt } = useRecordContext<Dispatch>()
+  const dispatchedAt = useRecordContext<Dispatch>()?.dispatchedAt
 
   if (typeof dispatchedAt === 'undefined' || dispatchedAt === null) return <></>
 
@@ -20,9 +20,9 @@ export default function HastenerSentField(props: Props): React.ReactElement {
 
   return (
     <DateField
-      sx={(theme: Theme) => ({
-        color: diff >= 1 ? theme.palette.error.light : undefined
-      })}
+      sx={(theme: Theme) =>
+        diff >= 1 ? { color: theme.palette.error.light } : {}
+      }
       source={source}
     />
   )

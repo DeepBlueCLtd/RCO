@@ -55,12 +55,17 @@ const DateRangePicker = (props: Props & DateInputProps): React.ReactElement => {
 
   const startChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const value = new Date(event.target.value).toISOString()
-    setFilters({ ...filterValues, [startSource]: value }, displayedFilters)
+    // typed: one request once typing stops (react-admin 5 no longer debounces)
+    setFilters(
+      { ...filterValues, [startSource]: value },
+      displayedFilters,
+      true
+    )
   }
 
   const endChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const value = new Date(event.target.value).toISOString()
-    setFilters({ ...filterValues, [endSource]: value }, displayedFilters)
+    setFilters({ ...filterValues, [endSource]: value }, displayedFilters, true)
   }
 
   return (

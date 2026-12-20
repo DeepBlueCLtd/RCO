@@ -1,3 +1,10 @@
+import {
+  LockReset as LockResetIcon,
+  KeyboardReturn,
+  Visibility,
+  VisibilityOff,
+  Warning
+} from '@mui/icons-material'
 import React, { useEffect, useState } from 'react'
 import FlexBox from '../../components/FlexBox'
 import { Box } from '@mui/system'
@@ -31,12 +38,6 @@ import {
 import { R_AUDIT, R_ITEMS, R_USERS } from '../../constants'
 import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
 import useCanAccess from '../../hooks/useCanAccess'
-import {
-  KeyboardReturn,
-  Visibility,
-  VisibilityOff,
-  Warning
-} from '@mui/icons-material'
 import * as constants from '../../constants'
 import { useNavigate, useParams } from 'react-router-dom'
 import SourceField from '../../components/SourceField'
@@ -50,7 +51,6 @@ import {
 import { DateTime } from 'luxon'
 import useAudit, { type AuditFunction } from '../../hooks/useAudit'
 import { AuditType } from '../../utils/activity-types'
-import LockResetIcon from '@mui/icons-material/LockReset'
 import axios, { isAxiosError } from 'axios'
 import * as Yup from 'yup'
 import { getUser } from '../../providers/authProvider'
@@ -268,7 +268,7 @@ const UserShowComp = ({
   handleEditPasswordClose,
   editPasswordOpen
 }: UserShowCompType): React.ReactElement => {
-  const { record, isLoading } = useShowContext<_Users>()
+  const { record, isPending } = useShowContext<_Users>()
   const [departOpen, setDepartOpen] = useState(false)
   const [showReturn, setShowReturn] = useState<boolean>(false)
   const [userRoleId, setUserRoleId] = useState<string>('')
@@ -362,10 +362,10 @@ const UserShowComp = ({
   }
 
   useEffect(() => {
-    if (!isLoading) setRecord(record)
-  }, [isLoading])
+    if (!isPending) setRecord(record)
+  }, [isPending])
 
-  if (isLoading !== undefined && isLoading) return <Loading />
+  if (isPending !== undefined && isPending) return <Loading />
 
   return (
     <>
@@ -503,12 +503,12 @@ export default function UserShow(): React.ReactElement {
   const [editPasswordOpen, setEditPasswordOpen] = useState(false)
   const { hasAccess } = useCanAccess()
   const hasWriteAccess = hasAccess(R_USERS, { write: true })
-  const { isLoading } = useGetList<Audit>(R_AUDIT, {})
+  const { isPending } = useGetList<Audit>(R_AUDIT, {})
   const userDetails = getUser()
   const audit = useAudit()
   const navigate = useNavigate()
 
-  if (isLoading) return <Loading />
+  if (isPending) return <Loading />
 
   const handleEditPasswordOpen = (): void => {
     setEditPasswordOpen(true)

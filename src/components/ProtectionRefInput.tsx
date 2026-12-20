@@ -9,14 +9,14 @@ import {
   type SelectProps,
   Typography
 } from '@mui/material'
-import { useEffect, useState, useMemo } from 'react'
+import useRequiredResource from '../hooks/useRequiredResource'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import useRefTable from '../hooks/useRefTable'
 import {
   type RaRecord,
   useGetList,
   useRecordContext,
-  useResourceContext,
   type Identifier,
   useRedirect
 } from 'react-admin'
@@ -60,7 +60,7 @@ export default function ProtectionRefInput<
   } = props
   const [data, setData] = useState<Array<T['id']> | T['id']>([])
   const record = useRecordContext()
-  const resource = useResourceContext()
+  const resource = useRequiredResource()
   const [prevValue, setPrevValue] = useState<Array<T['id']>>([])
   const {
     formState: { errors, isSubmitSuccessful },
@@ -162,21 +162,26 @@ export default function ProtectionRefInput<
   }, [isRemarksOpen])
 
   useEffect(() => {
-    if (isSubmitSuccessful) {
+    if (isSubmitSuccessful && record?.id) {
       const selectedData = typeof data === 'number' ? [data] : data
-      if (record?.id) {
-        // onValueChange(getPreviousValue())
-        updateRecord(record.id as number, selectedData as number[])
-          .then(() => {
-            redirect(`/${R_RICH_ITEMS}/${record?.id}/show`)
-          })
-          .catch(console.log)
-      } else if (id) {
-        createRecord(id, selectedData as number[])
-      }
+      updateRecord(record.id as number, selectedData as number[])
+        .then(() => {
+          redirect(`/${R_RICH_ITEMS}/${record?.id}/show`)
+        })
+        .catch(console.log)
       reset(getValues())
     }
   }, [isSubmitSuccessful])
+
+  // A new item's id arrives after react-admin 5 has finished the submit
+  // (and the form may have been reset), so its rows are saved on the id
+  const savedItemId = useRef<number>()
+  useEffect(() => {
+    if (record?.id || id === undefined || id === savedItemId.current) return
+    savedItemId.current = id
+    const selectedData = typeof data === 'number' ? [data] : data
+    createRecord(id, selectedData as number[])
+  }, [id])
 
   const getLabelById = (id: Identifier): string => labelById[id]?.[labelField]
 

@@ -70,9 +70,6 @@ module.exports = {
         '@typescript-eslint/no-unnecessary-condition': 'off',
         // - asks for `x!`, which no-non-null-assertion (kept) forbids
         '@typescript-eslint/non-nullable-type-assertion-style': 'off',
-        // - reports react-admin 4 deprecations; #1200 removes them and turns
-        //   this back on
-        '@typescript-eslint/no-deprecated': 'off',
         // - style only
         '@typescript-eslint/init-declarations': 'off',
         '@typescript-eslint/max-params': 'off',
