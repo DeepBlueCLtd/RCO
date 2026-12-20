@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
 import { Login } from '@mui/icons-material'
 import { Box, Icon, Typography, Button } from '@mui/material'
 import { makeStyles } from '@mui/styles'

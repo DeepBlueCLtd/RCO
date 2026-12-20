@@ -10,11 +10,11 @@ import {
 import FlexBox from '../../components/FlexBox'
 import { useDataProvider, useNotify } from 'react-admin'
 import * as constants from '../../constants'
-import React, { useEffect, useState } from 'react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
 import useAudit from '../../hooks/useAudit'
 import {
   addItemsToDestruction,
-  type AuditFunction,
   type NotifyFunction,
   type DataProvider
 } from './item-operations'
@@ -86,7 +86,7 @@ export default function DestroyItems(props: Props): React.ReactElement {
           ids,
           destructionJobId,
           dataProvider as DataProvider,
-          audit as AuditFunction,
+          audit,
           notify as NotifyFunction
         )
         successCallback()
@@ -128,7 +128,9 @@ export default function DestroyItems(props: Props): React.ReactElement {
       <FlexBox>
         <Button
           disabled={items.length === 0}
-          onClick={onAddToDestroy as any}
+          onClick={() => {
+            void onAddToDestroy()
+          }}
           variant='contained'>
           Destroy
         </Button>

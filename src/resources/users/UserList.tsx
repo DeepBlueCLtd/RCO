@@ -1,4 +1,5 @@
-import React, { useState } from 'react'
+import type React from 'react'
+import { useState } from 'react'
 import {
   CreateButton,
   List,
@@ -34,7 +35,7 @@ const filters = [
 export default function UserList(props: Props): React.ReactElement {
   const { name } = props
   const cName: string = name
-  const basePath: string = `/${cName}`
+  const basePath = `/${cName}`
   const { hasAccess } = useCanAccess()
 
   const hasWriteAccess = hasAccess(constants.R_USERS, { write: true })

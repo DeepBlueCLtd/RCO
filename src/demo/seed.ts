@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs'
-import { type Database } from 'sql.js'
+import type { Database } from 'sql.js'
 import { DEMO_PASSWORD, DEMO_USERS } from './credentials'
 
 /** Add the demo accounts (see credentials.ts) to the database. */

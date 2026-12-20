@@ -24,7 +24,7 @@ import { getErrorDetails } from '../../utils/helper'
 export const lifecycleCallbacks = (
   audit: AuditFunctionType,
   provider: DataProvider
-): Array<ResourceCallbacks<any>> => {
+): ResourceCallbacks[] => {
   return [
     DispatchLifeCycle(audit, provider),
     BatchLifeCycle(audit, provider),
@@ -62,7 +62,7 @@ const getConfigData = (): { configData: () => Promise<ConfigData | null> } => {
 export const getDataProvider = async (
   loggingEnabled: boolean,
   MOCK: boolean
-): Promise<CustomDataProvider & DataProvider<string>> => {
+): Promise<CustomDataProvider & DataProvider> => {
   const provider = !MOCK
     ? dataProvider(
         process.env.NODE_ENV === 'development'

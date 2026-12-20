@@ -1,10 +1,10 @@
-import { type UpdateParams, type RaRecord, type Identifier } from 'react-admin'
-import { type AuditData } from '../../utils/audit'
+import type { UpdateParams, RaRecord } from 'react-admin'
+import type { AuditData } from '../../utils/audit'
 import { AuditType } from '../../utils/activity-types'
 import * as constants from '../../constants'
 import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
 
-export type UpdateFunction<RecordType extends RaRecord<Identifier> = RaRecord<Identifier>> = (
+export type UpdateFunction<RecordType extends RaRecord = RaRecord> = (
   resource: string,
   params: UpdateParams<RecordType>
 ) => Promise<unknown>
@@ -51,14 +51,16 @@ export const addItemsToDestruction = async (
   notify: NotifyFunction
 ): Promise<void> => {
   // Filter items that can be added to destruction
-  const eligibleItems = items.filter(({ loanedDate, loanedTo, destructionDate, id }) => {
-    return (
-      itemIds.includes(id) &&
-      (loanedTo === null || loanedTo === undefined) &&
-      (loanedDate === null || loanedDate === undefined) &&
-      (destructionDate === null || destructionDate === undefined)
-    )
-  })
+  const eligibleItems = items.filter(
+    ({ loanedDate, loanedTo, destructionDate, id }) => {
+      return (
+        itemIds.includes(id) &&
+        (loanedTo === null || loanedTo === undefined) &&
+        (loanedDate === null || loanedDate === undefined) &&
+        (destructionDate === null || destructionDate === undefined)
+      )
+    }
+  )
 
   // Create audit entries for each item
   const auditPromises = eligibleItems.map(async (item) => {

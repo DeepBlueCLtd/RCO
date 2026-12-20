@@ -6,7 +6,7 @@ import {
   TableRow
 } from '@mui/material'
 import { RecentCard } from './Recent'
-import React from 'react'
+import type React from 'react'
 
 type Data<T> = {
   [key in keyof T]: any

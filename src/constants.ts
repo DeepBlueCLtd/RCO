@@ -78,7 +78,6 @@ export type ResourceTypes =
   | typeof R_DISPATCH
   | typeof R_ALL_ITEMS
   | typeof R_DESTRUCTION
-  | typeof R_DISPATCH
   | typeof R_ADDRESSES
   | typeof R_CONFIG
   | typeof R_VAULT

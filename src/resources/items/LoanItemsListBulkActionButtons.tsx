@@ -95,7 +95,7 @@ function LoanItemsToUser(props: LoanItemsModalProps): React.ReactElement {
   const notify = useNotify()
   const refresh = useRefresh()
 
-  const label: string = `Loan ${items.length} items to`
+  const label = `Loan ${items.length} items to`
 
   const handleSubmit = async (values: FormState): Promise<void> => {
     try {
@@ -178,7 +178,9 @@ function LoanItemsReturn(props: LoanItemsModalProps): React.ReactElement {
         <Button
           variant='contained'
           color='primary'
-          onClick={handleLoanReturn as any}>
+          onClick={() => {
+            void handleLoanReturn()
+          }}>
           Return
         </Button>
         <Button variant='outlined' onClick={onClose}>

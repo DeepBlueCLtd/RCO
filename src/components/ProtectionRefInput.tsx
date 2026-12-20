@@ -100,7 +100,7 @@ export default function ProtectionRefInput<
     const names: string[] = []
     const values = Array.isArray(ids) ? ids : [ids]
     options.filter((item: T) => {
-      if (values.includes(item.id as number)) {
+      if (values.includes(item.id)) {
         names.push(item.name)
         return true
       }
@@ -131,7 +131,7 @@ export default function ProtectionRefInput<
   }
 
   const handleChange = (ev: SelectChangeEvent<typeof data>): void => {
-    const value = ev.target.value as SelectedIdType
+    const value = ev.target.value
     setData(value)
     const names = setProtectionValues(value)
     setIsDirty(source as string, names)

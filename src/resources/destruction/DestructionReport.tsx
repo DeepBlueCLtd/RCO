@@ -24,8 +24,8 @@ import * as constants from '../../constants'
 import FlexBox from '../../components/FlexBox'
 import ItemsReport from '../items/ItemsReport'
 import SourceField from '../../components/SourceField'
-import React from 'react'
-import { type DestructionModal } from './DestructionShow'
+import type React from 'react'
+import type { DestructionModal } from './DestructionShow'
 import { useConfigData } from '../../utils/useConfigData'
 
 const ItemsCount = (): React.ReactElement => {

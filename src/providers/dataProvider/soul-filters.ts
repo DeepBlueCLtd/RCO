@@ -19,5 +19,6 @@ const formatValue = (value: unknown): string => {
   if (Array.isArray(value)) return `[${value.map(String).join(',')}]`
   if (value === null) return ''
   if (typeof value === 'object') return JSON.stringify(value)
+  // eslint-disable-next-line @typescript-eslint/no-base-to-string -- objects are handled above
   return String(value)
 }

@@ -1,5 +1,5 @@
 import { Box } from '@mui/system'
-import React from 'react'
+import type React from 'react'
 import { SaveButton, type SaveButtonProps, Toolbar } from 'react-admin'
 
 const EditToolBar = (

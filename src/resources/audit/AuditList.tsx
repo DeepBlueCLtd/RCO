@@ -1,5 +1,6 @@
 import { Chip } from '@mui/material'
-import React, { useEffect } from 'react'
+import type React from 'react'
+import { useEffect } from 'react'
 import {
   List,
   TextField,
@@ -113,7 +114,7 @@ export const BatchName = ({ id }: AuditProps): React.ReactElement => {
   })
   return (
     <Link to={`/${constants.R_BATCHES}/${id}/show`}>
-      {batch?.[0]?.vault ? `${batch?.[0]?.vault?.[0]}` : ''}
+      {batch?.[0]?.vault ? batch?.[0]?.vault?.[0] : ''}
       {batch?.[0]?.batchNumber}
     </Link>
   )
@@ -129,7 +130,7 @@ export const ItemName = ({ id }: AuditProps): React.ReactElement => {
   )
   return (
     <Link to={`/${constants.R_RICH_ITEMS}/${id}/show`}>
-      {richItemRecord?.[0]?.vault ? `${richItemRecord?.[0]?.vault?.[0]}` : ''}
+      {richItemRecord?.[0]?.vault ? richItemRecord?.[0]?.vault?.[0] : ''}
       {richItemRecord?.[0]?.itemNumber}
     </Link>
   )

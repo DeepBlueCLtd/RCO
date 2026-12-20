@@ -23,9 +23,12 @@ const createMockDataProvider = (): DataProvider => ({
 })
 
 // Helpers to create mock objects
-const createMockItem = (partial: Partial<Item>): Item => partial as unknown as Item
-const createMockDispatch = (partial: Partial<Dispatch>): Dispatch => partial as unknown as Dispatch
-const createMockDestruction = (partial: Partial<Destruction>): Destruction => partial as unknown as Destruction
+const createMockItem = (partial: Partial<Item>): Item =>
+  partial as unknown as Item
+const createMockDispatch = (partial: Partial<Dispatch>): Dispatch =>
+  partial as unknown as Dispatch
+const createMockDestruction = (partial: Partial<Destruction>): Destruction =>
+  partial as unknown as Destruction
 
 describe('item-operations', () => {
   describe('addItemsToDestruction', () => {
@@ -75,10 +78,9 @@ describe('item-operations', () => {
       })
 
       // Should notify success
-      expect(notify).toHaveBeenCalledWith(
-        '2 items marked for destruction',
-        { type: 'success' }
-      )
+      expect(notify).toHaveBeenCalledWith('2 items marked for destruction', {
+        type: 'success'
+      })
     })
 
     it('should filter out loaned items', async () => {
@@ -201,10 +203,9 @@ describe('item-operations', () => {
       })
 
       // Should notify success
-      expect(notify).toHaveBeenCalledWith(
-        '2 items added to dispatch',
-        { type: 'success' }
-      )
+      expect(notify).toHaveBeenCalledWith('2 items added to dispatch', {
+        type: 'success'
+      })
     })
 
     it('should only process items in the itemIds array', async () => {
@@ -241,8 +242,18 @@ describe('item-operations', () => {
   describe('removeItemsFromDestruction', () => {
     it('should remove items from destruction', async () => {
       const items: Item[] = [
-        createMockItem({ id: 1, destruction: 100, createdAt: '2024-01-01', createdBy: 1 }),
-        createMockItem({ id: 2, destruction: 100, createdAt: '2024-01-01', createdBy: 1 })
+        createMockItem({
+          id: 1,
+          destruction: 100,
+          createdAt: '2024-01-01',
+          createdBy: 1
+        }),
+        createMockItem({
+          id: 2,
+          destruction: 100,
+          createdAt: '2024-01-01',
+          createdBy: 1
+        })
       ]
       const itemIds = [1, 2]
       const dataProvider = createMockDataProvider()
@@ -275,7 +286,12 @@ describe('item-operations', () => {
 
     it('should create correct audit entries', async () => {
       const items: Item[] = [
-        createMockItem({ id: 1, destruction: 100, createdAt: '2024-01-01', createdBy: 1 })
+        createMockItem({
+          id: 1,
+          destruction: 100,
+          createdAt: '2024-01-01',
+          createdBy: 1
+        })
       ]
       const itemIds = [1]
       const dataProvider = createMockDataProvider()

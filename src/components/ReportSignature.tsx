@@ -1,5 +1,6 @@
-import { type ListProps } from 'react-admin'
-import React, { type ReactElement } from 'react'
+import type { ListProps } from 'react-admin'
+import type React from 'react'
+import type { ReactElement } from 'react'
 import { Box, Typography } from '@mui/material'
 import FlexBox from './FlexBox'
 

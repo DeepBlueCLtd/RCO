@@ -12,7 +12,7 @@ import axios, {
 import initSqlJs from 'sql.js'
 import { markDemoReports, seedDemoUsers } from './seed'
 import { DEMO_PASSWORD, DEMO_USERS } from './credentials'
-import { type DemoLogins } from '../utils/runtime-config'
+import type { DemoLogins } from '../utils/runtime-config'
 import {
   createSoulEmulator,
   type Session,
@@ -85,7 +85,7 @@ export const demoAdapter = (
   }
 }
 
-// served next to index.html by the val-demo-files plugin (vite.config.ts)
+// served next to index.html by the val-demo-files plugin (vite.config.mts)
 const demoFile = (name: string): string => `demo-data/${name}`
 
 /** Shown on the login page (src/pages/Login.tsx). */

@@ -96,7 +96,9 @@ const BulkActions = (): React.ReactElement => {
       {user && rolesThatCanCreateReceiptNote.includes(user.userRole) ? (
         <Button
           disabled={!showReceiptButton}
-          onClick={receiptReceived as any}
+          onClick={() => {
+            void receiptReceived()
+          }}
           size='small'
           variant='outlined'>
           Receipt Note Received

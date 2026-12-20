@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import {
   CreateButton,
   Datagrid,
@@ -71,7 +71,7 @@ export default function ReferenceDataList({
         <TextField source='id' label='ID' />
         <FunctionField<IntegerReferenceItem>
           style={{ cursor: 'pointer' }}
-          render={({ name }) => `${name}`}
+          render={({ name }) => name}
           label='Name'
         />
         {name === constants.R_MEDIA_TYPE ? (

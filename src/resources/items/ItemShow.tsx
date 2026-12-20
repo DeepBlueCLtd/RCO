@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+import type React from 'react'
+import { useEffect, useState } from 'react'
 import {
   DateInput,
   DateTimeInput,
@@ -19,7 +20,7 @@ import TopToolbarField, { sx as SX } from '../../components/TopToolbarField'
 import { Box, Typography, type Theme } from '@mui/material'
 import useCanAccess from '../../hooks/useCanAccess'
 import SourceField from '../../components/SourceField'
-import { type SystemStyleObject } from '@mui/system'
+import type { SystemStyleObject } from '@mui/system'
 import ProtectionBlockInputs from '../../components/ProtectionBlockInputs'
 import FlexBox from '../../components/FlexBox'
 import SourceInput from '../../components/SourceInput'
@@ -365,9 +366,7 @@ const ItemShowActions = ({ record }: ItemShowProps): React.ReactElement => {
           sx={SX}
           render={() =>
             `${
-              richItemRecord?.[0]?.vault
-                ? `${richItemRecord?.[0]?.vault?.[0]}`
-                : ''
+              richItemRecord?.[0]?.vault ? richItemRecord?.[0]?.vault?.[0] : ''
             }${richItemRecord?.[0]?.itemNumber}`
           }
         />

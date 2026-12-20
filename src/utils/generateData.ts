@@ -2,7 +2,7 @@ import { DateTime } from 'luxon'
 import { nowDate } from '../providers/dataProvider/dataprovider-utils'
 import * as constants from '../constants'
 import { ID_FIX } from '../constants'
-import { type DataProvider } from 'react-admin'
+import type { DataProvider } from 'react-admin'
 
 const skipStartDate = (): boolean => {
   return Math.random() < 0.05

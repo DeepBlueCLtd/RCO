@@ -1,17 +1,17 @@
-import { type UpdateParams, type CreateResult, type RaRecord } from 'ra-core'
+import type { UpdateParams, CreateResult, RaRecord } from 'ra-core'
 import { DateTime } from 'luxon'
 import { AuditType } from '../../utils/activity-types'
 import { isSameDate } from '../../utils/date'
 import { getUser } from '../authProvider'
-import { type ResourceTypes } from '../../constants'
-import {
-  type ResourceCallbacks,
-  type DataProvider,
-  type GetListParams
+import type { ResourceTypes } from '../../constants'
+import type {
+  ResourceCallbacks,
+  DataProvider,
+  GetListParams
 } from 'react-admin'
 import ReferenceItemLifeCycle from './resource-callbacks/ReferenceItemLifeCycle'
 import { isNumber } from '../../utils/number'
-import { type AuditData } from '../../utils/audit'
+import type { AuditData } from '../../utils/audit'
 
 export const nowDate = (): string => {
   const isoDate = DateTime.utc().toISO()
@@ -158,7 +158,7 @@ export const extendLifeCycle = (
   audit: AuditFunctionType,
   securityRelated?: (record: UpdateParams<RCOResource>) => boolean,
   callbacks?: Omit<ResourceCallbacks, 'resource'>
-): ResourceCallbacks<any> => ({
+): ResourceCallbacks => ({
   ...ReferenceItemLifeCycle(audit, resource, securityRelated),
   ...callbacks
 })

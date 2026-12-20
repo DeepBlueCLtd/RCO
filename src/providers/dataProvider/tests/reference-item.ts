@@ -1,9 +1,7 @@
-import { type DataProvider } from 'react-admin'
-import { type ResourceTypes } from '../../../constants'
+import type { DataProvider } from 'react-admin'
+import type { ResourceTypes } from '../../../constants'
 import { generateActiveReferenceItemForTesting } from './dummy-data'
 import { common } from './common'
-
-describe('Reference item tests', () => {})
 
 const referenceItemTests = (
   provider: DataProvider,

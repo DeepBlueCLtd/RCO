@@ -11,7 +11,8 @@ import {
 describe('executeDispatch', () => {
   it('should process all 50 items in a batch', async () => {
     const mockItems = createMockItems(50, 1, { dispatchJob: 1 })
-    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } = createMockOperationDependencies()
+    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } =
+      createMockOperationDependencies()
 
     await executeDispatch(
       mockItems,
@@ -35,12 +36,15 @@ describe('executeDispatch', () => {
     const updateManyParams = getUpdateManyCallParams(mockUpdateMany)
     expect(updateManyParams.ids).toHaveLength(50)
     expect(mockAudit).toHaveBeenCalledTimes(51) // 1 + 50
-    expect(mockNotify).toHaveBeenCalledWith('Element dispatched', { type: 'success' })
+    expect(mockNotify).toHaveBeenCalledWith('Element dispatched', {
+      type: 'success'
+    })
   })
 
   it('should handle exactly 25 items (boundary condition)', async () => {
     const mockItems = createMockItems(25, 1, { dispatchJob: 1 })
-    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } = createMockOperationDependencies()
+    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } =
+      createMockOperationDependencies()
 
     await executeDispatch(
       mockItems,
@@ -60,7 +64,8 @@ describe('executeDispatch', () => {
 
   it('should handle 26 items (edge case beyond default pagination)', async () => {
     const mockItems = createMockItems(26, 1, { dispatchJob: 1 })
-    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } = createMockOperationDependencies()
+    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } =
+      createMockOperationDependencies()
 
     await executeDispatch(
       mockItems,
@@ -80,7 +85,8 @@ describe('executeDispatch', () => {
 
   it('should handle 100 items (large batch)', async () => {
     const mockItems = createMockItems(100, 1, { dispatchJob: 1 })
-    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } = createMockOperationDependencies()
+    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } =
+      createMockOperationDependencies()
 
     await executeDispatch(
       mockItems,
@@ -100,7 +106,8 @@ describe('executeDispatch', () => {
 
   it('should create correct audit entries for dispatch job', async () => {
     const mockItems = createMockItems(1, 1, { dispatchJob: 1 })
-    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } = createMockOperationDependencies()
+    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } =
+      createMockOperationDependencies()
 
     await executeDispatch(
       mockItems,
@@ -138,7 +145,8 @@ describe('executeDispatch', () => {
 
   it('should call update with correct dispatch record data', async () => {
     const mockItems = createMockItems(1, 1, { dispatchJob: 1 })
-    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } = createMockOperationDependencies()
+    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } =
+      createMockOperationDependencies()
 
     const updateParams = {
       id: 5,
@@ -162,7 +170,8 @@ describe('executeDispatch', () => {
 
   it('should set dispatchedDate on all items', async () => {
     const mockItems = createMockItems(3, 1, { dispatchJob: 1 })
-    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } = createMockOperationDependencies()
+    const { mockUpdate, mockUpdateMany, mockAudit, mockNotify } =
+      createMockOperationDependencies()
 
     await executeDispatch(
       mockItems,

@@ -1,5 +1,6 @@
-import React, { useState, useContext } from 'react'
-import { type DataProvider, type AuthProvider } from 'react-admin'
+import type React from 'react'
+import { useState, useContext } from 'react'
+import type { DataProvider, AuthProvider } from 'react-admin'
 import {
   Button,
   IconButton,
@@ -72,11 +73,7 @@ const ChangePassword = ({
 
   const onSubmit = async (data: ChangePasswordForm): Promise<void> => {
     const { newPassword, currentPassword } = data
-    if (
-      dataProvider !== undefined &&
-      authProvider !== undefined &&
-      authProvider.getIdentity
-    ) {
+    if (dataProvider !== undefined && authProvider?.getIdentity) {
       const user = await authProvider.getIdentity()
 
       try {
@@ -96,7 +93,7 @@ const ChangePassword = ({
               ...user,
               updateBefore: res.data.userDetails.updateBefore
             }
-            const token = encryptData(`${JSON.stringify(updatedUser)}`)
+            const token = encryptData(JSON.stringify(updatedUser))
             localStorage.setItem(constants.ACCESS_TOKEN_KEY, token)
             await audit({
               resource: constants.R_USERS,
@@ -171,9 +168,11 @@ const ChangePassword = ({
             </Typography>
             <Typography>
               <ul>
-                {constants.PASSWORD_VALIDATION_CRITERIA.map((criteria, index) => (
-                  <li key={index}>{criteria}</li>
-                ))}
+                {constants.PASSWORD_VALIDATION_CRITERIA.map(
+                  (criteria, index) => (
+                    <li key={index}>{criteria}</li>
+                  )
+                )}
               </ul>
             </Typography>
 

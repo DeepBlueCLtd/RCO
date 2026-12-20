@@ -53,14 +53,16 @@ export default function useRefTable(
 
   const createRecord = (id: number, data?: number[]): void => {
     try {
-      data?.map(async (sId: number) => {
-        return await create(refTable, {
-          data: {
-            [source]: sId,
-            [resource]: id
-          }
-        })
-      })
+      void Promise.all(
+        data?.map(async (sId: number) => {
+          return await create(refTable, {
+            data: {
+              [source]: sId,
+              [resource]: id
+            }
+          })
+        }) ?? []
+      )
       if (resource !== constants.R_ITEMS) redirect(`/${resource}`)
     } catch (error: any) {
       console.log(error)

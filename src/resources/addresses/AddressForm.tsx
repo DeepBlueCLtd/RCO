@@ -1,7 +1,8 @@
 import { BooleanInput, DateInput, SimpleForm, TextInput } from 'react-admin'
 import { R_ADDRESSES } from '../../constants'
 import { DateTime } from 'luxon'
-import React, { useMemo } from 'react'
+import type React from 'react'
+import { useMemo } from 'react'
 import EditToolBar from '../../components/EditToolBar'
 import { Typography } from '@mui/material'
 

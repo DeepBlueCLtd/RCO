@@ -12,7 +12,7 @@ interface Options {
 type NotifyFunction = (message: string, options?: Options) => void
 
 export const Context = createContext<{ notify: NotifyFunction }>({
-  notify: () => {}
+  notify: () => undefined
 })
 
 export default function NotificationContext(

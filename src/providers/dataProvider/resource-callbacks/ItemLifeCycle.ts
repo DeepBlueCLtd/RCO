@@ -1,8 +1,4 @@
-import {
-  type CreateResult,
-  type DataProvider,
-  type ResourceCallbacks
-} from 'ra-core'
+import type { CreateResult, DataProvider, ResourceCallbacks } from 'ra-core'
 
 import {
   convertDateToISO,
@@ -12,13 +8,13 @@ import {
 } from '../dataprovider-utils'
 import { AuditType } from '../../../utils/activity-types'
 import { R_BATCHES, R_ITEMS, SAVE_EVENT } from '../../../constants'
-import { type CreateParams, type UpdateParams } from 'react-admin'
+import type { CreateParams, UpdateParams } from 'react-admin'
 import { emitter } from '../../../resources/items/ItemForm/ItemFormToolbar'
 import { generateRichItems } from '../../../utils/generateData'
 
 const lifeCycles = (
   audit: AuditFunctionType
-): Omit<ResourceCallbacks<any>, 'resource'> => ({
+): Omit<ResourceCallbacks, 'resource'> => ({
   afterUpdate: async (result, dataProvider) => {
     if (process.env.MOCK) await generateRichItems(dataProvider)
     return result
@@ -86,10 +82,10 @@ const lifeCycles = (
   }
 })
 
-const securityRelated: (record: UpdateParams<any>) => boolean = (record) => {
+const securityRelated: (record: UpdateParams) => boolean = (record) => {
   return record.previousData.protectiveMarking !== record.data.protectiveMarking
 }
 
-export default (audit: AuditFunctionType): ResourceCallbacks<any> => {
+export default (audit: AuditFunctionType): ResourceCallbacks => {
   return extendLifeCycle(R_ITEMS, audit, securityRelated, lifeCycles(audit))
 }

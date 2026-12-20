@@ -302,11 +302,9 @@ const UserShowComp = ({
     }
   }
   useEffect(() => {
-    fetchData()
-      .then(() => {})
-      .catch((error) => {
-        throw error
-      })
+    fetchData().catch((error) => {
+      throw error
+    })
   }, [record?.id])
 
   useEffect(() => {

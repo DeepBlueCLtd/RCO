@@ -1,5 +1,6 @@
 import { Chip, Typography } from '@mui/material'
-import React, { useEffect } from 'react'
+import type React from 'react'
+import { useEffect } from 'react'
 import {
   BooleanField,
   CreateButton,
@@ -47,7 +48,7 @@ const filters = [
 export default function PlatformList(props: Props): React.ReactElement {
   const { name } = props
   const cName: string = name
-  const basePath: string = `/${cName}`
+  const basePath = `/${cName}`
   const { hasAccess } = useCanAccess()
   const redirect = useRedirect()
 

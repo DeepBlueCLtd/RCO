@@ -3,7 +3,7 @@ import Printable from '../../components/Printable'
 import ReportData from './ReportData'
 import { Box } from '@mui/system'
 import { Show, useRecordContext } from 'react-admin'
-import { type DestructionModal } from './DispatchShow'
+import type { DestructionModal } from './DispatchShow'
 
 const BottomText = (): React.ReactElement => {
   const { dispatchedAt } = useRecordContext<Dispatch>()

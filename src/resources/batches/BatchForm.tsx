@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup'
-import React, { useEffect, useMemo, useState } from 'react'
+import type React from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   SimpleForm,
   TextInput,

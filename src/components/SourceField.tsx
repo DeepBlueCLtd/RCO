@@ -40,6 +40,12 @@ const SourceField = <
     link,
     textProps = {}
   } = props
+  // FunctionField renders the referenced user, not a source of this record
+  const {
+    source: _textSource,
+    record: _textRecord,
+    ...functionProps
+  } = textProps
   return (
     <ReferenceField
       link={link}
@@ -49,8 +55,8 @@ const SourceField = <
       {reference !== undefined && reference === R_USERS ? (
         <FunctionField
           label={label}
-          {...textProps}
-          render={(record: _Users) => `${record.name}`}
+          {...functionProps}
+          render={(record: _Users) => record.name}
         />
       ) : (
         <TextField source={sourceField} {...textProps} />

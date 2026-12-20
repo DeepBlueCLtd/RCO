@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { BooleanInput, DateInput, SimpleForm, TextInput } from 'react-admin'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'

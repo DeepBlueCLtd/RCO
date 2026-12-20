@@ -1,4 +1,4 @@
-import { type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import {
   ReferenceInput,
   type ReferenceInputProps,
@@ -20,7 +20,7 @@ export default function SourceInput<T extends Record<string, any>>(
   const optionText = (item: T): string => {
     return rest.reference === R_USERS
       ? `${item.username} (${item[optionField]})`
-      : (item[optionField] as string)
+      : item[optionField]
   }
 
   return (

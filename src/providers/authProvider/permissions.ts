@@ -11,7 +11,7 @@ const getRoleId = async (role: string): Promise<number | undefined> => {
 
 const getPermissionsByRoleId = async (
   roleId: number
-): Promise<AxiosResponse<any, any>> => {
+): Promise<AxiosResponse> => {
   try {
     const response = await axios.get(
       `${BASE_URL}/api/tables/_roles_permissions/rows?_filters=role_id:${roleId}&_limit=100`

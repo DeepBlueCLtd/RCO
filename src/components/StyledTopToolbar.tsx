@@ -1,4 +1,4 @@
-import React from 'react'
+import type React from 'react'
 import { type ToolbarProps, TopToolbar } from 'react-admin'
 
 interface Props extends ToolbarProps {

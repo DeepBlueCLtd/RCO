@@ -1,8 +1,8 @@
-import React from 'react'
-import preval from 'preval.macro'
+import type React from 'react'
 
 const Footer = (): React.ReactElement => {
-  const buildDate = preval`module.exports = new Date().toISOString().slice(0, 19).replace('T', ' ')`
+  // set by vite.config.mts at build time
+  const buildDate = VAL_BUILD_DATE
   const trimmedAppBuildDate = `Build Date: ${buildDate.substring(
     0,
     buildDate.length - 3
