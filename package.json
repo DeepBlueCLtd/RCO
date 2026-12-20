@@ -28,32 +28,34 @@
     "e2e:coverage": "cross-env E2E_COVERAGE=1 playwright test --project=chromium && node e2e/coverage-report.js"
   },
   "dependencies": {
-    "@emotion/react": "^11.10.6",
-    "@emotion/styled": "^11.10.6",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
     "@hookform/resolvers": "~3.0.1",
-    "@mui/icons-material": "^5.11.11",
-    "@mui/material": "^5.11.13",
-    "@mui/styles": "^5.11.13",
-    "@mui/system": "^5.11.14",
-    "@mui/x-date-pickers": "^6.0.3",
+    "@mui/icons-material": "^5.18.0",
+    "@mui/material": "^5.18.0",
+    "@mui/styles": "^5.18.0",
+    "@mui/system": "^5.18.0",
+    "@mui/x-date-pickers": "^6.20.2",
     "@types/bcryptjs": "^2.4.3",
     "axios": "^1.4.0",
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^13.0.3",
     "cross-env": "^7.0.3",
     "crypto-js": "^4.1.1",
+    "date-fns": "^3.6.0",
     "dayjs": "^1.11.7",
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.3",
     "luxon": "^3.3.0",
     "mitt": "^3.0.1",
     "query-string": "^8.1.0",
-    "ra-data-local-forage": "^4.8.4",
+    "ra-data-local-forage": "5.15.9",
     "react": "^18.2.0",
-    "react-admin": "4.13.1",
+    "react-admin": "5.15.9",
     "react-dom": "^18.2.0",
+    "react-hook-form": "^7.94.0",
     "react-idle-timer": "^5.7.2",
-    "react-router-dom": "^6.9.0",
+    "react-router-dom": "^6.30.6",
     "soul-cli": "0.12.2",
     "sql.js": "1.11.0",
     "yup": "^1.0.2"
@@ -127,5 +129,11 @@
     "transformIgnorePatterns": [
       "/node_modules/(?!query-string)/"
     ]
+  },
+  "resolutions": {
+    "react-router": "6.30.6",
+    "react-router-dom": "6.30.6",
+    "@mui/material": "5.18.0",
+    "@mui/icons-material": "5.18.0"
   }
 }

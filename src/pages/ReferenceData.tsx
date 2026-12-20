@@ -13,7 +13,7 @@ import { useConfigData } from '../utils/useConfigData'
 
 interface CardWithNavigationProps {
   title: string
-  path: CreatePathParams['resource']
+  path: string
   type?: CreatePathParams['type']
   isRarelyUsed?: boolean
 }

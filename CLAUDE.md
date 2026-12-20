@@ -189,7 +189,7 @@ For deploying to secure/air-gapped client environments:
 ### Frontend Stack
 
 - **React 18** + **TypeScript** with strict mode enabled
-- **React-Admin 4.13.1** - Admin framework providing CRUD
+- **React-Admin 5.15** - Admin framework providing CRUD
   interfaces, routing, auth
 - **Material-UI v5** - UI components and theming
 - **Vite** - Build tool and dev server

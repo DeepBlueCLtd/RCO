@@ -1,4 +1,4 @@
-import { SaveButton, Toolbar, useRedirect } from 'react-admin'
+import { type RaRecord, SaveButton, Toolbar, useRedirect } from 'react-admin'
 import { useFormContext } from 'react-hook-form'
 import { useLocation, useParams } from 'react-router-dom'
 import FlexBox from '../../../components/FlexBox'
@@ -207,7 +207,9 @@ const ItemFormToolbar = (props: Props): React.ReactElement => {
           }}
           transform={transformProtectionValues}
           mutationOptions={{
-            onSuccess: (data: Item) => {
+            // SaveButton's type has no record generic: it saves an Item
+            onSuccess: (record: RaRecord) => {
+              const data = record as Item
               successWithAudit(data, true)
               setValue('startDate', data.endDate)
               setValue(
@@ -234,8 +236,8 @@ const ItemFormToolbar = (props: Props): React.ReactElement => {
           }}
           transform={transformProtectionValues}
           mutationOptions={{
-            onSuccess: (data: Item) => {
-              successWithAudit(data)
+            onSuccess: (record: RaRecord) => {
+              successWithAudit(record as Item)
             }
           }}
         />

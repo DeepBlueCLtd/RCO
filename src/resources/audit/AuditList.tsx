@@ -265,6 +265,7 @@ export default function AuditList({
           : filteredData !== undefined
           ? { data: filteredData }
           : null)}
+        rowClick={false}
         bulkActionButtons={false}
         sx={{
           '&  .RaDatagrid-rowCell': {

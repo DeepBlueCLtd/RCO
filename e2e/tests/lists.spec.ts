@@ -1,0 +1,79 @@
+import { test, expect } from '../fixtures'
+import {
+  USERS,
+  login,
+  expectWelcome,
+  runSql,
+  seedBatch,
+  userId
+} from '../helpers'
+
+// List behaviour that changed defaults in react-admin 5 (#1200).
+
+test.beforeEach(async ({ page }) => {
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+})
+
+test('typing in a list search sends one request', async ({ page }) => {
+  await page.goto('/#/richItem')
+  const search = page.getByPlaceholder('Reference')
+  await expect(search).toBeVisible()
+
+  const searches: string[] = []
+  page.on('request', (req) => {
+    if (req.method() === 'GET' && req.url().includes('_search=')) {
+      searches.push(req.url())
+    }
+  })
+  await search.type('E2E-none', { delay: 50 })
+  await expect.poll(() => searches.length).toBe(1)
+  await page.waitForTimeout(1000)
+  expect(searches).toHaveLength(1)
+  expect(searches[0]).toContain('_search=E2E-none')
+})
+
+test('audit rows do not navigate', async ({ page }) => {
+  await page.goto('/#/audit')
+  const cell = page.locator('tbody .RaDatagrid-row td').nth(2)
+  await expect(cell).toBeVisible()
+  const url = page.url()
+  await cell.click()
+  await page.waitForTimeout(500)
+  expect(page.url()).toBe(url)
+})
+
+test('item history rows do not navigate', async ({ page }) => {
+  const { itemIds } = seedBatch(1)
+  runSql(
+    `INSERT INTO audit (user, resource, dataId, activityType, dateTime, label)
+     VALUES (?, 'item', ?, 1, ?, 'e2e history row')`,
+    userId('power'),
+    itemIds[0],
+    new Date().toISOString()
+  )
+  await page.goto(`/#/richItem/${itemIds[0]}/show`)
+  const row = page.locator('tbody .RaDatagrid-row').first()
+  await expect(row).toBeVisible()
+  const url = page.url()
+  await row.locator('td').nth(1).click()
+  await page.waitForTimeout(500)
+  expect(page.url()).toBe(url)
+})
+
+test('selection does not carry between item lists', async ({ page }) => {
+  const { batchId, itemNumbers } = seedBatch(1)
+  const bulkToolbar = page.locator('[data-test="bulk-actions-toolbar"]')
+
+  await page.goto(`/#/batch/${batchId}/show`)
+  const row = page.getByRole('row').filter({ hasText: itemNumbers[0] })
+  await row.getByRole('checkbox').check()
+  await expect(bulkToolbar).toContainText('1 item selected')
+
+  await page.goto('/#/richItem')
+  await expect(page.locator('tbody .RaDatagrid-row').first()).toBeVisible()
+  await expect(bulkToolbar).not.toContainText('1 item selected')
+  await expect(
+    page.locator('.RaDatagrid-row input[type="checkbox"]:checked')
+  ).toHaveCount(0)
+})

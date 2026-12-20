@@ -38,7 +38,7 @@ export default function PendingReceiptNotes(): React.ReactElement {
   return (
     <Recent<Dispatch>
       label='Pending Receipt Notes'
-      rowStyle={rowStyle}
+      rowSx={rowStyle}
       resource={constants.R_DISPATCH}
       fields={[
         { source: 'name' },

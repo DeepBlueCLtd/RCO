@@ -63,7 +63,7 @@ const ShowActions = (): React.ReactElement => {
             redirect(
               `/audit?filter=${JSON.stringify({
                 resource: constants.R_DESTRUCTION,
-                dataId: record.id
+                dataId: record?.id
               })}`
             )
           }}
@@ -94,6 +94,7 @@ const Footer = (props: FooterProps): React.ReactElement => {
 
   const onConfirm = async (): Promise<void> => {
     setOpen(false)
+    if (record === undefined) return
     await destroy({
       id: record.id,
       previousData: record,

@@ -77,7 +77,7 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
 
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search)
-    const batch = searchParams.get('batch') ?? record.batch
+    const batch = searchParams.get('batch') ?? record?.batch
 
     const isValidNumber = isNumber(batch)
     if (isValidNumber) {

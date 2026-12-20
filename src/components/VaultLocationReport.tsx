@@ -39,7 +39,7 @@ function ProtectiveMarking({
 }: {
   filter: filterType
 }): React.ReactElement {
-  const { data = [], isLoading } = useGetList<Item>(constants.R_ITEMS, {
+  const { data = [], isPending } = useGetList<Item>(constants.R_ITEMS, {
     filter,
     pagination: { page: 1, perPage: 1000 }
   })
@@ -61,7 +61,7 @@ function ProtectiveMarking({
       await dataProvider.getMany<IntegerReferenceItem>(
         constants.R_PROTECTIVE_MARKING,
         {
-          ids: Object.keys(items)
+          ids: Object.keys(items).map(Number)
         }
       )
     const protectiveMarkingById: ReferenceItemById = {}
@@ -83,7 +83,7 @@ function ProtectiveMarking({
 
   useEffect(() => {
     getTableData().catch(console.log)
-  }, [isLoading])
+  }, [isPending])
 
   return (
     <Box width={300} marginLeft='auto' marginTop={1} marginBottom={2}>

@@ -339,7 +339,7 @@ export const generateRichItems = async (
 ): Promise<void> => {
   const params = {
     pagination: { page: 1, perPage: 1000 },
-    sort: { field: 'id', order: 'ASC' },
+    sort: { field: 'id', order: 'ASC' as const },
     filter: {}
   }
   const fetchedRichItems = (

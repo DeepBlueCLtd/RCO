@@ -6,7 +6,7 @@ import { AuditType } from '../../../utils/activity-types'
 
 export const customMethods = (
   provider: DataProvider
-): Omit<CustomDataProvider, 'getConfigData'> => {
+): Omit<CustomDataProvider, 'configData'> => {
   const audit = trackEvent(provider)
 
   return {
@@ -30,8 +30,11 @@ export const customMethods = (
       })
 
       if (process.env.MOCK) {
-        const { data } = await this.getMany<LoanUser>(R_LOAN_USERS, {
-          ids: [holder]
+        // getMany throws for a missing id in ra-data-local-forage 5
+        const { data } = await this.getList<LoanUser>(R_LOAN_USERS, {
+          filter: { id: holder },
+          pagination: { page: 1, perPage: 1 },
+          sort: { field: 'id', order: 'ASC' }
         })
         if (data.length) {
           await this.update<LoanUser>(R_LOAN_USERS, {

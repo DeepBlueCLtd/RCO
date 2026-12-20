@@ -12,7 +12,8 @@ export interface FieldWithLabelProps<T> {
   labelPosition?: 'left' | 'top'
   labelStyles?: SxProps<Theme>
   sourceField?: string
-  textProps?: TextFieldProps
+  // for the field that shows the value; its source comes from `source`
+  textProps?: Omit<TextFieldProps, 'source'>
   link?: LinkToType
   [key: string]: any
 }

@@ -69,7 +69,7 @@ export const getDataProvider = async (
           ? 'http://localhost:8000/api/tables'
           : '/api/tables'
       )
-    : await localForageDataProvider({
+    : localForageDataProvider({
         prefixLocalForageKey: constants.LOCAL_STORAGE_DB_KEY,
         loggingEnabled
       })
@@ -84,7 +84,7 @@ export const getDataProvider = async (
   return withLifecycleCallbacks(
     providerWithCustomMethods,
     lifecycleCallbacks(audit, providerWithCustomMethods)
-  ) as CustomDataProvider & DataProvider
+  )
 }
 
 const operators = ['_neq', '_eq', '_lte', '_gte']

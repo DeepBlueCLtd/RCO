@@ -1,9 +1,9 @@
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import {
+  useRecordContext,
   SimpleForm,
   TextInput,
-  useEditContext,
   DateTimeInput,
   SaveButton,
   useCreate,
@@ -111,9 +111,9 @@ const SaveButtonContext: React.FC<any> = (props: {
       R_USERS,
       { data: { ...val } },
       {
-        onSettled: async () => {
+        onSettled: () => {
           createUserRole(val, props.selectUser).catch(console.log)
-          await audit({
+          void audit({
             resource: R_USERS,
             activityType: AuditType.CREATE,
             dataId: val.id,
@@ -192,7 +192,8 @@ interface FormProps {
   isEdit: boolean
 }
 export default function UserForm({ isEdit }: FormProps): React.ReactElement {
-  const { record } = useEditContext()
+  // also the create form, which has no edit context
+  const record = useRecordContext<_Users>()
 
   const pageTitle = isEdit ? 'Edit User' : 'Add new User'
   const passwordText =
@@ -211,6 +212,7 @@ export default function UserForm({ isEdit }: FormProps): React.ReactElement {
       Number(originalRole || 0) > level)
 
   const fetchData = async (): Promise<void> => {
+    if (record === undefined) return
     try {
       const response = await axios.get(
         `${BASE_URL}/api/tables/_users_roles/rows?_filters=user_id:${record.id}`
@@ -232,7 +234,13 @@ export default function UserForm({ isEdit }: FormProps): React.ReactElement {
   }, [isEdit])
 
   const updateUserRole: UpdateUserRoleFunction = async (): Promise<void> => {
-    if (roleLocked || selectUser === '' || selectUser === originalRole) return
+    if (
+      record === undefined ||
+      roleLocked ||
+      selectUser === '' ||
+      selectUser === originalRole
+    )
+      return
     try {
       await setUserRole(Number(record.id), selectUser)
       setOriginalRole(selectUser)

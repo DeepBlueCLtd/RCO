@@ -15,6 +15,28 @@ const buildRcoTheme = (isDevelopment: boolean) => ({
   },
   components: {
     ...defaultTheme.components,
+    // react-admin 5 makes inputs full width; keep RCO's layouts as they were
+    MuiAutocomplete: {
+      ...defaultTheme.components?.MuiAutocomplete,
+      defaultProps: {
+        ...defaultTheme.components?.MuiAutocomplete?.defaultProps,
+        fullWidth: false
+      }
+    },
+    MuiTextField: {
+      ...defaultTheme.components?.MuiTextField,
+      defaultProps: {
+        ...defaultTheme.components?.MuiTextField?.defaultProps,
+        fullWidth: false
+      }
+    },
+    MuiFormControl: {
+      ...defaultTheme.components?.MuiFormControl,
+      defaultProps: {
+        ...defaultTheme.components?.MuiFormControl?.defaultProps,
+        fullWidth: false
+      }
+    },
     RaShow: {
       styleOverrides: {
         root: {
@@ -27,6 +49,10 @@ const buildRcoTheme = (isDevelopment: boolean) => ({
           }
         }
       }
+    },
+    // react-admin 4's links weren't underlined (react-admin 5 uses MUI's default)
+    RaLink: {
+      defaultProps: { underline: 'none' }
     },
     RaDatagrid: {
       styleOverrides: {

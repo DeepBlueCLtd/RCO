@@ -1,4 +1,8 @@
 import {
+  DeleteSweep as DeleteSweepIcon,
+  RestoreFromTrash
+} from '@mui/icons-material'
+import {
   FilterButton,
   type ListProps,
   SearchInput,
@@ -17,9 +21,9 @@ import {
   type SelectColumnsButtonProps,
   DateField,
   TextField,
-  FunctionField,
-  ReferenceField
+  FunctionField
 } from 'react-admin'
+import ReferenceField from '../../components/ReferenceField'
 import SourceInput from '../../components/SourceInput'
 import * as constants from '../../constants'
 import CreatedByMeFilter from '../../components/CreatedByMeFilter'
@@ -35,14 +39,12 @@ import DateRangePicker, {
   ResetDateRangeFilter
 } from '../../components/DateRangePicker'
 import useCanAccess from '../../hooks/useCanAccess'
-import DeleteSweepIcon from '@mui/icons-material/DeleteSweep'
 import DestroyItems from './DestroyItems'
 import DestroyRestoreItems from './DestroyRestoreItems'
 import { AuditType } from '../../utils/activity-types'
 import useAudit from '../../hooks/useAudit'
 import BooleanFilter from '../../components/BooleanFilter'
 import DatagridConfigurableWithShow from '../../components/DatagridConfigurableWithShow'
-import { RestoreFromTrash } from '@mui/icons-material'
 import DispatchItems from './DispatchItems'
 import List from '../../components/ListWithLocalStore'
 import StyledTopToolbar from '../../components/StyledTopToolbar'
@@ -617,6 +619,7 @@ interface ItemListType extends Omit<ListProps, 'children'> {
   children?: React.ReactElement
   datagridConfigurableProps?: DatagridConfigurableProps
   filtersShown?: string[]
+  bulkActionButtons?: false | React.ReactElement
 }
 
 export default function ItemList(
@@ -669,7 +672,6 @@ export default function ItemList(
         ? { disableSyncWithLocation: false }
         : { disableSyncWithLocation: true })}
       sx={sx}
-      hasCreate={false}
       actions={<ItemActions preferenceKey={preferenceKey} filter={filter} />}
       resource={constants.R_RICH_ITEMS}
       filter={props?.filter ?? options?.filter}

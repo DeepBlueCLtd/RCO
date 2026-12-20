@@ -61,6 +61,7 @@ const ChangeId = ({ handleClose, name }: Props): React.ReactElement => {
   const redirect = useRedirect()
 
   const onSave = (): void => {
+    if (record === undefined) return
     const data = { ...values }
     const validName = name ?? ''
     update(validName, {
