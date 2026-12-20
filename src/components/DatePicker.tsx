@@ -1,5 +1,4 @@
-import { Box, FormHelperText, type Theme } from '@mui/material'
-import { makeStyles } from '@mui/styles'
+import { Box, FormHelperText, type SxProps, type Theme } from '@mui/material'
 import {
   DatePicker as MuiDatePicker,
   LocalizationProvider,
@@ -15,19 +14,12 @@ type Props = Omit<TextInputProps, 'format'> & {
   dataPickerProps?: DatePickerProps<Date>
 }
 
-const useStyles = makeStyles((theme: Theme) => {
-  const mainTheme: string = theme.palette.error.main
-  return {
-    root: {
-      '&.error': {
-        '& label': {
-          color: theme.palette.error.main
-        },
-        '& .MuiInputBase-root::before': {
-          borderBottom: `1px solid ${mainTheme}`
-        }
-      }
-    }
+const errorSx: SxProps<Theme> = (theme) => ({
+  '& label': {
+    color: theme.palette.error.main
+  },
+  '& .MuiInputBase-root::before': {
+    borderBottom: `1px solid ${theme.palette.error.main}`
   }
 })
 
@@ -35,7 +27,6 @@ export default function DatePicker(props: Props): React.ReactElement {
   const { label, dataPickerProps, format, source } = props
   const [error, setError] = useState<string | null>('')
   const { field, fieldState } = useInput({ source })
-  const styles = useStyles()
 
   const initialFieldValue = field.value
 
@@ -74,16 +65,15 @@ export default function DatePicker(props: Props): React.ReactElement {
   const onError = (error: any): void => {
     setError(error)
   }
-  const rootStyle: string = styles.root
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Box display='flex' flexDirection='column' width='100%'>
         <MuiDatePicker
-          className={`${rootStyle} ${
+          sx={
             typeof errorMessage === 'string' && errorMessage !== ''
-              ? 'error'
-              : ''
-          }`}
+              ? errorSx
+              : undefined
+          }
           onError={onError}
           {...dataPickerProps}
           value={value}

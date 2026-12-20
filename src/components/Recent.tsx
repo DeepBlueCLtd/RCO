@@ -9,40 +9,43 @@ import {
   TextField,
   type DatagridProps
 } from 'react-admin'
-import { makeStyles } from '@mui/styles'
+import { type CSSObject, styled } from '@mui/material/styles'
 import { Link } from 'react-router-dom'
 import { ICON_BATCH, R_BATCHES } from '../constants'
 import SourceField from './SourceField'
 
-const useStyles = makeStyles((theme: Theme) => ({
-  label: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    textAlign: 'center',
-    fontWeight: 'bold',
-    color: theme.palette.common.black
-  },
-  cardContent: {
-    padding: '10px 0 0',
-    minWidth: '342px',
-    minHeight: '260px',
-    '&:last-child': {
-      paddingBottom: 0
-    }
-  },
-  container: {
-    '& .MuiPaper-root': {
-      boxShadow: 'unset !important'
-    },
-    '& tr td': {
-      whiteSpace: 'nowrap'
-    },
-    '& tr:last-child td': {
-      borderBottom: 0
-    }
+const labelStyle = ({ theme }: { theme: Theme }): CSSObject => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  textAlign: 'center',
+  fontWeight: 'bold',
+  color: theme.palette.common.black
+})
+const LabelLink = styled(Link)(labelStyle)
+const Label = styled('div')(labelStyle)
+
+const cardContentSx: SxProps<Theme> = {
+  padding: '10px 0 0',
+  minWidth: '342px',
+  minHeight: '260px',
+  '&:last-child': {
+    paddingBottom: 0
   }
-}))
+}
+
+const containerSx: SxProps<Theme> = {
+  mt: 2,
+  '& .MuiPaper-root': {
+    boxShadow: 'unset !important'
+  },
+  '& tr td': {
+    whiteSpace: 'nowrap'
+  },
+  '& tr:last-child td': {
+    borderBottom: 0
+  }
+}
 
 interface Field<T> {
   source: keyof T
@@ -94,11 +97,10 @@ interface RecentCardProps extends DatagridProps {
 
 export function RecentCard(props: RecentCardProps): React.ReactElement {
   const { label, resource = '', children, search, isTitleClickable } = props
-  const classes = useStyles()
   return (
     <Box>
       <Card variant='outlined'>
-        <CardContent className={classes.cardContent}>
+        <CardContent sx={cardContentSx}>
           <div
             style={{
               display: 'flex',
@@ -110,22 +112,19 @@ export function RecentCard(props: RecentCardProps): React.ReactElement {
             <Typography variant='h6'>
               {typeof label !== 'undefined' &&
                 (isTitleClickable !== false ? (
-                  <Link
+                  <LabelLink
                     to={{
                       pathname: resource,
                       ...(search !== undefined ? { search } : null)
-                    }}
-                    className={classes.label}>
+                    }}>
                     {label}
-                  </Link>
+                  </LabelLink>
                 ) : (
-                  <div className={classes.label}>{label}</div>
+                  <Label>{label}</Label>
                 ))}
             </Typography>
           </div>
-          <Box sx={{ mt: 2 }} className={classes.container}>
-            {children}
-          </Box>
+          <Box sx={containerSx}>{children}</Box>
         </CardContent>
       </Card>
     </Box>
