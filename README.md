@@ -28,7 +28,7 @@ sha256sum -c rco-1.2.0-amd64.tar.gz.sha256       # rco-1.2.0-amd64.tar.gz: OK
 # 2. Load it
 podman load -i rco-1.2.0-amd64.tar.gz            # Loaded image: docker.io/library/rco:1.2.0
 
-# 3. Try it on the bundled sample data (logins shown on the login page, password `demo`)
+# 3. Try it on the bundled sample data (password `demo`)
 podman run --rm -p 8000:8000 docker.io/library/rco:1.2.0
 ```
 
