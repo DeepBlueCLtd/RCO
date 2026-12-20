@@ -37,8 +37,12 @@ with role-based access control and comprehensive audit logging.
   - Uses SQLite database at `./db/RCO2.sqlite`
   - Requires `.env` file with `TOKEN_SECRET`
   - Default port: 8000 (configurable via `PORT` env var)
-- `yarn serve:large` - Serve with large test database (schema out of date,
-  see issue #1202)
+- `yarn serve:large` / `yarn serve:dev:large` - As `serve` / `serve:dev`, but
+  with the large-volume test database `db/RCO2-large.sqlite` (127k items,
+  4k batches, 1.1k projects). Same schema, users and permissions as
+  `RCO2.sqlite`. After any schema change to `RCO2.sqlite`, rebuild it with
+  `node db/Scripts/rebuild-large.js` and commit it
+  (`db/Scripts/__tests__/large-db.test.js` fails until you do)
 
 ### Heroku (`main-rco`)
 
