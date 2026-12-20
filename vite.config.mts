@@ -72,6 +72,18 @@ export default defineConfig(({ mode }) => ({
     ...appEnv(mode),
     VAL_BUILD_DATE: JSON.stringify(buildDate())
   },
+  resolve: {
+    alias: [
+      // MUI 5 icons are CommonJS at @mui/icons-material/<Icon>, which
+      // react-admin 5's ES modules import by default export: Vite 8 then
+      // returns the whole module, not the icon. Use the ES build instead.
+      // Not needed from MUI 7, whose package exports ES modules (#1204).
+      {
+        find: /^@mui\/icons-material\/(?!esm\/)([A-Za-z0-9]+)$/,
+        replacement: '@mui/icons-material/esm/$1'
+      }
+    ]
+  },
   // only the app: not the HTML of local e2e and coverage reports
   optimizeDeps: { entries: ['index.html'] },
   base: './'

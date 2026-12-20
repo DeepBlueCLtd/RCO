@@ -4,7 +4,7 @@ import {
   LocalizationProvider,
   type DatePickerProps
 } from '@mui/x-date-pickers'
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFnsV3'
 import dayjs from 'dayjs'
 import { useMemo, useState, useEffect } from 'react'
 import { type TextInputProps, useInput } from 'react-admin'
