@@ -33,7 +33,6 @@
     "@hookform/resolvers": "~3.0.1",
     "@mui/icons-material": "^5.18.0",
     "@mui/material": "^5.18.0",
-    "@mui/styles": "^5.18.0",
     "@mui/system": "^5.18.0",
     "@mui/x-date-pickers": "^6.20.2",
     "@types/bcryptjs": "^2.4.3",

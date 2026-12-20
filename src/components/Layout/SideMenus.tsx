@@ -7,7 +7,8 @@ import * as constants from '../../constants'
 import useCanAccess from '../../hooks/useCanAccess'
 
 const menuSx: SxProps<Theme> = (theme) => ({
-  '& .RaMenuItemLink-active': {
+  // the doubled class outranks react-admin's own active colour
+  '& .RaMenuItemLink-active.RaMenuItemLink-active': {
     background: theme.palette.primary.light,
     color: theme.palette.common.white,
     '& svg': {
