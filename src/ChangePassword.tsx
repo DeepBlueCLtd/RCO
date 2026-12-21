@@ -184,18 +184,24 @@ const ChangePassword = ({
               {...register('currentPassword')}
               error={Boolean(errors.currentPassword)}
               helperText={errors.currentPassword?.message}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position='end'>
-                    <IconButton
-                      onClick={() => {
-                        setShowCurrentPassword(!showCurrentPassword)
-                      }}
-                      edge='end'>
-                      {showCurrentPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                )
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      <IconButton
+                        onClick={() => {
+                          setShowCurrentPassword(!showCurrentPassword)
+                        }}
+                        edge='end'>
+                        {showCurrentPassword ? (
+                          <VisibilityOff />
+                        ) : (
+                          <Visibility />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }
               }}
             />
             <TextField
@@ -206,18 +212,20 @@ const ChangePassword = ({
               {...register('newPassword')}
               error={Boolean(errors.newPassword)}
               helperText={errors.newPassword?.message}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position='end'>
-                    <IconButton
-                      onClick={() => {
-                        setShowNewPassword(!showNewPassword)
-                      }}
-                      edge='end'>
-                      {showNewPassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                )
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      <IconButton
+                        onClick={() => {
+                          setShowNewPassword(!showNewPassword)
+                        }}
+                        edge='end'>
+                        {showNewPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }
               }}
             />
             <TextField
@@ -228,21 +236,30 @@ const ChangePassword = ({
               {...register('reTypePassword')}
               error={Boolean(errors.reTypePassword)}
               helperText={errors.reTypePassword?.message}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position='end'>
-                    <IconButton
-                      onClick={() => {
-                        setShowRetypePassword(!showRetypePassword)
-                      }}
-                      edge='end'>
-                      {showRetypePassword ? <VisibilityOff /> : <Visibility />}
-                    </IconButton>
-                  </InputAdornment>
-                )
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      <IconButton
+                        onClick={() => {
+                          setShowRetypePassword(!showRetypePassword)
+                        }}
+                        edge='end'>
+                        {showRetypePassword ? (
+                          <VisibilityOff />
+                        ) : (
+                          <Visibility />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }
               }}
             />
-            <FlexBox marginTop='20px'>
+            <FlexBox
+              sx={{
+                marginTop: '20px'
+              }}>
               <Button type='submit' variant='contained' sx={buttonPrimaryStyle}>
                 Submit
               </Button>

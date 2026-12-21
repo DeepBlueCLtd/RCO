@@ -52,7 +52,11 @@ export default function ProjectForm({ isEdit }: FormProps): React.ReactElement {
       toolbar={<EditToolBar />}
       defaultValues={defaultValues}
       resolver={yupResolver(schema)}>
-      <Typography variant='h5' fontWeight='bold'>
+      <Typography
+        variant='h5'
+        sx={{
+          fontWeight: 'bold'
+        }}>
         <ICON_PROJECT /> {pageTitle}
       </Typography>
       <TextInput source='name' variant='outlined' sx={{ width: '100%' }} />

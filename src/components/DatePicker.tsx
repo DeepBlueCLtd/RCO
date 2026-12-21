@@ -1,33 +1,25 @@
-import { Box, FormHelperText, type Theme } from '@mui/material'
-import { makeStyles } from '@mui/styles'
+import { Box, FormHelperText, type SxProps, type Theme } from '@mui/material'
 import {
   DatePicker as MuiDatePicker,
   LocalizationProvider,
   type DatePickerProps
 } from '@mui/x-date-pickers'
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFnsV3'
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import dayjs from 'dayjs'
 import { useMemo, useState, useEffect } from 'react'
 import { type TextInputProps, useInput } from 'react-admin'
 
 type Props = Omit<TextInputProps, 'format'> & {
   format?: string
-  dataPickerProps?: DatePickerProps<Date>
+  dataPickerProps?: DatePickerProps
 }
 
-const useStyles = makeStyles((theme: Theme) => {
-  const mainTheme: string = theme.palette.error.main
-  return {
-    root: {
-      '&.error': {
-        '& label': {
-          color: theme.palette.error.main
-        },
-        '& .MuiInputBase-root::before': {
-          borderBottom: `1px solid ${mainTheme}`
-        }
-      }
-    }
+const errorSx: SxProps<Theme> = (theme) => ({
+  '& label': {
+    color: theme.palette.error.main
+  },
+  '& .MuiPickersInputBase-root::before': {
+    borderBottom: `1px solid ${theme.palette.error.main}`
   }
 })
 
@@ -35,7 +27,6 @@ export default function DatePicker(props: Props): React.ReactElement {
   const { label, dataPickerProps, format, source } = props
   const [error, setError] = useState<string | null>('')
   const { field, fieldState } = useInput({ source })
-  const styles = useStyles()
 
   const initialFieldValue = field.value
 
@@ -74,17 +65,24 @@ export default function DatePicker(props: Props): React.ReactElement {
   const onError = (error: any): void => {
     setError(error)
   }
-  const rootStyle: string = styles.root
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <Box display='flex' flexDirection='column' width='100%'>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          width: '100%'
+        }}>
         <MuiDatePicker
-          className={`${rootStyle} ${
+          sx={
             typeof errorMessage === 'string' && errorMessage !== ''
-              ? 'error'
-              : ''
-          }`}
+              ? errorSx
+              : undefined
+          }
           onError={onError}
+          // pickers 9 draw their own field, which ignores the theme's
+          // filled TextField default
+          slotProps={{ textField: { variant: 'filled' } }}
           {...dataPickerProps}
           value={value}
           onChange={handleOnchange}

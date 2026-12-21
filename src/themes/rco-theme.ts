@@ -21,6 +21,11 @@ const buildRcoTheme = (isDevelopment: boolean) => ({
       defaultProps: {
         ...defaultTheme.components?.MuiAutocomplete?.defaultProps,
         fullWidth: false
+      },
+      // MUI 5 made the text field fill the autocomplete; MUI 9 doesn't
+      styleOverrides: {
+        ...defaultTheme.components?.MuiAutocomplete?.styleOverrides,
+        root: { '& .MuiFormControl-root': { width: '100%' } }
       }
     },
     MuiTextField: {

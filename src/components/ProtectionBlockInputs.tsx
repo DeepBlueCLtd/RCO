@@ -104,7 +104,10 @@ export default function ProtectionBlockInputs<
           {configData?.protectionName}
         </Typography>
       </legend>
-      <FlexBox alignItems={'start'}>
+      <FlexBox
+        sx={{
+          alignItems: 'start'
+        }}>
         <ProtectionRefInput<CatCode, TCatCode>
           setIsDirty={setIsDirty}
           reference={constants.R_CAT_CODE}

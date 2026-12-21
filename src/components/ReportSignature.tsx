@@ -30,7 +30,11 @@ const sx = {
 
 export default function ReportSignature(props: Props): ReactElement {
   return (
-    <FlexBox columnGap={0} alignItems='start'>
+    <FlexBox
+      sx={{
+        columnGap: 0,
+        alignItems: 'start'
+      }}>
       <Box sx={sx}>
         <Typography {...style}>
           The {props.children} items listed above have been 100% mustered by:
@@ -38,8 +42,8 @@ export default function ReportSignature(props: Props): ReactElement {
         <SignatureDetails />
       </Box>
       <FlexBox
-        alignItems='start'
         sx={{
+          alignItems: 'start',
           ...sx,
           borderLeft: 'none'
         }}>

@@ -110,7 +110,11 @@ const DepartOrganisation = ({
         Are you sure this user is departing the organisation? Doing this will
         prevent items from being loaned to the user
       </Typography>
-      <FlexBox marginTop='20px' justifyContent='center'>
+      <FlexBox
+        sx={{
+          marginTop: '20px',
+          justifyContent: 'center'
+        }}>
         <Button variant='contained' onClick={handleDepartUser}>
           Confirm
         </Button>
@@ -207,14 +211,16 @@ const EditPassword = ({ handleClose, audit }: Props): React.ReactElement => {
           label='New Password'
           variant='outlined'
           sx={{ width: '100%' }}
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position='end'>
-                <IconButton onClick={handleClickShowPassword} edge='end'>
-                  {showPassword ? <VisibilityOff /> : <Visibility />}
-                </IconButton>
-              </InputAdornment>
-            )
+          slotProps={{
+            input: {
+              endAdornment: (
+                <InputAdornment position='end'>
+                  <IconButton onClick={handleClickShowPassword} edge='end'>
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              )
+            }
           }}
           onChange={(e) => {
             const value = e.target.value as string
@@ -239,7 +245,10 @@ const EditPassword = ({ handleClose, audit }: Props): React.ReactElement => {
           }
         />
       </SimpleForm>
-      <FlexBox marginTop='20px'>
+      <FlexBox
+        sx={{
+          marginTop: '20px'
+        }}>
         <Button
           variant='contained'
           onClick={() => {
@@ -369,7 +378,10 @@ const UserShowComp = ({
 
   return (
     <>
-      <FlexBox alignItems='start'>
+      <FlexBox
+        sx={{
+          alignItems: 'start'
+        }}>
         <Box component='fieldset' style={{ width: '550px', padding: '0 15px' }}>
           <legend>
             <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
@@ -426,7 +438,10 @@ const UserShowComp = ({
               )}
             </Typography>
 
-            <FlexBox justifyContent='left'>
+            <FlexBox
+              sx={{
+                justifyContent: 'left'
+              }}>
               <Button
                 variant='outlined'
                 sx={{ marginBottom: 1 }}
@@ -446,7 +461,10 @@ const UserShowComp = ({
                 )}
             </FlexBox>
 
-            <FlexBox justifyContent='left'>
+            <FlexBox
+              sx={{
+                justifyContent: 'left'
+              }}>
               <Button
                 disabled={!showReturn}
                 variant='outlined'

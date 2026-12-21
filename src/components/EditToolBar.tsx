@@ -9,7 +9,12 @@ const EditToolBar = (
 
   return (
     <Toolbar>
-      <Box display='flex' width='100%' justifyContent='space-between'>
+      <Box
+        sx={{
+          display: 'flex',
+          width: '100%',
+          justifyContent: 'space-between'
+        }}>
         <SaveButton
           {...saveButtonProps}
           disabled={saveButtonProps.onClick !== undefined && !isValid}

@@ -49,7 +49,12 @@ export default function ReferenceDataShow({
   const resourceName = getResourceName(name, configData)
   return (
     <Show resource={name} actions={<Actions resource={cName} />}>
-      <Typography variant='h5' fontWeight='bold' sx={{ padding: '15px' }}>
+      <Typography
+        variant='h5'
+        sx={{
+          fontWeight: 'bold',
+          padding: '15px'
+        }}>
         {`View ${resourceName}`}
       </Typography>
       <Card>

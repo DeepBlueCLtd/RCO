@@ -575,7 +575,9 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
         <ReturnButton />
 
         <Modal open={Boolean(open)} onClose={handleClose}>
-          <>
+          {/* a DOM element, not a fragment: the modal's focus trap needs
+              one (React 19 hands it a fragment instance otherwise) */}
+          <div>
             {open === 'location' && (
               <ChangeLocation
                 successCallback={handleSuccess}
@@ -607,7 +609,7 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
                 successCallback={handleSuccess}
               />
             )}
-          </>
+          </div>
         </Modal>
       </Box>
     </Box>

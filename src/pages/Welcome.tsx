@@ -5,13 +5,13 @@ import Recent from '../components/Recent'
 import FlexBox from '../components/FlexBox'
 import { CreateButton, FunctionField, useRedirect } from 'react-admin'
 import AppIcon from '../assets/rco_transparent.png'
-import { makeStyles } from '@mui/styles'
+import { Box } from '@mui/material'
 import useCanAccess from '../hooks/useCanAccess'
 import { useConfigData } from '../utils/useConfigData'
 import PendingReceiptNotes from '../components/PendingReceiptNotes'
 import { getUser } from '../providers/authProvider'
 
-const useStyles = makeStyles({
+const styles = {
   root: {
     maxWidth: '720px',
     width: '100%',
@@ -32,7 +32,7 @@ const useStyles = makeStyles({
     flex: 1,
     justifyContent: 'center'
   }
-})
+} as const
 
 const BatchComponent = (): React.ReactElement => {
   return (
@@ -44,8 +44,6 @@ const BatchComponent = (): React.ReactElement => {
 }
 
 export default function Welcome(): React.ReactElement {
-  const styles = useStyles()
-
   const { hasAccess, loading } = useCanAccess()
   const configData = useConfigData()
 
@@ -58,7 +56,7 @@ export default function Welcome(): React.ReactElement {
   if (!hasAccess('welcome-page', { read: true })) redirect('/login')
 
   return (
-    <div className={styles.root}>
+    <Box sx={styles.root}>
       {!editPasswordTime ? (
         ''
       ) : (
@@ -74,11 +72,11 @@ export default function Welcome(): React.ReactElement {
           Please update your password before it expires.
         </FlexBox>
       )}
-      <FlexBox className={styles.header}>
-        <FlexBox className={styles.headerColumn}>
+      <FlexBox sx={styles.header}>
+        <FlexBox sx={styles.headerColumn}>
           <img src={AppIcon} height='100px' />
         </FlexBox>
-        <FlexBox className={styles.headerColumn}>
+        <FlexBox sx={styles.headerColumn}>
           <CreateButton
             color='primary'
             variant='contained'
@@ -108,7 +106,7 @@ export default function Welcome(): React.ReactElement {
           />
         </FlexBox>
       </FlexBox>
-      <FlexBox className={styles.row}>
+      <FlexBox sx={styles.row}>
         <Recent<Batch>
           label='Recent Batches'
           resource={constants.R_BATCHES}
@@ -139,9 +137,9 @@ export default function Welcome(): React.ReactElement {
           }}
         />
       </FlexBox>
-      <FlexBox className={styles.row}>
+      <FlexBox sx={styles.row}>
         <PendingReceiptNotes />
       </FlexBox>
-    </div>
+    </Box>
   )
 }

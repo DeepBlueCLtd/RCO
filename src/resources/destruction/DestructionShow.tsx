@@ -114,7 +114,11 @@ const Footer = (props: FooterProps): React.ReactElement => {
     <>
       {user &&
       DestructionCetificateAndDestoryCanAccessBy.includes(user.userRole) ? (
-        <FlexBox justifyContent='end' padding={2}>
+        <FlexBox
+          sx={{
+            justifyContent: 'end',
+            padding: 2
+          }}>
           <Button
             variant='outlined'
             label='Destruction Certificate'
@@ -198,7 +202,10 @@ export default function DestructionShow(): React.ReactElement {
   }
 
   return (
-    <FlexBox maxWidth={'100vw'}>
+    <FlexBox
+      sx={{
+        maxWidth: '100vw'
+      }}>
       <Box component='fieldset' style={{ width: '500px', padding: '0 15px' }}>
         <legend>
           <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>

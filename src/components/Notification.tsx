@@ -4,7 +4,7 @@ import { Notification } from 'react-admin'
 const CustomNotification = (): React.ReactElement => (
   <Notification
     autoHideDuration={10 * 1000}
-    ClickAwayListenerProps={{ onClickAway: () => null }}
+    slotProps={{ clickAwayListener: { onClickAway: () => null } }}
   />
 )
 

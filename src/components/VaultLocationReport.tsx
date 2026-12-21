@@ -86,7 +86,13 @@ function ProtectiveMarking({
   }, [isPending])
 
   return (
-    <Box width={300} marginLeft='auto' marginTop={1} marginBottom={2}>
+    <Box
+      sx={{
+        width: 300,
+        marginLeft: 'auto',
+        marginTop: 1,
+        marginBottom: 2
+      }}>
       <Table>
         <TableHead>
           <TableRow>
@@ -118,7 +124,12 @@ export const Header = ({
   configData: ConfigData | undefined
 }): React.ReactElement => {
   return (
-    <Box textAlign='center' marginBottom={2} marginLeft='15px'>
+    <Box
+      sx={{
+        textAlign: 'center',
+        marginBottom: 2,
+        marginLeft: '15px'
+      }}>
       <Typography variant='caption'>{configData?.headerMarking}</Typography>
     </Box>
   )
@@ -131,12 +142,14 @@ export const Footer = ({
 }): React.ReactElement => {
   return (
     <Box
-      textAlign='center'
-      zIndex={999}
-      position='fixed'
-      bottom={1}
-      left={0}
-      right={0}>
+      sx={{
+        textAlign: 'center',
+        zIndex: 999,
+        position: 'fixed',
+        bottom: 1,
+        left: 0,
+        right: 0
+      }}>
       <Typography variant='caption'>{configData?.headerMarking}</Typography>
     </Box>
   )
@@ -185,11 +198,25 @@ export default function VaultLocationReport(props: Props): ReactElement {
                     <Header configData={configData} />
                   </TableHead>
                   <TableBody>
-                    <Box padding={'20px'} key={id}>
-                      <Typography variant='h4' textAlign='center' margin='10px'>
+                    <Box
+                      key={id}
+                      sx={{
+                        padding: '20px'
+                      }}>
+                      <Typography
+                        variant='h4'
+                        sx={{
+                          textAlign: 'center',
+                          margin: '10px'
+                        }}>
                         VAL - Location Muster List
                       </Typography>
-                      <Typography variant='h5' textAlign='center' margin='10px'>
+                      <Typography
+                        variant='h5'
+                        sx={{
+                          textAlign: 'center',
+                          margin: '10px'
+                        }}>
                         100% Muster List for {locations?.[id]?.name}, printed{' '}
                         {DateTime.fromISO(new Date().toISOString()).toFormat(
                           'dd/MMM/yyyy HH:mm'

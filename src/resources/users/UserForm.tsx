@@ -263,7 +263,11 @@ export default function UserForm({ isEdit }: FormProps): React.ReactElement {
       }
       defaultValues={defaultValues}
       resolver={yupResolver(schema)}>
-      <Typography variant='h5' fontWeight='bold'>
+      <Typography
+        variant='h5'
+        sx={{
+          fontWeight: 'bold'
+        }}>
         {pageTitle}
       </Typography>
       <TextInput source='name' variant='outlined' sx={{ width: '100%' }} />

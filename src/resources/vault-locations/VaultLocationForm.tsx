@@ -24,7 +24,11 @@ export default function VaultLocationForm({
       toolbar={<EditToolBar />}
       defaultValues={defaultValues}
       resolver={yupResolver(schema)}>
-      <Typography variant='h6' fontWeight='bold'>
+      <Typography
+        variant='h6'
+        sx={{
+          fontWeight: 'bold'
+        }}>
         {pageTitle}
       </Typography>
       <TextInput source='name' variant='outlined' sx={{ width: '100%' }} />

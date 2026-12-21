@@ -48,7 +48,11 @@ export default function DestroyRestoreItems(props: Props): React.ReactElement {
 
   return (
     <Box sx={style}>
-      <Typography variant='h6' marginY={2}>
+      <Typography
+        variant='h6'
+        sx={{
+          marginY: 2
+        }}>
         Remove {ids.length} items from destruction
       </Typography>
       <FlexBox>

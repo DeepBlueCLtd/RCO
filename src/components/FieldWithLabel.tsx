@@ -56,16 +56,31 @@ const FieldWithLabel = <T extends Dispatch>(
   const labelWithSeparator = `${label}${separator}`
 
   return (
-    <Box fontWeight='bold'>
+    <Box
+      sx={{
+        fontWeight: 'bold'
+      }}>
       {labelPosition === 'top' ? (
         <>
-          <Typography fontWeight='bold' sx={labelStyles}>
+          <Typography
+            sx={[
+              {
+                fontWeight: 'bold'
+              },
+              ...(Array.isArray(labelStyles) ? labelStyles : [labelStyles])
+            ]}>
             {labelWithSeparator}
           </Typography>
           {render}
         </>
       ) : (
-        <Typography fontWeight='bold' sx={labelStyles}>
+        <Typography
+          sx={[
+            {
+              fontWeight: 'bold'
+            },
+            ...(Array.isArray(labelStyles) ? labelStyles : [labelStyles])
+          ]}>
           {labelWithSeparator} {render}
         </Typography>
       )}{' '}

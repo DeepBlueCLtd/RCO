@@ -59,8 +59,10 @@ export default function ReferenceDataList({
       filters={getFilters(cName)}>
       <Typography
         variant='h5'
-        fontWeight={'bold'}
-        style={{ padding: ' 0 15px' }}>{`${listTitle}s`}</Typography>
+        style={{ padding: ' 0 15px' }}
+        sx={{
+          fontWeight: 'bold'
+        }}>{`${listTitle}s`}</Typography>
 
       <Datagrid
         bulkActionButtons={false}

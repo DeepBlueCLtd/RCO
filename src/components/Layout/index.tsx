@@ -7,7 +7,6 @@ import {
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { Box, Icon, Typography, Button } from '@mui/material'
-import { makeStyles } from '@mui/styles'
 import mitt from 'mitt'
 import {
   AppBar,
@@ -35,31 +34,25 @@ type Events = {
 }
 export const emitter = mitt<Events>()
 
-const useStyles = makeStyles(() => ({
-  root: {
-    width: '100%',
-    height: '36px',
-    padding: '6px 16px',
-    display: 'flex',
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    '& span': {
-      height: 'auto',
-      width: 'auto',
-      lineHeight: 1
-    }
+const menuButtonSx = {
+  width: '100%',
+  height: '36px',
+  padding: '6px 16px',
+  display: 'flex',
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  '& span': {
+    height: 'auto',
+    width: 'auto',
+    lineHeight: 1
   },
-  startIcon: {
+  '& .MuiButton-startIcon': {
     margin: 0,
     minWidth: '36px'
-  },
-  '& .RaButton-label': {
-    textTranform: 'capitalize'
   }
-}))
+}
 
 const MyUserMenu = (props: UserMenuProps): React.ReactElement => {
-  const styles = useStyles()
   const [authenticated, setAuthenticated] = useState(false)
   const logout = useLogout()
   const redirect = useRedirect()
@@ -125,7 +118,7 @@ const MyUserMenu = (props: UserMenuProps): React.ReactElement => {
       {!authenticated && (
         <Button
           onClick={handleLogin}
-          classes={{ root: styles.root, startIcon: styles.startIcon }}
+          sx={menuButtonSx}
           startIcon={
             <Icon>
               <Login sx={{ width: '20px', height: '20px' }} />
@@ -139,17 +132,19 @@ const MyUserMenu = (props: UserMenuProps): React.ReactElement => {
         onClick={() => {
           emitter.emit(CHANGE_PASSWORD_EVENT, null)
         }}
-        sx={{
-          color: '#383838',
-          fontSize: '14px',
-          paddingY: '6px',
-          paddingX: '16px',
-          textTransform: 'capitalize',
-          '& .MuiSvgIcon-root': {
-            marginRight: '11px'
+        sx={[
+          menuButtonSx,
+          {
+            color: '#383838',
+            fontSize: '14px',
+            paddingY: '6px',
+            paddingX: '16px',
+            textTransform: 'capitalize',
+            '& .MuiSvgIcon-root': {
+              marginRight: '11px'
+            }
           }
-        }}
-        classes={{ root: styles.root, startIcon: styles.startIcon }}>
+        ]}>
         <LockResetIcon />
         Change Password
       </Button>
@@ -157,40 +152,44 @@ const MyUserMenu = (props: UserMenuProps): React.ReactElement => {
         onClick={() => {
           reset()
         }}
-        classes={{ root: styles.root, startIcon: styles.startIcon }}
-        sx={{
-          color: '#383838',
-          fontSize: '14px',
-          paddingY: '6px',
-          paddingX: '16px',
-          textTransform: 'capitalize',
-          '& .MuiSvgIcon-root': {
-            marginRight: '15px'
+        sx={[
+          menuButtonSx,
+          {
+            color: '#383838',
+            fontSize: '14px',
+            paddingY: '6px',
+            paddingX: '16px',
+            textTransform: 'capitalize',
+            '& .MuiSvgIcon-root': {
+              marginRight: '15px'
+            }
           }
-        }}>
+        ]}>
         <ViewWeekIcon fontSize='small' />
         Restore default columns
       </Button>
 
       <Button
         onClick={resetFilter}
-        classes={{ root: styles.root, startIcon: styles.startIcon }}
-        sx={{
-          color: '#383838',
-          fontSize: '14px',
-          paddingY: '6px',
-          paddingX: '16px',
-          textTransform: 'capitalize',
-          '& .MuiSvgIcon-root': {
-            marginRight: '11px'
+        sx={[
+          menuButtonSx,
+          {
+            color: '#383838',
+            fontSize: '14px',
+            paddingY: '6px',
+            paddingX: '16px',
+            textTransform: 'capitalize',
+            '& .MuiSvgIcon-root': {
+              marginRight: '11px'
+            }
           }
-        }}>
+        ]}>
         <FilterListIcon />
         Reset all filters
       </Button>
 
       {/* <Button
-        classes={{ root: styles.root, startIcon: styles.startIcon }}
+        sx={menuButtonSx}
         onClick={handleLoadData}
         startIcon={
           <Icon>
@@ -200,7 +199,7 @@ const MyUserMenu = (props: UserMenuProps): React.ReactElement => {
         <Typography sx={{ textTransform: 'none' }}>Load data</Typography>
       </Button>
       <Button
-        classes={{ root: styles.root, startIcon: styles.startIcon }}
+        sx={menuButtonSx}
         onClick={handleHighVolumeLoadData}
         startIcon={
           <Icon>
@@ -257,12 +256,20 @@ const MyAppBar = (props: AppBarProps): React.ReactElement => {
           }}
         />
       </span>
-      <Box flex={1} />
+      <Box
+        sx={{
+          flex: 1
+        }}
+      />
       {title}
       {label !== undefined && (
         <span style={{ marginLeft: '0.5em' }}>{label}</span>
       )}
-      <Box flex={1} />
+      <Box
+        sx={{
+          flex: 1
+        }}
+      />
     </AppBar>
   )
 }

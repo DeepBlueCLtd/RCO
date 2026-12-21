@@ -14,10 +14,17 @@ const DispatchDetail = (): React.ReactElement => {
 
   return (
     <Show component={'div'} actions={<></>} sx={{ marginBottom: '10px' }}>
-      <Box fontWeight='bold' sx={{ fontSize: '1rem' }}>
+      <Box
+        sx={{
+          fontWeight: 'bold',
+          fontSize: '1rem'
+        }}>
         <Typography
-          fontWeight='bold'
-          sx={{ display: 'inline', fontSize: '1rem' }}>
+          sx={{
+            fontWeight: 'bold',
+            display: 'inline',
+            fontSize: '1rem'
+          }}>
           Serial No.:{' '}
         </Typography>
         <FunctionField<Dispatch>
@@ -26,10 +33,17 @@ const DispatchDetail = (): React.ReactElement => {
           }}
         />
       </Box>
-      <Box fontWeight='bold' sx={{ fontSize: '1rem' }}>
+      <Box
+        sx={{
+          fontWeight: 'bold',
+          fontSize: '1rem'
+        }}>
         <Typography
-          fontWeight='bold'
-          sx={{ display: 'inline', fontSize: '1rem' }}>
+          sx={{
+            fontWeight: 'bold',
+            display: 'inline',
+            fontSize: '1rem'
+          }}>
           Date:{' '}
         </Typography>
         <Typography component='span' sx={{ fontSize: '1rem' }}>
@@ -40,18 +54,33 @@ const DispatchDetail = (): React.ReactElement => {
           })}
         </Typography>
       </Box>
-      <Box fontWeight='bold' sx={{ fontSize: '1rem' }}>
-        <Typography fontWeight='bold' sx={{ fontSize: '1rem' }}>
+      <Box
+        sx={{
+          fontWeight: 'bold',
+          fontSize: '1rem'
+        }}>
+        <Typography
+          sx={{
+            fontWeight: 'bold',
+            fontSize: '1rem'
+          }}>
           From:
           <span style={{ fontSize: '1rem', fontWeight: 'normal' }}>
             &nbsp;{configData?.fromAddress}
           </span>
         </Typography>
       </Box>
-      <Box fontWeight='bold' sx={{ fontSize: '1rem' }}>
+      <Box
+        sx={{
+          fontWeight: 'bold',
+          fontSize: '1rem'
+        }}>
         <Typography
-          fontWeight='bold'
-          sx={{ display: 'inline', fontSize: '1rem' }}>
+          sx={{
+            fontWeight: 'bold',
+            display: 'inline',
+            fontSize: '1rem'
+          }}>
           To:{' '}
         </Typography>
         <FunctionField<Dispatch>
@@ -116,7 +145,12 @@ const SignatureBox = (): React.ReactElement => {
         }}>
         PLEASE SIGN AND RETURN IMMEDIATELY
       </Typography>
-      <FlexBox flexDirection={'column'} alignItems={'flex-start'} gap={1}>
+      <FlexBox
+        sx={{
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+          gap: 1
+        }}>
         <Typography>
           SIGNED
           ....................................................................
@@ -142,12 +176,17 @@ export default function ReportData({
   title
 }: ReportDataType): React.ReactElement {
   return (
-    <Box padding={'20px'}>
+    <Box
+      sx={{
+        padding: '20px'
+      }}>
       <Typography
-        sx={{ textDecoration: 'underline' }}
         variant='h6'
         align='center'
-        margin='10px'>
+        sx={{
+          margin: '10px',
+          textDecoration: 'underline'
+        }}>
         {title !== undefined ? title : 'RECEIPT NOTE'}
       </Typography>
       <DispatchDetail />

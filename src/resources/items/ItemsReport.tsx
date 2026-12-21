@@ -59,8 +59,16 @@ const FieldValue = (props: FieldValueProps): React.ReactElement => {
   } = props
 
   return (
-    <FlexBox columnGap={'5px'}>
-      <Typography fontWeight={700}>{label}:</Typography>
+    <FlexBox
+      sx={{
+        columnGap: '5px'
+      }}>
+      <Typography
+        sx={{
+          fontWeight: 700
+        }}>
+        {label}:
+      </Typography>
       <Typography>
         {type === 'date'
           ? DateTime.fromISO(value as string).toFormat('dd/MM/yyyy, hh:mm:ss')
@@ -106,7 +114,15 @@ export default function ItemsReport(
       perPage={1000}
       disableSyncWithLocation
       {...rest}>
-      <Typography variant='h6' margin='16px' {...headStyle}>
+      <Typography
+        variant='h6'
+        {...headStyle}
+        sx={[
+          {
+            margin: '16px'
+          },
+          ...(Array.isArray(headStyle.sx) ? headStyle.sx : [headStyle.sx])
+        ]}>
         Items:
       </Typography>
 
@@ -259,8 +275,16 @@ export function ItemAssetReport(props: Props): React.ReactElement {
         Asset Report
       </Button>
       <Printable open={open} onClose={handleOpen(false)}>
-        <Box padding={'20px'}>
-          <Typography variant='h4' textAlign='center' margin='10px'>
+        <Box
+          sx={{
+            padding: '20px'
+          }}>
+          <Typography
+            variant='h4'
+            sx={{
+              textAlign: 'center',
+              margin: '10px'
+            }}>
             VAL Asset Report
           </Typography>
           <Card>
@@ -274,7 +298,12 @@ export function ItemAssetReport(props: Props): React.ReactElement {
                   <Typography sx={{ display: 'block', fontWeight: 700 }}>
                     Filters
                   </Typography>
-                  <Box marginLeft={2.5}>{appliedFilters}</Box>
+                  <Box
+                    sx={{
+                      marginLeft: 2.5
+                    }}>
+                    {appliedFilters}
+                  </Box>
                 </>
               )}
               <FieldValue

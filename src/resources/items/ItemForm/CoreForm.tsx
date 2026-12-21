@@ -82,7 +82,10 @@ const CoreForm = (props: Props): React.ReactElement => {
     children: any
   }): React.ReactElement => {
     return (
-      <Typography fontWeight='bold'>
+      <Typography
+        sx={{
+          fontWeight: 'bold'
+        }}>
         {label}: {children}
       </Typography>
     )
@@ -110,7 +113,10 @@ const CoreForm = (props: Props): React.ReactElement => {
         choices={mediaTypes}
         sx={sx}
       />
-      <FlexBox alignItems='flex-start'>
+      <FlexBox
+        sx={{
+          alignItems: 'flex-start'
+        }}>
         <TextInput
           multiline
           disabled={disabled}
@@ -166,7 +172,7 @@ const CoreForm = (props: Props): React.ReactElement => {
           }}
         />
         <DateTimeInput
-          InputProps={{ ref: dateRef }}
+          slotProps={{ input: { ref: dateRef } }}
           sx={sx}
           disabled={disabled}
           source='endDate'

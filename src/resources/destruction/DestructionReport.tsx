@@ -31,7 +31,12 @@ import { useConfigData } from '../../utils/useConfigData'
 const ItemsCount = (): React.ReactElement => {
   const record = useRecordContext<Destruction>()
   return (
-    <Typography variant='h5' textAlign='center' margin='10px'>
+    <Typography
+      variant='h5'
+      sx={{
+        textAlign: 'center',
+        margin: '10px'
+      }}>
       {
         <Count
           resource={constants.R_ITEMS}
@@ -156,7 +161,10 @@ const Signature = (props: SignatureProps): React.ReactElement => {
 
 const AuthoritySignature = (): React.ReactElement => {
   return (
-    <FlexBox alignItems={'start'}>
+    <FlexBox
+      sx={{
+        alignItems: 'start'
+      }}>
       <TableContainer>
         <Table>
           <TableBody>
@@ -213,7 +221,10 @@ const SignatureForms = (): React.ReactElement => {
   return (
     <Box>
       <TableContainer>
-        <FlexBox gap={0}>
+        <FlexBox
+          sx={{
+            gap: 0
+          }}>
           <Signature
             cellStyle={{
               ...cellStyle,
@@ -280,9 +291,17 @@ export default function DestructionReport(props: Props): React.ReactElement {
       onClose={() => {
         handleOpen('')
       }}>
-      <Box padding={'20px'}>
+      <Box
+        sx={{
+          padding: '20px'
+        }}>
         <Show component={'div'} actions={false}>
-          <Typography variant='h5' textAlign='center' margin='10px'>
+          <Typography
+            variant='h5'
+            sx={{
+              textAlign: 'center',
+              margin: '10px'
+            }}>
             <FunctionField<Destruction>
               source='name'
               render={(record) => {
@@ -290,7 +309,12 @@ export default function DestructionReport(props: Props): React.ReactElement {
               }}
             />
           </Typography>
-          <Typography variant='h6' textAlign='center' margin='10px'>
+          <Typography
+            variant='h6'
+            sx={{
+              textAlign: 'center',
+              margin: '10px'
+            }}>
             CERTIFICATE OF DESTRUCTION OF DOCUMENTS
           </Typography>
         </Show>

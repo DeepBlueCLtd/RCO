@@ -1,26 +1,23 @@
 import type React from 'react'
 import { useMemo } from 'react'
-import type { Theme } from '@mui/material'
-import { makeStyles } from '@mui/styles'
+import type { SxProps, Theme } from '@mui/material'
 import { Menu, MenuItemLink } from 'react-admin'
 import { LibraryBooks, Home } from '@mui/icons-material'
 import * as constants from '../../constants'
 import useCanAccess from '../../hooks/useCanAccess'
 
-const useStyles = makeStyles((theme: Theme) => ({
-  root: {
-    '& .RaMenuItemLink-active': {
-      background: theme.palette.primary.light,
-      color: theme.palette.common.white,
-      '& svg': {
-        fill: theme.palette.common.white
-      }
+const menuSx: SxProps<Theme> = (theme) => ({
+  // the doubled class outranks react-admin's own active colour
+  '& .RaMenuItemLink-active.RaMenuItemLink-active': {
+    background: theme.palette.primary.light,
+    color: theme.palette.common.white,
+    '& svg': {
+      fill: theme.palette.common.white
     }
   }
-}))
+})
 
 export const SideMenus = (): React.ReactElement => {
-  const styles = useStyles()
   const { hasAccess, loading } = useCanAccess()
 
   const accessStates = useMemo(() => {
@@ -43,7 +40,7 @@ export const SideMenus = (): React.ReactElement => {
   if (loading) return <></>
 
   return (
-    <Menu className={styles.root}>
+    <Menu sx={menuSx}>
       {accessStates.welcomeHasAccess && (
         <MenuItemLink to={'/'} primaryText='Welcome' leftIcon={<Home />} />
       )}

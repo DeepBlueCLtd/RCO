@@ -171,7 +171,11 @@ const BatchForm = (
         toolbar={!isShow && <ToolBar />}
         defaultValues={defaultValues}
         resolver={yupResolver(schema)}>
-        <Typography variant='h5' fontWeight='bold'>
+        <Typography
+          variant='h5'
+          sx={{
+            fontWeight: 'bold'
+          }}>
           <constants.ICON_BATCH /> {pageTitle}
         </Typography>
         <FlexBox>
@@ -194,7 +198,11 @@ const BatchForm = (
             groupBy={(option) => (option.enduring ? 'Enduring' : 'Regular')}
           />
         </FlexBox>
-        <FlexBox marginBottom='20px' alignItems='center'>
+        <FlexBox
+          sx={{
+            marginBottom: '20px',
+            alignItems: 'center'
+          }}>
           <DatePicker
             label='Year of receipt'
             source='yearOfReceipt'

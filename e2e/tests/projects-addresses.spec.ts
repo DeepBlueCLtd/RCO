@@ -28,6 +28,9 @@ test('a power user creates a project, which is offered for new batches', async (
     )
     .toEqual({ active: 1, createdBy: userId('power') })
 
+  // wait for the redirect after saving, which would undo the goto below
+  await expect(page).not.toHaveURL(/\/create/)
+
   // active and recent, so the batch form offers it
   await page.goto('/#/batch/create')
   await page.getByLabel('Projekt').click()
