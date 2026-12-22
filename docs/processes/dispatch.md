@@ -77,9 +77,6 @@ a dispatch has been sent its page no longer lists the items. The
   not linked.
 - The sender's address and the prefix of the serial number come from
   [`configData`](../architecture/database.md#configdata).
-- Known fault: when an item is removed from a dispatch, the entry meant for the
-  item's history is saved with the dispatch's id instead of the item's
-  (`removeFromDispatch` in [`ItemList.tsx`][item-list]).
 - Browser test: [`dispatch.spec.ts`][test].
 
 [operations]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/dispatch-operations.ts
@@ -87,5 +84,4 @@ a dispatch has been sent its page no longer lists the items. The
 [show]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/DispatchShow.tsx
 [pending]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/components/PendingReceiptNotes.tsx
 [hastener]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/HastenerReport.tsx
-[item-list]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/items/ItemList.tsx
 [test]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/dispatch.spec.ts
