@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals'
-import { toSoulFilters } from '../soul-filters'
+import { toItemSearch, toSoulFilters } from '../soul-filters'
 
 // the builder used before: JSON with braces, spaces and quotes stripped
 const previous = (filter: Record<string, unknown>): string =>
@@ -35,4 +35,40 @@ describe('toSoulFilters', () => {
       expect(toSoulFilters(filter)).toBe(previous(filter))
     }
   })
+
+  it('quotes text that soul would read as syntax', () => {
+    expect(toSoulFilters({ remarks__contains: 'a, b' })).toBe(
+      'remarks__contains:"a, b"'
+    )
+    expect(toSoulFilters({ remarks: 'say "hi", ok' })).toBe(
+      'remarks:"say ""hi"", ok"'
+    )
+    expect(toSoulFilters({ remarks: '"quoted"' })).toBe('remarks:"""quoted"""')
+    expect(toSoulFilters({ remarks: '[draft]' })).toBe('remarks:"[draft]"')
+    expect(toSoulFilters({ name: ['a, b', 'c'] })).toBe('name:["a, b",c]')
+  })
+
+  it('leaves colons and inner quotes alone', () => {
+    expect(toSoulFilters({ remarks: '12" disk: old' })).toBe(
+      'remarks:12" disk: old'
+    )
+  })
+})
+
+describe('toItemSearch', () => {
+  it.each([
+    ['V12/2022/1', '12/2022/1'],
+    ['v12/2022', '12/2022'],
+    ['VV/12/2022/1', 'V/12/2022/1'],
+    [' L2/24 ', '2/24']
+  ])('drops the vault letter from %s', (typed, search) => {
+    expect(toItemSearch(typed)).toBe(search)
+  })
+
+  it.each(['12/2022/1', 'V/12/2022/1', 'V12', 'dept-5', 'quick brown fox'])(
+    'leaves %s alone',
+    (typed) => {
+      expect(toItemSearch(typed)).toBe(typed)
+    }
+  )
 })

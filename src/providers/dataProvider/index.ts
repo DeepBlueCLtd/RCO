@@ -15,7 +15,7 @@ import { customMethods } from './resource-callbacks/LoanCustomMethods'
 import ReferenceItemLifeCycle from './resource-callbacks/ReferenceItemLifeCycle'
 import DispatchLifeCycle from './resource-callbacks/DispatchLifeCycle'
 import DestructionLifeCycle from './resource-callbacks/DestructionLifeCycle'
-import { toSoulFilters } from './soul-filters'
+import { toItemSearch, toSoulFilters } from './soul-filters'
 import axios from 'axios'
 import queryString from 'query-string'
 import localForageDataProvider from 'ra-data-local-forage'
@@ -138,7 +138,10 @@ export const dataProvider = (apiUrl: string): DataProvider => ({
           )
           acc[modifiedKey] = value
         } else if (key === SEARCH_OPERATOR) {
-          query._search = value
+          query._search =
+            resource === constants.R_RICH_ITEMS && typeof value === 'string'
+              ? toItemSearch(value)
+              : value
         } else {
           acc[key] = value
         }

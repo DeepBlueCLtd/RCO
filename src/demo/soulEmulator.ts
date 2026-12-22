@@ -63,7 +63,8 @@ const OPERATORS: Record<string, string> = {
   gte: '>=',
   neq: '!=',
   null: 'IS NULL',
-  notnull: 'IS NOT NULL'
+  notnull: 'IS NOT NULL',
+  contains: 'LIKE'
 }
 
 class HttpError extends Error {
@@ -160,6 +161,60 @@ const stripPasswords = (rows: Row[]): void => {
   })
 }
 
+interface FilterCondition {
+  key: string
+  value: string | string[]
+}
+
+// soul's utils/query.js parseFilters, without its groups and negation:
+// key:value,key:"a, b",key:[1,2,"c, d"]
+const parseFilters = (filters: string): FilterCondition[] => {
+  // one value, quoted or not, from position i up to one of the stop characters
+  const readScalar = (i: number, stops: string): [string, number] => {
+    const quoted = /^"((?:[^"]|"")*)"/.exec(filters.slice(i))
+    if (quoted) {
+      const next = i + quoted[0].length
+      if (next === filters.length || stops.includes(filters[next])) {
+        return [quoted[1].replace(/""/g, '"'), next]
+      }
+    }
+    let next = i
+    while (next < filters.length && !stops.includes(filters[next])) next++
+    return [filters.slice(i, next), next]
+  }
+
+  const readList = (i: number): [string[], number] | null => {
+    const values: string[] = []
+    let next = i
+    do {
+      const [value, end] = readScalar(next + 1, ',]')
+      values.push(value)
+      next = end
+    } while (filters[next] === ',')
+    const closed = filters[next] === ']'
+    const ends = next + 1 === filters.length || filters[next + 1] === ','
+    return closed && ends ? [values, next + 1] : null
+  }
+
+  const conditions: FilterCondition[] = []
+  let i = 0
+  while (i < filters.length) {
+    const [key, end] = readScalar(i, ':,')
+    if (filters[end] !== ':') {
+      conditions.push({ key, value: '' })
+      i = end + 1
+      continue
+    }
+    const start = end + 1
+    const [value, next] =
+      (filters[start] === '[' ? readList(start) : null) ??
+      readScalar(start, ',')
+    conditions.push({ key, value })
+    i = next + 1
+  }
+  return conditions
+}
+
 // --- the emulator ---------------------------------------------------------
 
 export const createSoulEmulator = (
@@ -215,37 +270,35 @@ export const createSoulEmulator = (
     let whereString = ''
     const whereValues: SqlValue[] = []
     if (filtersParam !== '') {
-      const filters = filtersParam.split(/,(?![^[]*?\])/).map((filter) => {
-        const [key, ...rest] = filter.split(':')
-        let value: string | null = rest.join(':')
-        const [field, fieldOperator = 'eq'] = key.split('__')
-        if (!OPERATORS[fieldOperator]) {
+      const conditions = parseFilters(filtersParam).map(({ key, value }) => {
+        const [field, operator = 'eq'] = key.split('__')
+        const sqlOperator = OPERATORS[operator]
+        if (!sqlOperator) {
           throw new HttpError(
             400,
-            `Invalid field operator '${fieldOperator}' for field '${field}'. You can only use the following operators after the '${field}' field: __lt, __gt, __lte, __gte, __eq, __neq.`
+            `Invalid field operator '${operator}' for field '${field}'. You can only use the following operators after the '${field}' field: ${Object.keys(
+              OPERATORS
+            )
+              .map((name) => `__${name}`)
+              .join(', ')}.`
           )
         }
-        if (['null', 'notnull'].includes(fieldOperator)) value = null
-        return { field, operator: OPERATORS[fieldOperator], value }
+        const column = `${table}.${field}`
+        if (['null', 'notnull'].includes(operator)) {
+          return `${column} ${sqlOperator}`
+        }
+        if (Array.isArray(value)) {
+          whereValues.push(...value)
+          return `${column} IN (${value.map(() => '?').join(', ')})`
+        }
+        if (operator === 'contains') {
+          whereValues.push(`%${value.replace(/[\\%_]/g, '\\$&')}%`)
+          return `${column} LIKE ? ESCAPE '\\'`
+        }
+        whereValues.push(value)
+        return `${column} ${sqlOperator} ?`
       })
-      whereString =
-        ' WHERE ' +
-        filters
-          .map(({ field, operator, value }) => {
-            if (value) {
-              if (value.startsWith('[') && value.endsWith(']')) {
-                const values = value.slice(1, -1).split(',')
-                whereValues.push(...values)
-                return `${table}.${field} IN (${values
-                  .map(() => '?')
-                  .join(', ')})`
-              }
-              whereValues.push(value)
-              return `${table}.${field} ${operator} ?`
-            }
-            return `${table}.${field} ${operator}`
-          })
-          .join(' AND ')
+      whereString = ` WHERE ${conditions.join(' AND ')}`
     }
 
     if (search) {
@@ -263,15 +316,31 @@ export const createSoulEmulator = (
     }
 
     let orderString = ''
+    let joinString = ''
     if (ordering) {
-      orderString = ` ORDER BY ${ordering.replace('-', '')} ${
-        ordering.startsWith('-') ? 'DESC' : 'ASC'
-      }`
+      const direction = ordering.startsWith('-') ? 'DESC' : 'ASC'
+      const [field, relatedField] = ordering.replace('-', '').split('.')
+      if (relatedField) {
+        // sort by a column of the referenced table, e.g. platform.name
+        const foreignKey = all(db, `PRAGMA foreign_key_list(${table})`).find(
+          (key) => key.from === field
+        )
+        if (!foreignKey) {
+          throw new HttpError(400, `Foreign key not found for field '${field}'`)
+        }
+        const joined = String(foreignKey.table)
+        joinString = ` LEFT JOIN ${joined} ON ${joined}.${String(
+          foreignKey.to
+        )} = ${table}.${field}`
+        orderString = ` ORDER BY ${joined}.${relatedField} ${direction}`
+      } else {
+        orderString = ` ORDER BY ${field} ${direction}`
+      }
     }
 
     const data = all(
       db,
-      `SELECT ${table}.* FROM ${table} ${whereString} ${orderString} LIMIT ? OFFSET ?`,
+      `SELECT ${table}.* FROM ${table} ${joinString} ${whereString} ${orderString} LIMIT ? OFFSET ?`,
       [...whereValues, limit || 10, limit * (page - 1) || 0]
     )
     const total = Number(

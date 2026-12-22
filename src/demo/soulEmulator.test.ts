@@ -75,6 +75,42 @@ describe('demo accounts', () => {
   })
 })
 
+describe('sorting by a related name', () => {
+  beforeEach(() => {
+    loginAs(DEMO_USERS[0].username)
+  })
+
+  it.each([
+    ['platform.name', 'ASC'],
+    ['-platform.name', 'DESC']
+  ])('orders batches by %s', (ordering, direction) => {
+    const res = call(
+      'GET',
+      `/api/tables/batch/rows?_limit=1000&_ordering=${ordering}`
+    )
+    expect(res.status).toBe(200)
+    const want = db
+      .exec(
+        `SELECT p.name FROM batch b LEFT JOIN platform p ON p.id = b.platform
+       ORDER BY p.name ${direction}`
+      )[0]
+      .values.map(([name]) => name)
+    const names = new Map(
+      db.exec('SELECT id, name FROM platform')[0].values as Array<
+        [number, string]
+      >
+    )
+    expect(
+      res.data.data.map((b: Batch) => names.get(b.platform as number) ?? null)
+    ).toEqual(want)
+  })
+
+  it('rejects a field without a foreign key, as soul does', () => {
+    const url = '/api/tables/richItem/rows?_ordering=platform.name'
+    expect(call('GET', url).status).toBe(400)
+  })
+})
+
 describe('auth', () => {
   it('rejects table requests before login, as soul does with auth on', () => {
     expect(call('GET', '/api/tables/item/rows').status).toBe(401)
@@ -135,6 +171,21 @@ describe('rows API', () => {
   it('filters by a list of values', () => {
     const res = call('GET', '/api/tables/item/rows?_filters=id:[1,2,3]')
     expect(res.data.data.map((r: any) => r.id)).toEqual([1, 2, 3])
+  })
+
+  it.each([
+    ['remarks:"a, ""b"" [c]"', 1],
+    ['remarks__contains:", ""b"""', 1],
+    ['remarks:["a, ""b"" [c]",none],id:1', 1],
+    ['remarks__contains:%', 0]
+  ])('reads quoted and partial text: %s', (filters, total) => {
+    db.run('UPDATE item SET remarks = ? WHERE id = 1', ['a, "b" [c]'])
+    const res = call(
+      'GET',
+      `/api/tables/item/rows?_filters=${encodeURIComponent(filters)}`
+    )
+    expect(res.status).toBe(200)
+    expect(res.data.total).toBe(total)
   })
 
   it('queries views', () => {

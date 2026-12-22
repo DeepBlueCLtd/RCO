@@ -77,6 +77,49 @@ describe('reading rows', () => {
     expect(body.total).toBe(one('SELECT count(*) n FROM item').n)
   })
 
+  // the `<field>.name` sorts the lists request (SourceField's sortBy)
+  test.each([
+    ['batch', 'platform', 'platform'],
+    ['batch', 'project', 'project'],
+    ['batch', 'department', 'department'],
+    ['batch', 'organisation', 'organisation'],
+    ['batch', 'vault', 'vault'],
+    ['batch', 'createdBy', '_users'],
+    ['project', 'createdBy', '_users'],
+    ['destruction', 'createdBy', '_users'],
+    ['destruction', 'finalisedBy', '_users'],
+    ['audit', 'user', '_users']
+  ])('%s sorts by the name of its %s', async (table, field, related) => {
+    const names = new Map(
+      sql(`SELECT id, name FROM ${related}`).map((r) => [
+        String(r.id), // destruction.finalisedBy is a TEXT column
+        r.name
+      ])
+    )
+    for (const [prefix, direction] of [
+      ['', 'ASC'],
+      ['-', 'DESC']
+    ]) {
+      const body = await list(table, {
+        _limit: 1000,
+        _filters: 'id__gte:1',
+        _ordering: `${prefix}${field}.name`
+      })
+      const want = sql(
+        `SELECT r.name FROM ${table} t LEFT JOIN ${related} r
+         ON r.id = t.${field} ORDER BY r.name ${direction} LIMIT 1000`
+      )
+      expect(body.data.map((r) => names.get(String(r[field])) ?? null)).toEqual(
+        want.map((r) => r.name)
+      )
+      // the join must not replace the row's own id
+      const own = new Map(
+        sql(`SELECT id, ${field} AS v FROM ${table}`).map((r) => [r.id, r.v])
+      )
+      body.data.forEach((r) => expect(r[field]).toBe(own.get(r.id)))
+    }
+  })
+
   test('the richItem view can be listed and filtered', async () => {
     const project = one(
       'SELECT project FROM richItem WHERE project IS NOT NULL LIMIT 1'
@@ -132,6 +175,18 @@ describe('getList filters', () => {
     expect(want.length).toBe(1)
     expect(ids(body.data)).toEqual(ids(want))
   })
+
+  test.each(['a, b', 'say "hi", ok', '"quoted"', '[draft] x', '100% a_b'])(
+    'text with special characters matches: %s',
+    async (text) => {
+      const remarks = `${text} end`
+      withDb(server.dbPath, (db) =>
+        db.prepare('UPDATE item SET remarks = ? WHERE id = 1').run(remarks)
+      )
+      await check({ remarks }, 'remarks = ?', remarks)
+      await check({ remarks__contains: text }, 'instr(remarks, ?) > 0', text)
+    }
+  )
 
   test('less-or-equal on a number', async () => {
     await check({ id__lte: 50 }, 'id <= 50')

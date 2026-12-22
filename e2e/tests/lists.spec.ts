@@ -3,6 +3,7 @@ import {
   USERS,
   login,
   expectWelcome,
+  querySql,
   runSql,
   seedBatch,
   userId
@@ -17,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 test('typing in a list search sends one request', async ({ page }) => {
   await page.goto('/#/richItem')
-  const search = page.getByPlaceholder('Reference')
+  const search = page.getByPlaceholder('Search')
   await expect(search).toBeVisible()
 
   const searches: string[] = []
@@ -78,6 +79,36 @@ test('selection does not carry between item lists', async ({ page }) => {
   ).toHaveCount(0)
 })
 
+// #994: linked columns sorted by the stored id, not the name shown
+for (const { list, field, table } of [
+  { list: 'batch', field: 'platform', table: 'platform' },
+  { list: 'batch', field: 'project', table: 'project' },
+  { list: 'audit', field: 'user', table: '_users' }
+]) {
+  test(`${list} list sorts ${field} by name`, async ({ page }) => {
+    await page.goto(`/#/${list}`)
+    const cells = page.locator(`tbody td.column-${field}`)
+    await expect(cells.first()).toBeVisible()
+    const header = page.locator(`th.column-${field} .MuiTableSortLabel-root`)
+
+    for (const direction of ['ASC', 'DESC']) {
+      const sorted = page.waitForResponse((res) =>
+        res
+          .url()
+          .includes(`_ordering=${direction === 'DESC' ? '-' : ''}${field}.name`)
+      )
+      await header.click()
+      const { data } = await (await sorted).json()
+      expect(data.length).toBeGreaterThan(1)
+      const names = querySql<{ name: string }>(
+        `SELECT r.name FROM ${list} t LEFT JOIN ${table} r
+         ON r.id = t.${field} ORDER BY r.name ${direction} LIMIT 25`
+      ).map(({ name }) => name ?? '')
+      await expect(cells).toHaveText(names)
+    }
+  })
+}
+
 for (const list of ['richItem', 'allItems']) {
   test(`${list}: a filter can be added before any search`, async ({ page }) => {
     await page.goto(`/#/${list}`)
@@ -86,7 +117,7 @@ for (const list of ['richItem', 'allItems']) {
     await page.getByRole('button', { name: /add filter/i }).click()
     await page.getByRole('menu').getByText('Remarks', { exact: true }).click()
     await expect(
-      page.locator('.filter-field[data-source="remarks"]')
+      page.locator('.filter-field[data-source="remarks__contains"]')
     ).toBeVisible()
   })
 
@@ -113,7 +144,7 @@ test('ticking an item keeps the search, and leaving the list unticks it', async 
   const ticked = page.locator('.RaDatagrid-row input[type="checkbox"]:checked')
 
   await page.goto('/#/richItem')
-  await page.getByPlaceholder('Reference').fill(`${batchNumber}/`)
+  await page.getByPlaceholder('Search').fill(`${batchNumber}/`)
   await expect(total).toHaveText('1-2 of 2')
   await page
     .getByRole('row')
@@ -123,9 +154,7 @@ test('ticking an item keeps the search, and leaving the list unticks it', async 
   await expect(ticked).toHaveCount(1)
   await page.waitForTimeout(1000)
   await expect(total).toHaveText('1-2 of 2')
-  await expect(page.getByPlaceholder('Reference')).toHaveValue(
-    `${batchNumber}/`
-  )
+  await expect(page.getByPlaceholder('Search')).toHaveValue(`${batchNumber}/`)
 
   await page.goto('/#/')
   await expectWelcome(page)

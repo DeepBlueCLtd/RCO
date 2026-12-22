@@ -71,6 +71,7 @@ export default function ProjectList(): React.ReactElement {
         <TextField<Project> source='createdAt' label='Created at' />
         <SourceField<Project>
           source='createdBy'
+          sortBy='createdBy.name'
           reference={constants.R_USERS}
         />
       </DatagridConfigurable>
