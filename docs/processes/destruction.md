@@ -1,0 +1,62 @@
+# Destruction
+
+When items are no longer needed they are destroyed, and a signed certificate is
+kept as proof. This is the one step in an item's life that can't be undone.
+
+```mermaid
+flowchart TD
+  create[Create the destruction] --> add[Add items from any item list]
+  add --> print[Print the destruction certificate]
+  print --> confirm["Destroy, and confirm the count"]
+  confirm --> done([Finalised])
+  add -. Changed your mind .-> remove[Remove the item]
+  remove -.-> add
+```
+
+**Who:** users and power users.
+
+## Step by step
+
+1. **Create the destruction.** Remarks help to tell it apart when adding items.
+   VAL numbers it, such as `VAULT/2/2026`.
+2. **Add the items.** Tick them in any item list, choose **Destroy**, then pick
+   the destruction. Nothing is destroyed yet: they show as `DEST (PENDING)`.
+3. **Check the list.** **Remove** on the destruction's page takes items out.
+4. **Print the certificate.** The **Destroy** button on the page stays disabled
+   until this is done.
+5. **Destroy.** VAL asks you to confirm the number of items. The destruction
+   becomes Finalised, and its items leave the Live Items list.
+
+![The destruction certificate, listing three items](../images/destruction-certificate.png)
+
+## The certificate
+
+It lists every item with its media type, serial or pages, protective marking
+and platform. Two people sign to certify that the items were destroyed in their
+presence. If neither has the authority to order the destruction, whoever does
+signs at the foot, or the document that authorises it is named there.
+
+The signatures are on paper only. VAL records who chose **Destroy** and when,
+not who signed.
+
+## What is recorded
+
+| Step                  | In the database                                                     | In the audit trail                       |
+| --------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| Add or remove an item | `item.destruction`                                                  | `EDIT`, on the item and the destruction  |
+| Print the certificate | `destruction.reportPrintedAt`                                       | Nothing                                  |
+| Destroy               | `destruction.finalisedAt` and `finalisedBy`, `item.destructionDate` | `DEST`, on the destruction and each item |
+
+## For maintainers
+
+- The steps are in [`destruction-operations.ts`][operations] and
+  [`item-operations.ts`][item-operations], with unit tests beside them. The page
+  is [`DestructionShow.tsx`][show].
+- The page loads up to 1,000 items, so that is the most one destruction can
+  finalise.
+- Browser test: [`destruction.spec.ts`][test].
+
+[operations]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/destruction/destruction-operations.ts
+[item-operations]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/items/item-operations.ts
+[show]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/destruction/DestructionShow.tsx
+[test]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/destruction.spec.ts
