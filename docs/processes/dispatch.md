@@ -6,8 +6,8 @@ with them, to be signed and sent back. If it doesn't come back, VAL prints a
 
 ```mermaid
 flowchart TD
-  create[Create the dispatch:<br/>recipient and address] --> add[Add items from any item list]
-  add --> print[Print the receipt note]
+  create[Create the dispatch:<br/>recipient and address] --> add
+  add[Add items from any item list] --> print[Print the receipt note]
   print --> send["Dispatch, and confirm the count"]
   send --> wait{Signed receipt<br/>note back?}
   wait -- Yes --> received([Receipt Note Received])

@@ -6,7 +6,8 @@ app reads the same rows to decide what to show.
 
 ```mermaid
 flowchart LR
-  user["_users"] --> link["_users_roles"] --> role["_roles"] --> perm["_roles_permissions<br/>table, create, read, update, delete"]
+  user["_users"] --> link["_users_roles"] --> role["_roles"]
+  role --> perm["_roles_permissions<br/>table, create, read,<br/>update, delete"]
   perm --> soul["soul allows<br/>or refuses"]
   perm --> app["App shows<br/>or hides"]
 ```

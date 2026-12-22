@@ -549,7 +549,8 @@ set, so an account can't be created as a superuser through the API.
 
 ## The security database
 
-`Security.sqlite` is kept apart from the main database, and used only by VAL's extensions to soul.
+`Security.sqlite` is kept apart from the main database, and used only by VAL's
+extensions to soul.
 It has one table, `passwords`, used to stop people reusing a password.
 
 | Column    | Type    | Description                              |

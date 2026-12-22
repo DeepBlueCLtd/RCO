@@ -6,13 +6,13 @@ Secure asset register (Vault Asset Log)
 [Demo in your browser](https://deepbluecltd.github.io/RCO/demo/) ·
 [Demo on a server](https://main-rco.herokuapp.com/)
 
-# Production Installs
+## Production Installs
 
 There are two ways to install VAL. The container image is usually the
 easier one: it needs only podman (or Docker) on the host, with no Node,
 yarn or build machine.
 
-## Container image (recommended)
+### Container image (recommended)
 
 Since v1.2.0, each [GitHub Release](https://github.com/DeepBlueCLtd/RCO/releases)
 attaches an image of VAL for linux/amd64. It is built for hosts without a
@@ -55,13 +55,13 @@ podman run -d --name rco -p 8000:8000 \
 systemd (Quadlet) unit, settings, SELinux, backups, migrations, upgrades,
 rollback and moving from a zip install.
 
-## Zip install
+### Zip install
 
 For a host that can't run containers: build VAL on a machine with the same
 operating system and Node 24, and carry it across. Follow the
 [zip install runbook](docs/runbooks/zip-install.md).
 
-# New developers
+## New developers
 
 You need Node 24 and yarn 1.
 
