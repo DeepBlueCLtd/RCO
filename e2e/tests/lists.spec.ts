@@ -3,6 +3,7 @@ import {
   USERS,
   login,
   expectWelcome,
+  querySql,
   runSql,
   seedBatch,
   userId
@@ -77,3 +78,33 @@ test('selection does not carry between item lists', async ({ page }) => {
     page.locator('.RaDatagrid-row input[type="checkbox"]:checked')
   ).toHaveCount(0)
 })
+
+// #994: linked columns sorted by the stored id, not the name shown
+for (const { list, field, table } of [
+  { list: 'batch', field: 'platform', table: 'platform' },
+  { list: 'batch', field: 'project', table: 'project' },
+  { list: 'audit', field: 'user', table: '_users' }
+]) {
+  test(`${list} list sorts ${field} by name`, async ({ page }) => {
+    await page.goto(`/#/${list}`)
+    const cells = page.locator(`tbody td.column-${field}`)
+    await expect(cells.first()).toBeVisible()
+    const header = page.locator(`th.column-${field} .MuiTableSortLabel-root`)
+
+    for (const direction of ['ASC', 'DESC']) {
+      const sorted = page.waitForResponse((res) =>
+        res
+          .url()
+          .includes(`_ordering=${direction === 'DESC' ? '-' : ''}${field}.name`)
+      )
+      await header.click()
+      const { data } = await (await sorted).json()
+      expect(data.length).toBeGreaterThan(1)
+      const names = querySql<{ name: string }>(
+        `SELECT r.name FROM ${list} t LEFT JOIN ${table} r
+         ON r.id = t.${field} ORDER BY r.name ${direction} LIMIT 25`
+      ).map(({ name }) => name ?? '')
+      await expect(cells).toHaveText(names)
+    }
+  })
+}

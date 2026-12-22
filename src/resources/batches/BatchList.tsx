@@ -188,6 +188,7 @@ export default function BatchList(): React.ReactElement {
         />
         <SourceField<Batch>
           source='department'
+          sortBy='department.name'
           label='Department'
           reference={constants.R_DEPARTMENT}
         />
@@ -195,6 +196,7 @@ export default function BatchList(): React.ReactElement {
         {projectName && (
           <SourceField<Batch>
             source='project'
+            sortBy='project.name'
             reference={constants.R_PROJECTS}
             label={projectName}
             link={false}
@@ -203,19 +205,29 @@ export default function BatchList(): React.ReactElement {
 
         <SourceField<Batch>
           source='platform'
+          sortBy='platform.name'
           reference={constants.R_PLATFORMS}
           label='Platform'
         />
         <SourceField<Batch>
           source='organisation'
+          sortBy='organisation.name'
           label='Organisation'
           reference={constants.R_ORGANISATION}
         />
-        <SourceField<Batch> source='vault' reference={constants.R_VAULT} />
+        <SourceField<Batch>
+          source='vault'
+          sortBy='vault.name'
+          reference={constants.R_VAULT}
+        />
         <TextField<Batch> source='remarks' />
         <TextField<Batch> source='receiptNotes' />
         <TextField<Batch> source='createdAt' label='Created At' />
-        <SourceField<Batch> source='createdBy' reference={constants.R_USERS} />
+        <SourceField<Batch>
+          source='createdBy'
+          sortBy='createdBy.name'
+          reference={constants.R_USERS}
+        />
       </DatagridConfigurable>
     </List>
   )

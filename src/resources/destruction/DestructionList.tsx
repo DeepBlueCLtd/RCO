@@ -47,10 +47,12 @@ export default function DestructionList(): React.ReactElement {
         />
         <SourceField<Destruction>
           source='createdBy'
+          sortBy='createdBy.name'
           reference={constants.R_USERS}
         />
         <SourceField<Destruction>
           source='finalisedBy'
+          sortBy='finalisedBy.name'
           reference={constants.R_USERS}
         />
         <FunctionField<Destruction>
