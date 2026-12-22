@@ -150,21 +150,15 @@ function App(): React.ReactElement {
   const handleGetProvider = (): any => {
     if (loggingPref !== null) {
       if (!MOCK) {
-        getDataProvider(loggingPref, MOCK)
-          .then((provider) => {
-            populate(provider)
-          })
-          .catch(console.log)
+        getDataProvider(loggingPref, MOCK).then(populate).catch(console.log)
       } else {
         checktDefault()
           .then((provider) => {
             if (provider !== null) {
-              populate(provider)
+              populate(provider).catch(console.log)
             } else {
               getDataProvider(loggingPref, MOCK)
-                .then((provider) => {
-                  populate(provider)
-                })
+                .then(populate)
                 .catch(console.log)
             }
           })
@@ -173,27 +167,34 @@ function App(): React.ReactElement {
     }
   }
 
-  const populate = (provider: DataProvider): void => {
-    setDataProvider(provider)
+  /** Sign in with ?username=...&password=..., as the demo's front page does. */
+  const loginFromUrl = async (
+    authenticationProvider: AuthProvider
+  ): Promise<void> => {
+    const queryParams = new URLSearchParams(window.location.search)
+    const username = queryParams.get('username')
+    const password = queryParams.get('password')
+    if (username === null || password === null) return
+    try {
+      await authenticationProvider.login({ username, password })
+      const { pathname, hash } = window.location
+      window.history.replaceState({}, '', `${pathname}${hash}`)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  const populate = async (provider: DataProvider): Promise<void> => {
     const authenticationProvider = rcoAuthProvider(provider)
+    // before the providers are set: the permissions, the config data and
+    // react-admin's own checks must all see the signed-in user
+    if (dataProvider === undefined) await loginFromUrl(authenticationProvider)
+    setDataProvider(provider)
     setAuthProvider(authenticationProvider)
     authenticationProvider
       .getPermissions?.({})
       .then(setPermissions)
       .catch(console.log)
-    if (provider !== undefined && dataProvider === undefined) {
-      const queryParams = new URLSearchParams(window.location.search)
-      const username = queryParams.get('username')
-      const password = queryParams.get('password')
-      if (username !== null && password !== null) {
-        authenticationProvider
-          .login({ username, password })
-          .then((_: any) => {
-            window.history.replaceState({}, '', window.location.pathname)
-          })
-          .catch(console.log)
-      }
-    }
   }
 
   const checkPasswordAge = async (

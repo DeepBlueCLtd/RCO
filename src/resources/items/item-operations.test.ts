@@ -2,6 +2,7 @@ import {
   addItemsToDestruction,
   addItemsToDispatch,
   removeItemsFromDestruction,
+  removeItemsFromDispatch,
   recordReceiptReceived,
   saveDispatchReportPrinted,
   saveDestructionReportPrinted,
@@ -326,6 +327,48 @@ describe('item-operations', () => {
         subjectId: 100,
         subjectResource: constants.R_DESTRUCTION
       })
+    })
+  })
+
+  describe('removeItemsFromDispatch', () => {
+    it('should audit the item and the dispatch, then clear the link', async () => {
+      const items: Item[] = [
+        createMockItem({ id: 1, dispatchJob: 100 }),
+        createMockItem({ id: 2, dispatchJob: 100 })
+      ]
+      const dataProvider = createMockDataProvider()
+      const audit = createMockAudit()
+      const notify = createMockNotify()
+
+      await removeItemsFromDispatch(items, [1, 2], dataProvider, audit, notify)
+
+      expect(audit).toHaveBeenCalledTimes(4)
+      for (const id of [1, 2]) {
+        expect(audit).toHaveBeenCalledWith({
+          activityType: AuditType.EDIT,
+          activityDetail: 'Item removed',
+          securityRelated: false,
+          resource: constants.R_DISPATCH,
+          dataId: 100,
+          subjectId: id,
+          subjectResource: constants.R_ITEMS
+        })
+        expect(audit).toHaveBeenCalledWith({
+          activityType: AuditType.EDIT,
+          activityDetail: 'Dispatch Item removed',
+          securityRelated: false,
+          resource: constants.R_ITEMS,
+          dataId: id,
+          subjectId: 100,
+          subjectResource: constants.R_DISPATCH
+        })
+      }
+
+      expect(dataProvider.updateMany).toHaveBeenCalledWith(constants.R_ITEMS, {
+        ids: [1, 2],
+        data: { dispatchJob: null }
+      })
+      expect(notify).toHaveBeenCalledWith('2 items removed from dispatch')
     })
   })
 

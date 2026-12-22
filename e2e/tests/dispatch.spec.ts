@@ -4,9 +4,11 @@ import {
   login,
   expectWelcome,
   querySql,
+  runSql,
   seedBatch,
   selectItems,
-  stubPrint
+  stubPrint,
+  userId
 } from '../helpers'
 
 interface DispatchRow {
@@ -95,4 +97,57 @@ test('a power user creates a dispatch, adds items, prints, dispatches and record
   await expect
     .poll(() => dispatchRow(dispatchId).receiptReceived)
     .not.toBeNull()
+})
+
+test('removing an item from a dispatch is recorded against the item and the dispatch', async ({
+  page
+}) => {
+  const { itemIds, itemNumbers } = seedBatch(1)
+  const [itemId] = itemIds
+  const name = `E2E-remove-${Date.now()}`
+  runSql(
+    `INSERT INTO dispatch (vault, name, createdAt, createdBy, toName, toAddress)
+     VALUES ('VAULT', ?, ?, ?, 'E2E Recipient', (SELECT id FROM address LIMIT 1))`,
+    name,
+    new Date().toISOString(),
+    userId('power')
+  )
+  const [{ id: dispatchId }] = querySql<{ id: number }>(
+    'SELECT id FROM dispatch WHERE name = ?',
+    name
+  )
+  runSql('UPDATE item SET dispatchJob = ? WHERE id = ?', dispatchId, itemId)
+
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+  await page.goto(`/#/dispatch/${dispatchId}/show`)
+  await selectItems(page, itemNumbers)
+  await page.getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect
+    .poll(() => itemDispatch(itemIds).map((i) => i.dispatchJob))
+    .toEqual([null])
+
+  expect(
+    querySql(
+      `SELECT resource, dataId, subjectResource, subjectId FROM audit
+       WHERE activityDetail IN ('Item removed', 'Dispatch Item removed')
+         AND ? IN (dataId, subjectId) AND ? IN (dataId, subjectId)
+       ORDER BY resource`,
+      itemId,
+      dispatchId
+    )
+  ).toEqual([
+    {
+      resource: 'dispatch',
+      dataId: dispatchId,
+      subjectResource: 'item',
+      subjectId: itemId
+    },
+    {
+      resource: 'item',
+      dataId: itemId,
+      subjectResource: 'dispatch',
+      subjectId: dispatchId
+    }
+  ])
 })

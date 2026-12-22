@@ -24,6 +24,20 @@ test.describe('successful login', () => {
     await expectWelcome(page)
   })
 
+  test('a link that carries the login opens with the lists filled', async ({
+    page
+  }) => {
+    const query = new URLSearchParams({
+      username: USERS.power.username,
+      password: PASSWORD
+    })
+    await page.goto(`/?${query.toString()}`)
+    await expectWelcome(page)
+    expect(new URL(page.url()).search).toBe('')
+    await page.getByRole('menuitem', { name: 'Vault Locations' }).click()
+    await expect(page.locator('tbody tr').first()).toBeVisible()
+  })
+
   test('a user with a password deadline sees the update banner', async ({
     page
   }) => {
