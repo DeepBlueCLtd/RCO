@@ -228,6 +228,62 @@ export const removeItemsFromDestruction = async (
 }
 
 /**
+ * Removes items from a dispatch that has not been sent yet.
+ * This function:
+ * 1. Creates bidirectional audit entries for each item
+ * 2. Clears the dispatch reference via updateMany
+ *
+ * @param items - Items to remove, still holding their dispatch job ID
+ * @param itemIds - IDs of items to remove
+ * @param dataProvider - Data provider for updating items
+ * @param audit - Audit function
+ * @param notify - Notification function
+ */
+export const removeItemsFromDispatch = async (
+  items: Item[],
+  itemIds: number[],
+  dataProvider: DataProvider,
+  audit: AuditFunction,
+  notify: NotifyFunction
+): Promise<void> => {
+  const auditPromises = items.map(async ({ id, dispatchJob }) => {
+    // Audit: dispatch -> item
+    await audit({
+      activityType: AuditType.EDIT,
+      activityDetail: 'Item removed',
+      securityRelated: false,
+      resource: constants.R_DISPATCH,
+      dataId: dispatchJob ?? null,
+      subjectId: id,
+      subjectResource: constants.R_ITEMS
+    })
+
+    // Audit: item -> dispatch
+    await audit({
+      activityType: AuditType.EDIT,
+      activityDetail: 'Dispatch Item removed',
+      securityRelated: false,
+      resource: constants.R_ITEMS,
+      dataId: id,
+      subjectId: dispatchJob ?? null,
+      subjectResource: constants.R_DISPATCH
+    })
+  })
+
+  await Promise.all(auditPromises)
+
+  // Clear dispatch references
+  await dataProvider.updateMany(constants.R_ITEMS, {
+    ids: itemIds,
+    data: {
+      dispatchJob: null
+    }
+  })
+
+  notify(`${itemIds.length} items removed from dispatch`)
+}
+
+/**
  * Records that a receipt has been received for a dispatch.
  *
  * @param dispatchId - ID of the dispatch

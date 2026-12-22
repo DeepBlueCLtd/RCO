@@ -46,6 +46,11 @@ import { AuditType } from '../../utils/activity-types'
 import useAudit from '../../hooks/useAudit'
 import DatagridConfigurableWithShow from '../../components/DatagridConfigurableWithShow'
 import DispatchItems from './DispatchItems'
+import {
+  removeItemsFromDispatch,
+  type DataProvider,
+  type NotifyFunction
+} from './item-operations'
 import StyledTopToolbar from '../../components/StyledTopToolbar'
 import SourceField from '../../components/SourceField'
 import { useLocation } from 'react-router-dom'
@@ -365,42 +370,17 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
   }
 
   const removeFromDispatch = async (): Promise<void> => {
-    // not awaited, as before: the audit runs alongside the update
-    void Promise.all(
-      selectedIds.map(async (itemId) => {
-        const { data } = await dataProvider.getOne<Item>(constants.R_ITEMS, {
-          id: itemId
-        })
-
-        const auditData = {
-          activityType: AuditType.EDIT,
-          activityDetail: 'Item removed',
-          securityRelated: false,
-          // TODO: TAHA - the next line should be the id of the dispatch (not the item)
-          dataId: data.dispatchJob,
-          resource: constants.R_DISPATCH,
-          subjectId: itemId,
-          subjectResource: constants.R_ITEMS
-        }
-        await audit(auditData)
-        await audit({
-          ...auditData,
-          activityDetail: 'Dispatch Item removed',
-          resource: constants.R_ITEMS,
-          // TODO: TAHA - the subject for this is the dispatch id, and R_DISPATCH
-          subjectId: data.dispatchJob,
-          subjectResource: constants.R_DISPATCH
-        })
-      })
+    const { data: items } = await dataProvider.getMany<Item>(
+      constants.R_ITEMS,
+      { ids: selectedIds }
     )
-
-    await dataProvider.updateMany<Item>(constants.R_ITEMS, {
-      ids: selectedIds,
-      data: {
-        dispatchJob: null
-      }
-    })
-    notify(`${selectedIds.length} items removed from dispatch`)
+    await removeItemsFromDispatch(
+      items,
+      selectedIds,
+      dataProvider as DataProvider,
+      audit,
+      notify as NotifyFunction
+    )
     refresh()
   }
 
