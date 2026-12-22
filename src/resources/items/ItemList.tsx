@@ -44,7 +44,6 @@ import DestroyItems from './DestroyItems'
 import DestroyRestoreItems from './DestroyRestoreItems'
 import { AuditType } from '../../utils/activity-types'
 import useAudit from '../../hooks/useAudit'
-import BooleanFilter from '../../components/BooleanFilter'
 import DatagridConfigurableWithShow from '../../components/DatagridConfigurableWithShow'
 import DispatchItems from './DispatchItems'
 import StyledTopToolbar from '../../components/StyledTopToolbar'
@@ -90,7 +89,7 @@ const getFilters = (
     //   key='project'
     //   reference={constants.R_PROJECTS}
     // />,
-    <SearchInput source='q' key='q' alwaysOn placeholder='Reference' />,
+    <SearchInput source='q' key='q' alwaysOn placeholder='Search' />,
     <CreatedByMeFilter
       key='createdByMe'
       source='createdBy_eq'
@@ -106,7 +105,11 @@ const getFilters = (
       source='loanedTo'
       reference={constants.R_USERS}
     />,
-    <TextInput source='itemNumber' key='itemNumber' label='Reference' />,
+    <TextInput
+      source={process.env.MOCK ? 'itemNumber_q' : 'itemNumber__contains'}
+      key='itemNumber'
+      label='Reference'
+    />,
     <SourceInput
       key='mediaType'
       source='mediaType'
@@ -152,19 +155,21 @@ const getFilters = (
       sort={sort()}
       source='department'
     />,
-    <TextInput key='remarks' source='remarks' />,
+    <TextInput
+      source={process.env.MOCK ? 'remarks_q' : 'remarks__contains'}
+      key='remarks'
+      label='Remarks'
+    />,
     <DateFilter
       source='createdAt'
       label='Created At'
       key='createdAt'
       format='iso'
     />,
-    <BooleanFilter<Item>
-      source='id'
+    <NullUndefinedFilter
+      source={process.env.MOCK ? 'loanedTo_neq' : 'loanedTo__notnull'}
       label='On loan'
-      fieldName='loanedTo'
       key='loaned'
-      resource={constants.R_ITEMS}
     />,
     <SourceInput
       source='project'
@@ -198,23 +203,6 @@ const getFilters = (
         }
         label='Dispatched'
         key='Dispatch'
-      />
-    )
-  } else if (resource === constants.R_ITEMS) {
-    filters.push(
-      <BooleanFilter<Item>
-        source='destruction'
-        label='Marked for destruction'
-        fieldName='destruction'
-        key='destruction'
-        resource={constants.R_ITEMS}
-      />,
-      <BooleanFilter<Item>
-        source='dispatchJob'
-        label='Marked for dispatch'
-        fieldName='dispatchJob'
-        key='dispatch'
-        resource={constants.R_ITEMS}
       />
     )
   }

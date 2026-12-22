@@ -137,6 +137,21 @@ describe('rows API', () => {
     expect(res.data.data.map((r: any) => r.id)).toEqual([1, 2, 3])
   })
 
+  it.each([
+    ['remarks:"a, ""b"" [c]"', 1],
+    ['remarks__contains:", ""b"""', 1],
+    ['remarks:["a, ""b"" [c]",none],id:1', 1],
+    ['remarks__contains:%', 0]
+  ])('reads quoted and partial text: %s', (filters, total) => {
+    db.run('UPDATE item SET remarks = ? WHERE id = 1', ['a, "b" [c]'])
+    const res = call(
+      'GET',
+      `/api/tables/item/rows?_filters=${encodeURIComponent(filters)}`
+    )
+    expect(res.status).toBe(200)
+    expect(res.data.total).toBe(total)
+  })
+
   it('queries views', () => {
     expect(call('GET', '/api/tables/richItem/rows?_limit=1').status).toBe(200)
   })
