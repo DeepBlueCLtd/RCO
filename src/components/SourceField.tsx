@@ -15,6 +15,9 @@ interface SourceFieldProps<T> {
   // for the field that shows the value; its source comes from `source`
   textProps?: Omit<TextFieldProps, 'source'>
   link?: LinkToType
+  // read by the datagrid header; `<source>.name` sorts by the name shown,
+  // not the stored id (soul follows the foreign key)
+  sortBy?: string
 }
 
 const SourceField = <

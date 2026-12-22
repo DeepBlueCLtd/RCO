@@ -316,15 +316,31 @@ export const createSoulEmulator = (
     }
 
     let orderString = ''
+    let joinString = ''
     if (ordering) {
-      orderString = ` ORDER BY ${ordering.replace('-', '')} ${
-        ordering.startsWith('-') ? 'DESC' : 'ASC'
-      }`
+      const direction = ordering.startsWith('-') ? 'DESC' : 'ASC'
+      const [field, relatedField] = ordering.replace('-', '').split('.')
+      if (relatedField) {
+        // sort by a column of the referenced table, e.g. platform.name
+        const foreignKey = all(db, `PRAGMA foreign_key_list(${table})`).find(
+          (key) => key.from === field
+        )
+        if (!foreignKey) {
+          throw new HttpError(400, `Foreign key not found for field '${field}'`)
+        }
+        const joined = String(foreignKey.table)
+        joinString = ` LEFT JOIN ${joined} ON ${joined}.${String(
+          foreignKey.to
+        )} = ${table}.${field}`
+        orderString = ` ORDER BY ${joined}.${relatedField} ${direction}`
+      } else {
+        orderString = ` ORDER BY ${field} ${direction}`
+      }
     }
 
     const data = all(
       db,
-      `SELECT ${table}.* FROM ${table} ${whereString} ${orderString} LIMIT ? OFFSET ?`,
+      `SELECT ${table}.* FROM ${table} ${joinString} ${whereString} ${orderString} LIMIT ? OFFSET ?`,
       [...whereValues, limit || 10, limit * (page - 1) || 0]
     )
     const total = Number(

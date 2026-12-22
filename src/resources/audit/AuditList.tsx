@@ -275,6 +275,7 @@ export default function AuditList({
         }}>
         <SourceField<Audit>
           source='user'
+          sortBy='user.name'
           reference={constants.R_USERS}
           link='show'
         />
