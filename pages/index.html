@@ -8,7 +8,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>VAL demo and previews</title>
+    <title>VAL &mdash; Vault Asset Log</title>
     <link rel="icon" href="demo/favicon.ico" />
     <style>
       :root {
@@ -140,7 +140,7 @@
   <body>
     <header>
       <h1>VAL &mdash; Vault Asset Log</h1>
-      <p>Hosted demo, pull request previews and test coverage</p>
+      <p>Documentation, demo, pull request previews and test coverage</p>
     </header>
     <main>
       <section>
@@ -151,17 +151,26 @@
           role-based access and a full audit log. The source is on
           <a href="https://github.com/DeepBlueCLtd/RCO">GitHub</a>.
         </p>
+      </section>
+
+      <section id="docs">
+        <h2>Documentation</h2>
+        <p>
+          For the people who maintain, install and support VAL: how it is put
+          together, how to run it, and why it was built this way.
+        </p>
+        <p><a class="button" href="docs/">Read the documentation</a></p>
+      </section>
+
+      <section id="demo">
+        <h2>Current demo</h2>
         <p>
           The versions on this site run entirely in your browser: an in-memory
           copy of the development database stands in for the server. Nothing you
           enter leaves your browser, and the data is reset each time the page is
           reloaded.
         </p>
-      </section>
-
-      <section id="demo">
-        <h2>Current demo</h2>
-        <p>The latest version on the <code>main</code> branch.</p>
+        <p>The demo is the latest version on the <code>main</code> branch.</p>
         <p>
           <a class="button" href="demo/?username=demo&amp;password=demo"
             >Open the demo (signed in)</a
@@ -277,6 +286,7 @@
               if (pr.coverage) {
                 links.push(link('Coverage', `pr/${pr.number}/coverage/`))
               }
+              if (pr.docs) links.push(link('Docs', `pr/${pr.number}/docs/`))
               const linkCell = cell(links)
               linkCell.className = 'links'
               const updated = pr.updatedAt

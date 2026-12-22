@@ -1,9 +1,10 @@
-# Publishes the demo of main, and its frontend coverage report, to the
-# gh-pages branch (served by GitHub Pages). See docs/gh-pages.md.
+# Publishes the documentation, the demo of main and its frontend coverage
+# report to the gh-pages branch (served by GitHub Pages). See docs/gh-pages.md.
 #   /          landing page (pages/index.html) with the PR preview list
+#   /docs/     the documentation (docs/, built with VitePress)
 #   /demo/     the app, with its backend running in the browser
 #   /coverage/ e2e coverage of the frontend
-name: Publish demo to GitHub Pages
+name: Publish site to GitHub Pages
 
 on:
   push:
@@ -39,6 +40,11 @@ jobs:
           yarn build:demo
           mkdir -p site
           cp -r dist site/demo
+      - name: Build the documentation
+        run: |
+          yarn --cwd docs install --frozen-lockfile --ignore-scripts
+          yarn --cwd docs build
+          cp -r docs/.vitepress/dist site/docs
       # A failure here must not block the demo; the e2e tests themselves
       # are gated by the Node.js CI workflow.
       - name: Install Chromium for e2e coverage
@@ -72,4 +78,4 @@ jobs:
           path: site
       - name: Publish to gh-pages
         # coverage/ is kept as it was if this run could not measure it
-        run: node scripts/gh-pages/publish.cjs --copy site/demo:demo --copy site/coverage:coverage
+        run: node scripts/gh-pages/publish.cjs --copy site/docs:docs --copy site/demo:demo --copy site/coverage:coverage

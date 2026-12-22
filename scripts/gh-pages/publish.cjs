@@ -8,10 +8,13 @@
 //         (skipped, keeping what is there, if <src> does not exist)
 // --pr    adds or updates this pull request's entry in prs.json, from the
 //         environment: PR_NUMBER, PR_TITLE, PR_AUTHOR, PR_URL, PR_BRANCH,
-//         PR_STATE (open | closed | merged) and PR_COVERAGE (true | false).
+//         PR_STATE (open | closed | merged), PR_COVERAGE and PR_DOCS (true |
+//         false).
 //         A closed PR keeps its preview; only its entry is updated.
 //
-// Every publish also refreshes the landing page (pages/index.html).
+// Every publish also refreshes the landing page (pages/index.html) from the
+// checkout it runs in, so pull request previews run it from their base branch:
+// an old branch must not put an old landing page back.
 //
 // The branch is kept to a single commit, replaced on each publish, so old
 // previews do not pile up in the repository's history. Workflows may publish
@@ -72,6 +75,7 @@ const prEntry = () => {
     branch: process.env.PR_BRANCH || '',
     state,
     coverage: process.env.PR_COVERAGE === 'true',
+    docs: process.env.PR_DOCS === 'true',
     updatedAt: new Date().toISOString()
   }
 }

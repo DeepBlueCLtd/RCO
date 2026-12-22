@@ -10,3 +10,4 @@ jest.integration.config.cjs
 scripts/container-start.js
 scripts/container
 db/Scripts
+docs/.vitepress
