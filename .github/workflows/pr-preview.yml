@@ -24,6 +24,9 @@ jobs:
       github.event.action != 'closed' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    outputs:
+      e2e_failed: ${{ steps.failures.outputs.failed }}
+      e2e_total: ${{ steps.failures.outputs.total }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,6 +53,13 @@ jobs:
         id: coverage
         continue-on-error: true
         run: yarn e2e:coverage
+      # The coverage run doesn't fail the build, so the comment reports it
+      - name: Count failed tests
+        id: failures
+        if: steps.coverage.outcome == 'failure' && hashFiles('test-results/summary.json') != ''
+        run: |
+          jq -r '"failed=\(.failed)", "total=\(.total)"' \
+            test-results/summary.json >> "$GITHUB_OUTPUT"
       - name: Add coverage report to the preview
         if: steps.coverage.outcome == 'success'
         run: |
@@ -90,6 +100,9 @@ jobs:
           node scripts/gh-pages/publish.cjs --copy "preview:pr/$PR_NUMBER" --pr
       - name: Comment with the preview link
         uses: actions/github-script@v7
+        env:
+          E2E_FAILED: ${{ needs.build.outputs.e2e_failed }}
+          E2E_TOTAL: ${{ needs.build.outputs.e2e_total }}
         with:
           script: |
             const fs = require('fs')
@@ -103,9 +116,13 @@ jobs:
             }
             const marker = '<!-- pr-preview -->'
             const sha = context.payload.pull_request.head.sha.slice(0, 7)
+            const { E2E_FAILED, E2E_TOTAL } = process.env
+            const run = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
             const coverage = fs.existsSync('preview/coverage')
               ? `[Coverage report](${site}pr/${number}/coverage/)`
-              : 'Coverage report: not available for this build'
+              : Number(E2E_FAILED) > 0
+                ? `:warning: Coverage report not available: [${E2E_FAILED} of ${E2E_TOTAL} browser tests failed](${run})`
+                : 'Coverage report: not available for this build'
             const body = [
               marker,
               `**Preview of this pull request** (${sha}): ${site}pr/${number}/`,
