@@ -266,7 +266,6 @@ Defined in `src/App.tsx` and `src/constants.ts`:
 - Custom hooks in `src/hooks/`:
   - `useAudit` - Audit logging helper
   - `useCanAccess` - Permission checking
-  - `useLocalStore` - LocalForage wrapper
   - `useRefTable` - Reference data fetching
 
 ### Important Type Definitions
