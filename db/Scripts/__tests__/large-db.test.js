@@ -72,7 +72,7 @@ describe('rebuild-large.js', () => {
         db.pragma('foreign_keys = OFF')
         db.exec(`
           DROP TRIGGER users_insert_not_superuser;
-          DROP VIEW loanUsers;
+          DROP VIEW loanUsers; DROP VIEW richItem;
           DROP TABLE _users_roles; DROP TABLE _roles_permissions;
           DROP TABLE _roles; DROP TABLE _revoked_refresh_tokens;
           DROP TABLE _users;

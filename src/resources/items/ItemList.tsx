@@ -750,7 +750,11 @@ const ItemListData = ({
         />
         <TextField<RichItem> source='id' />
         <TextField<RichItem> source='createdAt' label='Created At' />
-        <SourceField<Batch> source='createdBy' reference={constants.R_USERS} />
+        <SourceField<RichItem>
+          source='createdBy'
+          sortBy='createdByName'
+          reference={constants.R_USERS}
+        />
         <FunctionField<RichItem>
           label='Location'
           render={(record) => {
@@ -774,18 +778,21 @@ const ItemListData = ({
         <SourceField<RichItem>
           link={false}
           source='mediaType'
+          sortBy='mediaTypeName'
           reference={constants.R_MEDIA_TYPE}
           label='Media type'
         />
         <SourceField<Item>
           link={false}
           source='legacyMediaType'
+          sortBy='legacyMediaTypeName'
           reference={constants.R_MEDIA_TYPE}
           label='Legacy Media type'
         />
         <SourceField<RichItem>
           link='show'
           source='loanedTo'
+          sortBy='loanedToName'
           reference={constants.R_USERS}
           label='Loaned to'
         />
@@ -794,16 +801,19 @@ const ItemListData = ({
         <SourceField<RichItem>
           link={false}
           source='vaultLocation'
+          sortBy='vaultLocationName'
           reference={constants.R_VAULT_LOCATION}
         />
         <SourceField<RichItem>
           source='protectiveMarking'
+          sortBy='protectiveMarkingName'
           reference={constants.R_PROTECTIVE_MARKING}
         />
         <ReferenceField<RichItem>
           link={false}
           reference={constants.R_BATCHES}
-          source='batch'>
+          source='batch'
+          sortBy='batchNumber'>
           <FunctionField<Batch>
             render={(record) => `${record.vault?.[0]}-${record.batchNumber}`}
           />
@@ -811,15 +821,18 @@ const ItemListData = ({
         <SourceField<RichItem>
           link='show'
           source='platform'
+          sortBy='platformName'
           reference={constants.R_PLATFORMS}
         />
         <SourceField<RichItem>
           source='department'
+          sortBy='departmentName'
           label='Department'
           reference={constants.R_DEPARTMENT}
         />
         <SourceField<RichItem>
           source='vault'
+          sortBy='vaultName'
           label='Vault'
           reference={constants.R_VAULT}
         />
@@ -827,6 +840,7 @@ const ItemListData = ({
           <SourceField<RichItem>
             link={false}
             source='project'
+            sortBy='projectName'
             label={projectName}
             reference={constants.R_PROJECTS}
           />
@@ -837,6 +851,7 @@ const ItemListData = ({
               <SourceField<RichItem>
                 link={false}
                 source='destruction'
+                sortBy='destructionName'
                 reference={constants.R_DESTRUCTION}
                 sourceField='name'
                 key={'destruction'}
@@ -848,6 +863,7 @@ const ItemListData = ({
               <SourceField<RichItem>
                 link={false}
                 source='dispatchJob'
+                sortBy='dispatchJobName'
                 reference={constants.R_DISPATCH}
                 sourceField='name'
                 label='Dispatch'

@@ -352,8 +352,9 @@ yarn test path/to/test-file.test.ts
   (`YYYY-MM-DD-description.sql`), applied to `db/RCO2.sqlite` in the repo
   and manually to each client database at deployment
 - Write migrations so running them twice does no harm (e.g. `UPDATE ... SET`,
-  `CREATE TABLE IF NOT EXISTS`), and mention each new one in the PR and
-  release notes
+  `CREATE TABLE IF NOT EXISTS`), list each new one in
+  `db/Scripts/migrations/README.md`, and mention it in the PR and release
+  notes
 - Increment `VITE_DATA_VERSION` in `.env` to trigger data reload
 - Use `loadDefaultData()` in `src/utils/init-data.ts` for seed data
 
