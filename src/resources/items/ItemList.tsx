@@ -4,6 +4,7 @@ import {
 } from '@mui/icons-material'
 import {
   FilterButton,
+  List,
   type ListProps,
   SearchInput,
   SelectColumnsButton,
@@ -46,7 +47,6 @@ import useAudit from '../../hooks/useAudit'
 import BooleanFilter from '../../components/BooleanFilter'
 import DatagridConfigurableWithShow from '../../components/DatagridConfigurableWithShow'
 import DispatchItems from './DispatchItems'
-import List from '../../components/ListWithLocalStore'
 import StyledTopToolbar from '../../components/StyledTopToolbar'
 import SourceField from '../../components/SourceField'
 import { useLocation } from 'react-router-dom'
@@ -695,6 +695,7 @@ export default function ItemList(
         resource={resource}
         storeKey={storeKey}
         projectName={projectName}
+        clearSelection={props?.storeKey === undefined}
       />
     </List>
   )
@@ -706,6 +707,7 @@ interface Props {
   resource: string
   storeKey: string | false
   projectName?: string
+  clearSelection: boolean
 }
 
 const ItemListData = ({
@@ -713,8 +715,21 @@ const ItemListData = ({
   bulkActionButtons,
   resource,
   storeKey,
-  projectName
+  projectName,
+  clearSelection
 }: Props): React.ReactElement => {
+  const { onUnselectItems } = useListContext<RichItem>()
+
+  // react-admin keeps ticked rows per storeKey. The main lists start and end
+  // with none, so a bulk action never includes rows ticked on an earlier visit
+  useEffect(() => {
+    if (!clearSelection) return
+    onUnselectItems()
+    return () => {
+      onUnselectItems()
+    }
+  }, [])
+
   const { users, vaultLocations } = useItemList()
   const CommonEndFields = [
     <TextField<Item> source='remarks' key={'remarks'} />,

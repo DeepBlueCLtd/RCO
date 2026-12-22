@@ -77,3 +77,59 @@ test('selection does not carry between item lists', async ({ page }) => {
     page.locator('.RaDatagrid-row input[type="checkbox"]:checked')
   ).toHaveCount(0)
 })
+
+for (const list of ['richItem', 'allItems']) {
+  test(`${list}: a filter can be added before any search`, async ({ page }) => {
+    await page.goto(`/#/${list}`)
+    await expect(page.locator('tbody .RaDatagrid-row').first()).toBeVisible()
+
+    await page.getByRole('button', { name: /add filter/i }).click()
+    await page.getByRole('menu').getByText('Remarks', { exact: true }).click()
+    await expect(
+      page.locator('.filter-field[data-source="remarks"]')
+    ).toBeVisible()
+  })
+
+  test(`${list}: the first click on a column header sorts`, async ({
+    page
+  }) => {
+    await page.goto(`/#/${list}`)
+    await expect(page.locator('tbody .RaDatagrid-row').first()).toBeVisible()
+
+    const sorted = page.waitForRequest((req) =>
+      req.url().includes('_ordering=mediaType')
+    )
+    await page.locator('thead').getByText('Media type', { exact: true }).click()
+    await sorted
+  })
+}
+
+test('ticking an item keeps the search, and leaving the list unticks it', async ({
+  page
+}) => {
+  const { itemNumbers } = seedBatch(2)
+  const batchNumber = itemNumbers[0].split('/')[0]
+  const total = page.locator('.MuiTablePagination-displayedRows')
+  const ticked = page.locator('.RaDatagrid-row input[type="checkbox"]:checked')
+
+  await page.goto('/#/richItem')
+  await page.getByPlaceholder('Reference').fill(`${batchNumber}/`)
+  await expect(total).toHaveText('1-2 of 2')
+  await page
+    .getByRole('row')
+    .filter({ hasText: itemNumbers[0] })
+    .getByRole('checkbox')
+    .check()
+  await expect(ticked).toHaveCount(1)
+  await page.waitForTimeout(1000)
+  await expect(total).toHaveText('1-2 of 2')
+  await expect(page.getByPlaceholder('Reference')).toHaveValue(
+    `${batchNumber}/`
+  )
+
+  await page.goto('/#/')
+  await expectWelcome(page)
+  await page.goto('/#/richItem')
+  await expect(page.locator('tbody .RaDatagrid-row').first()).toBeVisible()
+  await expect(ticked).toHaveCount(0)
+})
