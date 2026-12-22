@@ -31,3 +31,5 @@ playwright-report/
 coverage-e2e
 .gh-pages-work
 *.tsbuildinfo
+docs/.vitepress/cache
+docs/.vitepress/dist

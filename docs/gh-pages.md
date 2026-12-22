@@ -1,19 +1,22 @@
-# Hosted demo and pull request previews (GitHub Pages)
+# Documentation site, demo and previews (GitHub Pages)
 
-The project's GitHub Pages site holds a demo of `main`, a preview of each
-pull request, and frontend test coverage reports. Nothing on it needs a
-server: each copy of the app carries its own backend, running in the browser.
+The project's GitHub Pages site holds this documentation, a demo of `main`, a
+preview of each pull request, and frontend test coverage reports. Nothing on it
+needs a server: each copy of the app carries its own backend, running in the
+browser.
 
 ## What is where
 
-| Path                     | Content                                                    | Published by                       |
-| ------------------------ | ---------------------------------------------------------- | ---------------------------------- |
-| `/`                      | Landing page: demo accounts, list of pull request previews | every publish (`pages/index.html`) |
-| `/demo/`                 | The app, built from `main`                                 | `.github/workflows/static.yml`     |
-| `/coverage/`             | e2e coverage of `main`                                     | `static.yml`                       |
-| `/pr/<number>/`          | The app, built from the pull request                       | `.github/workflows/pr-preview.yml` |
-| `/pr/<number>/coverage/` | e2e coverage of the pull request                           | `pr-preview.yml`                   |
-| `/prs.json`              | The list shown on the landing page                         | `pr-preview.yml`                   |
+| Path                     | Content                                                        | Published by                       |
+| ------------------------ | -------------------------------------------------------------- | ---------------------------------- |
+| `/`                      | Landing page: demo accounts, list of pull request previews     | every publish (`pages/index.html`) |
+| `/docs/`                 | This documentation, from `docs/` on `main`                     | `static.yml`                       |
+| `/demo/`                 | The app, built from `main`                                     | `.github/workflows/static.yml`     |
+| `/coverage/`             | e2e coverage of `main`                                         | `static.yml`                       |
+| `/pr/<number>/`          | The app, built from the pull request                           | `.github/workflows/pr-preview.yml` |
+| `/pr/<number>/docs/`     | The documentation from the pull request, if it changes `docs/` | `pr-preview.yml`                   |
+| `/pr/<number>/coverage/` | e2e coverage of the pull request                               | `pr-preview.yml`                   |
+| `/prs.json`              | The list shown on the landing page                             | `pr-preview.yml`                   |
 
 Each pull request gets a comment linking its preview, updated on every push.
 Browser tests that fail in the coverage run don't fail the build, but there is
@@ -21,6 +24,40 @@ then no coverage report, and the comment says how many tests failed.
 Previews are kept when the pull request closes; the list records whether it
 was merged or closed. Pull requests from forks are not previewed (their
 workflow token cannot write to the repository).
+
+Previews take their landing page from the base branch, so a change to
+`pages/index.html` shows only once it is merged. Pull request comments link to
+the landing page's `#demo` and `#previews` headings: keep those ids.
+
+GitHub limits a Pages site to 1 GB, and each preview takes about 7 MB (12 MB
+with documentation).
+
+## The documentation
+
+The pages are the Markdown files in `docs/`, built with
+[VitePress](https://vitepress.dev). They also have to read well on GitHub, so
+keep to plain Markdown, with diagrams in `mermaid` code blocks
+(`docs/.vitepress/theme/MermaidDiagram.vue` draws them).
+
+```bash
+yarn --cwd docs install
+```
+
+```bash
+yarn docs:dev
+```
+
+To add a page, create the file and list it in the sidebar in
+`docs/.vitepress/config.mts`. `yarn docs:build` fails on a dead link between
+pages, and CI runs it on every pull request. Link to files outside `docs/` by
+their GitHub address.
+
+`docs/` has its own `package.json` and `yarn.lock`, so the site's packages stay
+out of the app, its container image and its SBOM. `resolutions` there moves
+VitePress 1 from Vite 5 to Vite 6, for its security fixes; drop it when
+VitePress 2 is released.
+
+The site is public. Name no client, and describe no client's own setup.
 
 ## The in-browser backend
 
@@ -75,7 +112,7 @@ uses `--force-with-lease` and retries from the new tip.
 
 In the repository's **Settings → Pages**, set **Source** to **Deploy from a
 branch**, branch `gh-pages`, folder `/ (root)`. The branch is created by the
-first publish (a push to `main`, a manual run of _Publish demo to GitHub
+first publish (a push to `main`, a manual run of _Publish site to GitHub
 Pages_, or a pull request).
 
 ### Removing a preview

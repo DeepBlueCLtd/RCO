@@ -31,6 +31,13 @@ with role-based access control and comprehensive audit logging.
   (sql.js over `db/RCO2.sqlite`, see `src/demo/`). Published to GitHub Pages
   for `main` and for each pull request (`docs/gh-pages.md`)
 
+### Documentation site
+
+- `yarn docs:dev` / `yarn docs:build` - The site built from `docs/` with
+  VitePress (run `yarn --cwd docs install` first; it has its own
+  `package.json`). Published at <https://deepbluecltd.github.io/RCO/docs/>.
+  How to add a page: `docs/gh-pages.md`
+
 ### Production Server
 
 - `yarn serve` - Serve production build via soul-cli (requires building first)
