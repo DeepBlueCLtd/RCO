@@ -8,7 +8,8 @@ flowchart TD
   create[Create the destruction] --> add[Add items from any item list]
   add --> print[Print the destruction certificate]
   print --> confirm["Destroy, and confirm the count"]
-  confirm --> done([Finalised])
+  confirm --> physical[Destroy the items,<br/>witnessed by two people]
+  physical --> done([Sign and keep the certificate])
   add -. Changed your mind .-> remove[Remove the item]
   remove -.-> add
 ```
@@ -24,8 +25,15 @@ flowchart TD
 3. **Check the list.** **Remove** on the destruction's page takes items out.
 4. **Print the certificate.** The **Destroy** button on the page stays disabled
    until this is done.
-5. **Destroy.** VAL asks you to confirm the number of items. The destruction
-   becomes Finalised, and its items leave the Live Items list.
+5. **Choose Destroy as the items leave the vault.** VAL asks you to confirm the
+   number of items. The destruction becomes Finalised, and its items leave the
+   Live Items list.
+6. **Destroy the items, and sign.** Two people watch, sign the certificate, and
+   it is kept.
+
+So `DESTROYED` in VAL, and its date, mean that an item left the vault for
+destruction. The signed certificate is the proof that it was destroyed. VAL
+can't undo step 5, so check the count before the items go.
 
 ![The destruction certificate, listing three items](../images/destruction-certificate.png)
 
