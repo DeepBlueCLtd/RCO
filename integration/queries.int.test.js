@@ -120,6 +120,60 @@ describe('reading rows', () => {
     }
   })
 
+  // richItem is a view, so soul can't follow foreign keys: it has name columns
+  test.each([
+    ['batchNumber', 'batch', 'batch', 'batchNumber'],
+    ['mediaTypeName', 'mediaType', 'mediaType'],
+    ['legacyMediaTypeName', 'legacyMediaType', 'mediaType'],
+    ['vaultLocationName', 'vaultLocation', 'vaultLocation'],
+    ['protectiveMarkingName', 'protectiveMarking', 'protectiveMarking'],
+    ['loanedToName', 'loanedTo', '_users'],
+    ['createdByName', 'createdBy', '_users'],
+    ['dispatchJobName', 'dispatchJob', 'dispatch'],
+    ['destructionName', 'destruction', 'destruction'],
+    ['projectName', 'project', 'project'],
+    ['platformName', 'platform', 'platform'],
+    ['vaultName', 'vault', 'vault'],
+    ['departmentName', 'department', 'department']
+  ])(
+    'richItem sorts by %s',
+    async (column, field, related, nameField = 'name') => {
+      const names = new Map(
+        sql(`SELECT id, ${nameField} AS name FROM ${related}`).map((r) => [
+          r.id,
+          r.name
+        ])
+      )
+      const items = one('SELECT count(*) n FROM item').n
+      for (const [prefix, direction] of [
+        ['', 'ASC'],
+        ['-', 'DESC']
+      ]) {
+        const body = await list('richItem', {
+          _limit: 5000,
+          _ordering: `${prefix}${column}`
+        })
+        // items with no value are kept
+        expect(body.total).toBe(items)
+        expect(body.data).toHaveLength(items)
+        body.data.forEach((r) =>
+          expect(r[column]).toBe(names.get(r[field]) ?? null)
+        )
+        const want = sql(
+          `SELECT r.${nameField} AS name FROM item i
+           JOIN batch b ON b.id = i.batch
+           LEFT JOIN ${related} r ON r.id = ${
+            ['project', 'platform', 'vault', 'department'].includes(field)
+              ? 'b'
+              : 'i'
+          }.${field}
+           ORDER BY r.${nameField} ${direction}`
+        )
+        expect(body.data.map((r) => r[column])).toEqual(want.map((r) => r.name))
+      }
+    }
+  )
+
   test('the richItem view can be listed and filtered', async () => {
     const project = one(
       'SELECT project FROM richItem WHERE project IS NOT NULL LIMIT 1'

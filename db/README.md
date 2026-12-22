@@ -426,10 +426,19 @@ SELECT
   b.project,
   b.platform,
   b.vault,
-  b.department
+  b.department,
+  b.batchNumber,
+  (SELECT name FROM platform WHERE id = b.platform) AS platformName
+  -- and a name for each other linked id, listed below
 FROM item i
 INNER JOIN batch b ON i.batch = b.id
 ```
+
+**Name columns:** `batchNumber`, `mediaTypeName`, `legacyMediaTypeName`,
+`vaultLocationName`, `protectiveMarkingName`, `loanedToName`,
+`createdByName`, `dispatchJobName`, `destructionName`, `projectName`,
+`platformName`, `vaultName`, `departmentName`. They are for sorting: soul
+can't follow foreign keys from a view. Its free-text search covers them too.
 
 **Purpose:** Provides efficient access to item data with inherited
 batch properties. Used by frontend for most item queries.

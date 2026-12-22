@@ -16,10 +16,8 @@ zip install, "Client Deployment" in [CLAUDE.md](../../../CLAUDE.md).
 
 v1.2.0 added no migrations.
 
-## Planned
+## Not yet released
 
-Not written yet, so there is nothing to apply.
-
-| Change                                                                       | Issue                                                    | Why                                                                                                    |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Recreate the `richItem` view with name columns (platform, project and so on) | [#1213](https://github.com/DeepBlueCLtd/RCO/issues/1213) | Lets the Items list sort by the name shown, not the id. Those sorts will fail on a database without it |
+| Migration                        | What it does                                                                                                                                                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `2026-12-22-rich-item-names.sql` | Adds name columns to the `richItem` view, so the Items list can sort by the name shown, not the id ([#1213](https://github.com/DeepBlueCLtd/RCO/issues/1213)). The Items search box also finds items by those names |
