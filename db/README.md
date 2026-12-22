@@ -561,3 +561,5 @@ Schema changes should:
 3. Update lifecycle callbacks if business logic changes
 4. Increment `VITE_DATA_VERSION` in `.env` to trigger data reload
 5. Document changes in this README
+6. If client databases need the change, add a dated migration and list it in
+   [Scripts/migrations/README.md](Scripts/migrations/README.md)
