@@ -9,8 +9,14 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !(process.env.CI == null),
   retries: 0,
-  reporter: process.env.CI == null ? 'html' : 'line',
-  timeout: 30000,
+  reporter: [
+    [process.env.CI == null ? 'html' : 'line'],
+    ['./e2e/summary-reporter.ts']
+  ],
+  // The Items list takes seconds to draw on the dev server, more so while
+  // recording coverage on a busy CI runner (#1220)
+  timeout: 90000,
+  expect: { timeout: 20000 },
   // starts soul (dev: port 8000, production: 8100) on temporary database copies
   globalSetup: './e2e/global-setup.ts',
   // the frontend in development mode, talking to soul on port 8000

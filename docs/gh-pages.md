@@ -16,6 +16,8 @@ server: each copy of the app carries its own backend, running in the browser.
 | `/prs.json`              | The list shown on the landing page                         | `pr-preview.yml`                   |
 
 Each pull request gets a comment linking its preview, updated on every push.
+Browser tests that fail in the coverage run don't fail the build, but there is
+then no coverage report, and the comment says how many tests failed.
 Previews are kept when the pull request closes; the list records whether it
 was merged or closed. Pull requests from forks are not previewed (their
 workflow token cannot write to the repository).
