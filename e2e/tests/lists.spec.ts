@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 
 test('typing in a list search sends one request', async ({ page }) => {
   await page.goto('/#/richItem')
-  const search = page.getByPlaceholder('Reference')
+  const search = page.getByPlaceholder('Search')
   await expect(search).toBeVisible()
 
   const searches: string[] = []
@@ -86,7 +86,7 @@ for (const list of ['richItem', 'allItems']) {
     await page.getByRole('button', { name: /add filter/i }).click()
     await page.getByRole('menu').getByText('Remarks', { exact: true }).click()
     await expect(
-      page.locator('.filter-field[data-source="remarks"]')
+      page.locator('.filter-field[data-source="remarks__contains"]')
     ).toBeVisible()
   })
 
@@ -113,7 +113,7 @@ test('ticking an item keeps the search, and leaving the list unticks it', async 
   const ticked = page.locator('.RaDatagrid-row input[type="checkbox"]:checked')
 
   await page.goto('/#/richItem')
-  await page.getByPlaceholder('Reference').fill(`${batchNumber}/`)
+  await page.getByPlaceholder('Search').fill(`${batchNumber}/`)
   await expect(total).toHaveText('1-2 of 2')
   await page
     .getByRole('row')
@@ -123,9 +123,7 @@ test('ticking an item keeps the search, and leaving the list unticks it', async 
   await expect(ticked).toHaveCount(1)
   await page.waitForTimeout(1000)
   await expect(total).toHaveText('1-2 of 2')
-  await expect(page.getByPlaceholder('Reference')).toHaveValue(
-    `${batchNumber}/`
-  )
+  await expect(page.getByPlaceholder('Search')).toHaveValue(`${batchNumber}/`)
 
   await page.goto('/#/')
   await expectWelcome(page)

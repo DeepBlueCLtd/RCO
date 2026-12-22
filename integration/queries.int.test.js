@@ -133,6 +133,18 @@ describe('getList filters', () => {
     expect(ids(body.data)).toEqual(ids(want))
   })
 
+  test.each(['a, b', 'say "hi", ok', '"quoted"', '[draft] x', '100% a_b'])(
+    'text with special characters matches: %s',
+    async (text) => {
+      const remarks = `${text} end`
+      withDb(server.dbPath, (db) =>
+        db.prepare('UPDATE item SET remarks = ? WHERE id = 1').run(remarks)
+      )
+      await check({ remarks }, 'remarks = ?', remarks)
+      await check({ remarks__contains: text }, 'instr(remarks, ?) > 0', text)
+    }
+  )
+
   test('less-or-equal on a number', async () => {
     await check({ id__lte: 50 }, 'id <= 50')
   })
