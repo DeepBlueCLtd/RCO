@@ -18,6 +18,6 @@ v1.2.0 added no migrations.
 
 ## Not yet released
 
-| Migration                        | What it does                                                                                                                                                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `2026-12-22-rich-item-names.sql` | Adds name columns to the `richItem` view, so the Items list can sort by the name shown, not the id ([#1213](https://github.com/DeepBlueCLtd/RCO/issues/1213)). The Items search box also finds items by those names |
+| Migration                        | What it does                                                                                                                                                                                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `2026-12-22-rich-item-names.sql` | Adds name columns to the `richItem` view, so the Items list can sort by the name shown, not the id ([#1213](https://github.com/DeepBlueCLtd/RCO/issues/1213)). Without it, sorting the Items list by those columns fails. The Items search box also finds items by those names |

@@ -133,6 +133,32 @@ for (const list of ['richItem', 'allItems']) {
     await page.locator('thead').getByText('Media type', { exact: true }).click()
     await sorted
   })
+
+  test(`${list}: sorts Platform by the name shown`, async ({ page }) => {
+    await page.goto(`/#/${list}`)
+    await expect(page.locator('tbody .RaDatagrid-row').first()).toBeVisible()
+
+    const header = page.locator('thead').getByText('Platform', { exact: true })
+    for (const ordering of ['platformName', '-platformName']) {
+      const sorted = page.waitForResponse((res) =>
+        res.url().includes(`_ordering=${ordering}&`)
+      )
+      await header.click()
+      const { data } = await (await sorted).json()
+      const names = querySql(
+        `SELECT p.name FROM item i JOIN batch b ON b.id = i.batch
+         LEFT JOIN platform p ON p.id = b.platform
+         ${
+           list === 'richItem'
+             ? 'WHERE i.destructionDate IS NULL AND i.dispatchedDate IS NULL'
+             : ''
+         }
+         ORDER BY p.name ${ordering.startsWith('-') ? 'DESC' : 'ASC'}
+         LIMIT ${data.length}`
+      ).map((row: any) => row.name)
+      expect(data.map((row: any) => row.platformName)).toEqual(names)
+    }
+  })
 }
 
 test('ticking an item keeps the search, and leaving the list unticks it', async ({
