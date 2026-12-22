@@ -21,7 +21,9 @@ const PreviewButton = ({
   const createPath = useCreatePath()
   const handleClick = (): void => {
     if (resource === 'richItem') {
-      window.open(`/#/${resource}/${id}/show`, '_blank')
+      // the app may be served from a sub-folder, as the hosted demo is
+      const { pathname } = window.location
+      window.open(`${pathname}#/${resource}/${id}/show`, '_blank')
       return
     }
     const path = createPath({ resource, type: 'show', id })
