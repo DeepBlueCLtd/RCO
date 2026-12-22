@@ -1,0 +1,87 @@
+# Dispatch and hasteners
+
+A dispatch sends items to somebody outside the vault. A **receipt note** goes
+with them, to be signed and sent back. If it doesn't come back, VAL prints a
+**hastener**: a reminder.
+
+```mermaid
+flowchart TD
+  create[Create the dispatch:<br/>recipient and address] --> add
+  add[Add items from any item list] --> print[Print the receipt note]
+  print --> send["Dispatch, and confirm the count"]
+  send --> wait{Signed receipt<br/>note back?}
+  wait -- Yes --> received([Receipt Note Received])
+  wait -- "No, after 4 weeks" --> hastener[Print a hastener<br/>and send it]
+  hastener --> wait
+```
+
+**Who:** users and power users.
+
+## Step by step
+
+1. **Create the dispatch.** It needs a recipient's name and an address. VAL
+   numbers it, such as `VAULT/3/2026`. Addresses are managed under Reference
+   Data.
+2. **Add the items.** Tick them in any item list, choose **Dispatch**, then pick
+   the dispatch. They now show as `SENT (PENDING)`, and can be taken out again
+   with **Remove** on the dispatch's page.
+3. **Print the receipt note.** The **Dispatch** button stays disabled until this
+   is done, because the note has to travel with the items.
+4. **Dispatch.** VAL asks you to confirm the number of items, then marks the
+   dispatch and every item in it with the date. The items leave the Live Items
+   list.
+5. **Record the receipt.** When the signed note comes back, choose **Receipt
+   Note Received** on the dispatch, or tick several in the list.
+
+![A dispatch with two items added, before it is sent](../images/dispatch.png)
+
+![The receipt note, listing the items, with a place to sign](../images/receipt-note.png)
+
+## Chasing a receipt
+
+The welcome page lists the dispatches whose receipt is still pending. One turns
+red when four weeks have passed since it was sent or, if there has been a
+hastener, since the last one.
+
+**Print Hastener** prints the receipt note again with a reminder that receipt
+must be confirmed within 10 working days. Printing it is what records it as
+sent, which starts the four weeks again. There is no limit on how many can be
+sent.
+
+## When a dispatched item comes back
+
+Find it in **All Items**, tick it and choose **Return**. It is back in the
+vault, at its old location. This also clears its link to the dispatch, so once
+a dispatch has been sent its page no longer lists the items. The
+[audit trail](audit.md) still has them: look for the dispatch's `SENT` entries.
+
+## What is recorded
+
+| Step                  | In the database                                      | In the audit trail                                                     |
+| --------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| Add or remove an item | `item.dispatchJob`                                   | `EDIT`, on the item and the dispatch                                   |
+| Print the note        | `dispatch.reportPrintedAt`                           | `EDIT`                                                                 |
+| Dispatch              | `dispatch.dispatchedAt`, `item.dispatchedDate`       | `SENT`, on the dispatch and each item                                  |
+| Print a hastener      | `dispatch.lastHastenerSent`                          | `EDIT`, "Hastener sent"                                                |
+| Receipt received      | `dispatch.receiptReceived`                           | `RECEIPT_NOTE_RECEIVED` from the list, `EDIT` from the dispatch's page |
+| Return an item        | `item.dispatchJob` and `item.dispatchedDate` cleared | `VAUL`, on the item and the dispatch                                   |
+
+## For maintainers
+
+- The steps are in [`dispatch-operations.ts`][operations] and
+  [`item-operations.ts`][item-operations], with unit tests beside them. The page
+  is [`DispatchShow.tsx`][show].
+- The page loads up to 1,000 items, so that is the most one dispatch can send.
+- The four-week rule is in [`PendingReceiptNotes.tsx`][pending], and the 10
+  working days are in the wording of [`HastenerReport.tsx`][hastener]. They are
+  not linked.
+- The sender's address and the prefix of the serial number come from
+  [`configData`](../architecture/database.md#configdata).
+- Browser test: [`dispatch.spec.ts`][test].
+
+[operations]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/dispatch-operations.ts
+[item-operations]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/items/item-operations.ts
+[show]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/DispatchShow.tsx
+[pending]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/components/PendingReceiptNotes.tsx
+[hastener]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/HastenerReport.tsx
+[test]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/dispatch.spec.ts

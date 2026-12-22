@@ -2,8 +2,9 @@
 
 Every change that client databases need, oldest first. Update this list in
 the same pull request as the migration. To apply them, see the
-[podman runbook](../../../docs/runbooks/podman.md) (`migrate.js`) or, for a
-zip install, "Client Deployment" in [CLAUDE.md](../../../CLAUDE.md).
+[podman](../../../docs/runbooks/podman.md) or
+[zip install](../../../docs/runbooks/zip-install.md) runbook. To write one, see
+[Database changes](../../../docs/maintaining/database-changes.md).
 
 ## Released
 

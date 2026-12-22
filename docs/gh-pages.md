@@ -59,6 +59,22 @@ VitePress 2 is released.
 
 The site is public. Name no client, and describe no client's own setup.
 
+### Screenshots
+
+`docs/images/` is made from the demo by a script, so the pictures show sample
+data only. After a change to how a page looks, build the demo and leave it
+running:
+
+```bash
+yarn build:demo && yarn preview
+```
+
+Then, in another terminal:
+
+```bash
+node scripts/docs-screenshots.cjs
+```
+
 ## The in-browser backend
 
 `yarn build:demo` builds the app with `VITE_DEMO=true`. At start-up

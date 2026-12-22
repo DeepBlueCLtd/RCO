@@ -1,0 +1,73 @@
+# Installing from a zip
+
+For a host that can't run containers. Everywhere else, the
+[container](podman.md) is easier: it needs no build machine, and no Node.js on
+the host.
+
+You build VAL on one machine and carry it to another, so the two must match:
+
+- the same operating system, because some packages contain compiled code;
+- Node.js 24 on both, for the same reason;
+- yarn 1 on both.
+
+## On the build machine
+
+1. Download the release's source code from [GitHub][releases] and unpack it.
+2. Install the packages and build the app:
+
+   ```bash
+   yarn install --frozen-lockfile
+   yarn build
+   ```
+
+   For a test instance, use `yarn build:test` instead. It is red, so nobody
+   mistakes it for the real one.
+
+3. Zip these:
+
+   | Path                     | What it is                                             |
+   | ------------------------ | ------------------------------------------------------ |
+   | `dist/`                  | The built app                                          |
+   | `_extensions/`           | Server extensions                                      |
+   | `_devExtensions/`        | Login and password endpoints, needed by `_extensions/` |
+   | `node_modules/`          | Packages, including compiled ones                      |
+   | `package.json`           | The commands                                           |
+   | `db/Scripts/migrations/` | Database changes                                       |
+   | `db/Scripts/migrate.js`  | Applies them                                           |
+   | `db/Scripts/check-db.js` | Reports on a database, without changing it             |
+
+**Never copy the databases or `.env`.** On the build machine, `db/*.sqlite` and
+`.env` hold sample data and placeholders. Copied over the target's, they would
+replace its real data.
+
+## On the target server
+
+1. Stop VAL if it is running, and unpack the zip.
+2. Check that `.env` is there and sets `TOKEN_SECRET`, and that `db/` holds
+   `RCO2.sqlite` and `Security.sqlite`. Any new settings in the release notes
+   have to be added to `.env` by hand.
+3. Back up `db/RCO2.sqlite` and `db/Security.sqlite`.
+4. Report on the database, migrate it, and report again. A new version of VAL
+   brings new code only: this step is what changes the client's database.
+
+   ```bash
+   node db/Scripts/check-db.js db/RCO2.sqlite
+   node db/Scripts/migrate.js
+   node db/Scripts/check-db.js db/RCO2.sqlite
+   ```
+
+   `migrate.js` applies every migration, oldest first. Applying one again does
+   no harm.
+
+5. Start VAL. `PORT` sets the port:
+
+   ```bash
+   PORT=8000 yarn serve
+   ```
+
+To copy a database while VAL is running, use SQLite's backup, never `cp`: a
+plain copy can miss the latest changes. The
+[v1.1.0 pilot runbook](v1.1.0-dev-pilot.md) shows how, along with a systemd
+service to run VAL.
+
+[releases]: https://github.com/DeepBlueCLtd/RCO/releases

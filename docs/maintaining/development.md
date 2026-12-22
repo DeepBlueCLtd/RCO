@@ -1,0 +1,90 @@
+# Development
+
+## Set up
+
+You need Node.js 24, yarn 1 and git. The version of Node.js matters: yarn
+refuses to install with another.
+
+```bash
+git clone https://github.com/DeepBlueCLtd/RCO.git
+cd RCO
+yarn
+```
+
+Then run the server and the app, in two terminals:
+
+```bash
+yarn serve:dev
+```
+
+```bash
+yarn dev
+```
+
+The app opens at `http://localhost:5173`, using the server on port 8000. Sign
+in to the sample database as `20300`, password `admin`. If VAL asks for a new
+password, that is the 120 day rule: choose any, it only changes your copy.
+
+The sample databases are tracked in git, and using the app changes them. Before
+you commit, put them back:
+
+```bash
+git restore db/RCO2.sqlite db/Security.sqlite
+```
+
+## Commands
+
+| Command                | Does                                                                     |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `yarn dev`             | The app, reloading as you edit                                           |
+| `yarn dev:mock`        | The app with generated data in the browser, and no server                |
+| `yarn serve:dev`       | The server, for `yarn dev`                                               |
+| `yarn serve:dev:large` | The same, with 127,000 items                                             |
+| `yarn build`           | Check types and build `dist/`                                            |
+| `PORT=8000 yarn serve` | Serve the built app as in production                                     |
+| `yarn build:test`      | A build with the red theme, for a client's test instance                 |
+| `yarn build:demo`      | The [demo](../gh-pages.md#the-in-browser-backend), which needs no server |
+| `yarn lint`            | ESLint, fixing what it can; warnings fail it                             |
+| `yarn format`          | Prettier                                                                 |
+
+Tests have [a page of their own](testing.md).
+
+No git hook runs these for you. Run `yarn lint` and `yarn format` before you
+push.
+
+## Making a change
+
+1. Branch from `main`.
+2. Make the change, with a test. If it touches the database, read
+   [Database changes](database-changes.md).
+3. If it changes how a process works, change its page in
+   [Business processes](../processes/index.md) in the same pull request.
+4. Open a pull request. GitHub runs every test, and adds a comment linking a
+   working copy of the app with your change in it.
+
+Merging to `main` updates the public demo and this site. Clients get nothing
+until there is a [release](releases.md).
+
+## Adding a kind of record
+
+1. Create the table, in a [migration](database-changes.md), with its
+   permissions for each role.
+2. Add its type to `src/types.d.ts`, and its name to `src/constants.ts` as an
+   `R_` constant and in `ResourceTypes`.
+3. Add its pages in `src/resources/<name>/`, exported from `index.tsx`. For
+   plain reference data, the generic pages will do.
+4. Add its [lifecycle callbacks](../architecture/data-provider.md#lifecycle-callbacks),
+   so that changes are audited.
+5. Register it in `src/App.tsx`, and in the menu, `src/components/Layout/SideMenus.tsx`,
+   or on the Reference Data page.
+6. Add it to `availableResources` in `src/resources/audit/AuditList.tsx`, so the
+   audit log can filter by it.
+
+## Conventions
+
+- Strict TypeScript. Single quotes, no semicolons, and a return type on every
+  function.
+- `src/components/` is for pieces used by several pages, `src/hooks/` for hooks.
+- Decisions that are hard to reverse are written up in `docs/adr/`.
+- The repository is public. Name no client in code, commits, issues or pull
+  requests.

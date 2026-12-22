@@ -29,18 +29,58 @@ export default defineConfig({
       { text: 'Previews', link: `${SITE}#previews` }
     ],
     sidebar: [
-      { text: 'Introduction', link: '/' },
       {
-        text: 'Operations',
+        text: 'Start here',
         items: [
-          { text: 'Running with podman', link: '/runbooks/podman' },
-          { text: 'v1.1.0 pilot (DEV)', link: '/runbooks/v1.1.0-dev-pilot' },
-          { text: 'v1.1.0 deployment (LIVE)', link: '/runbooks/v1.1.0-deploy' }
+          { text: 'Introduction', link: '/' },
+          { text: 'What VAL does', link: '/guide/features' },
+          { text: 'A tour in ten minutes', link: '/guide/tour' },
+          { text: 'Your first day', link: '/guide/first-day' },
+          { text: 'Glossary', link: '/guide/glossary' }
+        ]
+      },
+      {
+        text: 'Business processes',
+        items: [
+          { text: 'The life of an item', link: '/processes/' },
+          { text: 'Receiving items', link: '/processes/receiving' },
+          { text: 'Loans', link: '/processes/loans' },
+          { text: 'Mustering', link: '/processes/mustering' },
+          { text: 'Dispatch and hasteners', link: '/processes/dispatch' },
+          { text: 'Destruction', link: '/processes/destruction' },
+          { text: 'Users', link: '/processes/users' },
+          { text: 'The audit trail', link: '/processes/audit' }
+        ]
+      },
+      {
+        text: 'Architecture',
+        items: [
+          { text: 'System overview', link: '/architecture/' },
+          { text: 'The web app', link: '/architecture/frontend' },
+          { text: 'The data provider', link: '/architecture/data-provider' },
+          { text: 'The server', link: '/architecture/server' },
+          { text: 'Roles and permissions', link: '/architecture/roles' },
+          { text: 'Database schema', link: '/architecture/database' }
         ]
       },
       {
         text: 'Maintaining',
-        items: [{ text: 'This site and the demo', link: '/gh-pages' }]
+        items: [
+          { text: 'Development', link: '/maintaining/development' },
+          { text: 'Testing', link: '/maintaining/testing' },
+          { text: 'Database changes', link: '/maintaining/database-changes' },
+          { text: 'Releases', link: '/maintaining/releases' },
+          { text: 'This site and the demo', link: '/gh-pages' }
+        ]
+      },
+      {
+        text: 'Operations',
+        items: [
+          { text: 'Running with podman', link: '/runbooks/podman' },
+          { text: 'Installing from a zip', link: '/runbooks/zip-install' },
+          { text: 'v1.1.0 pilot (DEV)', link: '/runbooks/v1.1.0-dev-pilot' },
+          { text: 'v1.1.0 deployment (LIVE)', link: '/runbooks/v1.1.0-deploy' }
+        ]
       },
       {
         text: 'Decisions',

@@ -3,15 +3,16 @@
 Secure asset register (Vault Asset Log)
 
 [Documentation](https://deepbluecltd.github.io/RCO/docs/) ·
-[Demo in your browser](https://deepbluecltd.github.io/RCO/demo/)
+[Demo in your browser](https://deepbluecltd.github.io/RCO/demo/) ·
+[Demo on a server](https://main-rco.herokuapp.com/)
 
-# Production Installs
+## Production Installs
 
 There are two ways to install VAL. The container image is usually the
 easier one: it needs only podman (or Docker) on the host, with no Node,
 yarn or build machine.
 
-## Container image (recommended)
+### Container image (recommended)
 
 Since v1.2.0, each [GitHub Release](https://github.com/DeepBlueCLtd/RCO/releases)
 attaches an image of VAL for linux/amd64. It is built for hosts without a
@@ -54,55 +55,24 @@ podman run -d --name rco -p 8000:8000 \
 systemd (Quadlet) unit, settings, SELinux, backups, migrations, upgrades,
 rollback and moving from a zip install.
 
-## Zip install
+### Zip install
 
-### Install dependencies
+For a host that can't run containers: build VAL on a machine with the same
+operating system and Node 24, and carry it across. Follow the
+[zip install runbook](docs/runbooks/zip-install.md).
 
-- Ensure build machine has Node v24.x and yarn v1.22.x installed
-- Download a zip snapshot from GitHub (probably from the newest Release)
-- run `yarn` command in root project folder to install/update dependencies
+## New developers
 
-### Build production application
+You need Node 24 and yarn 1.
 
-- run `yarn build:prod` to create production instance
-- zip up whole folder and transfer to host device
-- run `yarn serve` on host device
+```bash
+yarn              # install packages
+yarn serve:dev    # the server, in one terminal
+yarn dev          # the app, in another: http://localhost:5173
+```
 
-### Build test application
+Sign in as `20300`, password `admin`. Then read:
 
-It is possible to produce a build of VAL that cosmetically changes the color scheme and application title to make it clear that this is a test instance, not a production instance.
-
-- run `yarn build:test` to create test instance
-- zip up whole folder and transfer to host device
-- run `yarn serve` on host device
-
-# New developers
-
-## Setup project on local
-
-- Clone the project form github
-- run `yarn` command in root project folder
-
-### Setup husky to install git hooks
-
-- Run command `yarn prepare` in root project folder
-
-### Build the application
-
-- Run command `yarn build` in root project folder, this will create a deployment in the `dist` sub-folder
-
-### Run the application (development)
-
-- Run command `yarn dev` in root project folder
-
-### Run the application (production)
-
-- Run command `yarn serve:soul` in root project folder
-
-## Note
-
-When running the `serve` or `serve:dev` commands, `soul-cli` executes and passes
-most of the keys to the `soul` commands,
-such as `PORT`, `DB`, `TOKEN_EXPIRATION_TIME`, and others.
-However, please note that, for security reasons, the `TOKEN_SECRET` key is extracted
-from the environment variables, or the `.env` file in the VAL installation folder. An example of the `.env` file is provided [here](https://github.com/DeepBlueCLtd/RCO/blob/main/.env).
+- [Your first day](docs/guide/first-day.md): what to read and try, in order
+- [Development](docs/maintaining/development.md): commands and conventions
+- [System overview](docs/architecture/index.md): how it is put together
