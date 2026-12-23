@@ -36,7 +36,6 @@ const Label = styled('div')(labelStyle)
 
 const cardContentSx: SxProps<Theme> = {
   padding: '10px 0 0',
-  minWidth: '342px',
   minHeight: '260px',
   '&:last-child': {
     paddingBottom: 0
@@ -45,8 +44,17 @@ const cardContentSx: SxProps<Theme> = {
 
 const containerSx: SxProps<Theme> = {
   mt: 2,
+  overflowX: 'auto',
   '& .MuiPaper-root': {
     boxShadow: 'unset !important'
+  },
+  // three panels share the welcome page, so keep the tables compact
+  '& tr th, & tr td': {
+    paddingLeft: '8px',
+    paddingRight: '8px'
+  },
+  '& tr th, & tr th span': {
+    fontSize: '0.875rem'
   },
   '& tr td': {
     whiteSpace: 'nowrap'
@@ -128,7 +136,7 @@ interface RecentCardProps extends DatagridProps {
 export function RecentCard(props: RecentCardProps): React.ReactElement {
   const { label, resource = '', children, search, isTitleClickable } = props
   return (
-    <Box>
+    <Box sx={{ minWidth: 0 }}>
       <Card variant='outlined'>
         <CardContent sx={cardContentSx}>
           <div

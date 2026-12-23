@@ -91,3 +91,45 @@ test('the welcome page says when there are more holders, and shows them all', as
   }
   await expect(loans.getByText(/^Showing/)).toHaveCount(0)
 })
+
+test('the three panels sit side by side, with pending receipts in view', async ({
+  page
+}) => {
+  const name = `V01/DA/${Date.now() % 1000}/2026`
+  seedDispatch(name, '2020-01-01T09:00:00.000Z')
+  runSql(
+    'UPDATE dispatch SET lastHastenerSent = ? WHERE name = ?',
+    '2020-02-01T09:00:00.000Z',
+    name
+  )
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+  const receipts = panel(page, 'Pending Receipt Notes')
+  await expect(receipts.getByText(name, { exact: true })).toBeInViewport()
+
+  const boxes = []
+  for (const title of [
+    'Recent Batches',
+    'Items on Loan',
+    'Pending Receipt Notes'
+  ]) {
+    const box = await panel(page, title).boundingBox()
+    if (box === null) throw new Error(`${title} has no size`)
+    boxes.push(box)
+    // no column is cut off
+    const overflow = await panel(page, title)
+      .locator('table')
+      .evaluate((table) => {
+        const card = table.closest('.MuiCard-root')
+        return table.scrollWidth - (card?.clientWidth ?? 0)
+      })
+    expect(overflow).toBeLessThanOrEqual(0)
+  }
+  const [batches, loans, pending] = boxes
+  expect(loans.y).toBe(batches.y)
+  expect(pending.y).toBe(batches.y)
+  expect(loans.x).toBeGreaterThanOrEqual(batches.x + batches.width)
+  expect(pending.x).toBeGreaterThanOrEqual(loans.x + loans.width)
+  expect(pending.x + pending.width).toBeLessThanOrEqual(1280)
+})

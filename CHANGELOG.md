@@ -22,6 +22,8 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
 
 ### Changed
 
+- The welcome page has three columns, so Pending Receipt Notes shows without
+  scrolling (#1249).
 - If items are added to or removed from a dispatch or destruction after its
   document is printed, the document must be printed again (#1233).
 - A dispatch or destruction with no items can't be completed (#1233).
