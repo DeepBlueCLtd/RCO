@@ -75,6 +75,8 @@ Node 24 and yarn 1.
 - `.env` never enters the container image (`.containerignore` is an allowlist).
 - Never run `scripts/gh-pages/publish.cjs` in a normal checkout: it pushes to the
   live site.
+- **Changes that users will notice get a line in `CHANGELOG.md`**, under "Next
+  release". The app shows it, so write for vault staff, with no links.
 - The version comes from git tags. Leave `version` in `package.json` alone.
 
 ## Code style

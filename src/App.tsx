@@ -23,6 +23,7 @@ import * as yup from 'yup'
 // pages
 import Welcome from './pages/Welcome'
 import Login from './pages/Login'
+import WhatsNew from './pages/WhatsNew'
 
 // resources
 import users from './resources/users'
@@ -579,6 +580,7 @@ function App(): React.ReactElement {
               )}
             </Route>
             <Route path='/reference-data' element={<ReferenceData />} />
+            <Route path='/whats-new' element={<WhatsNew />} />
           </CustomRoutes>
           <Resource
             key={constants.R_ADDRESSES}
