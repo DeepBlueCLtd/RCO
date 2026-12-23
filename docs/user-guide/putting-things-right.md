@@ -2,18 +2,45 @@
 
 ## Correct a mistake
 
-| What went wrong                                | What to do                                                                                                                              |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| An item's details are wrong                    | Open it, choose **Edit**, and save. VAL asks for remarks: say why you changed it                                                        |
-| An item is on the wrong shelf in VAL           | Tick it in a list and choose **Change Location**. This also works for a whole shelf                                                     |
-| You lent an item to the wrong person           | Record its [return](lending-items.md#take-items-back), then lend it to the right one                                                    |
-| The wrong item is in a dispatch or destruction | On that dispatch or destruction's page, tick it and choose **Remove**. Then print the paperwork again                                   |
-| A dispatch was marked as sent too early        | In **All Items**, tick its items and choose **Return**. Then put them in a new dispatch. The old one stays in **Pending Receipt Notes** |
-| An item was added twice, or by mistake         | It can't be deleted. Edit it, and say so in its remarks                                                                                 |
-| Items were marked as destroyed by mistake      | VAL can't undo it. Keep the items safe, and tell whoever looks after VAL                                                                |
+| What went wrong                                | What to do                                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| An item's details are wrong                    | Open it, choose **Edit**, and save. VAL asks for remarks: say why you changed it                      |
+| An item is on the wrong shelf in VAL           | Tick it in a list and choose **Change Location**. This also works for a whole shelf                   |
+| You lent an item to the wrong person           | Record its [return](lending-items.md#take-items-back), then lend it to the right one                  |
+| The wrong item is in a dispatch or destruction | On that dispatch or destruction's page, tick it and choose **Remove**. Then print the paperwork again |
+| A dispatch was marked as sent too early        | See [below](#a-dispatch-was-marked-as-sent-too-early)                                                 |
+| An item was added twice, or by mistake         | It can't be deleted. Edit it, and say so in its remarks                                               |
+| Items were marked as destroyed by mistake      | VAL can't undo it. Keep the items safe, and tell whoever looks after VAL                              |
 
 Every correction is recorded, with who made it and the old values. So
 don't hesitate to put something right.
+
+## A dispatch was marked as sent too early
+
+VAL can't cancel a dispatch once you have chosen **Dispatch** on its page. What
+to do depends on the items.
+
+**They are still going to the same recipient, soon.** Leave VAL as it is, and
+send them with the receipt note that you printed. The only thing wrong is the
+date.
+
+**They are not going, or not all of them, or to somebody else.** Take them back,
+then close the dispatch:
+
+1. In **All Items**, tick the items that are staying and choose **Return**. They
+   are back in the vault, and can be lent or sent again.
+2. If any items did go, stop here. Wait for the signed note as usual.
+3. If none went, open the dispatch and choose **Receipt Note Received**. No note
+   came, but this is the only way to take the dispatch off **Pending Receipt
+   Notes**. Otherwise it turns red after four weeks, and somebody will chase a
+   recipient who was never sent anything.
+4. Write on your copy of the receipt note that nothing was sent, and why, and
+   file it with the signed ones. VAL has nowhere to record this, because a
+   dispatch can't be edited after it is sent.
+5. If the items are to go after all, put them in a new dispatch.
+
+Each item's history shows that it was sent and then returned. To avoid all this,
+choose **Dispatch** only when the items are leaving.
 
 ## Why can't I?
 

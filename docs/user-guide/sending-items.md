@@ -23,8 +23,10 @@ To take an item out again, tick it on the dispatch's page and choose **Remove**.
 
 1. Open the dispatch. Compare its list with the items in front of you.
 2. Choose **Print Receipt**, then **Print**. Put the note with the items.
-3. Choose **Dispatch**. VAL asks you to confirm how many items are going. Count
-   them.
+3. As the items leave, choose **Dispatch**. VAL asks you to confirm how many are
+   going. Count them. If you do this
+   [too early](putting-things-right.md#a-dispatch-was-marked-as-sent-too-early),
+   it is awkward to put right.
 
 ![The receipt note](images/receipt-note.png)
 
