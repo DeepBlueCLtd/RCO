@@ -306,3 +306,36 @@ test('a user who holds items cannot be given a departure date that has passed', 
   await expect(page.getByText(/still has items on loan/)).toBeVisible()
   expect(userRow(username)?.departedDate).toContain('2099')
 })
+
+test('the user page shows the whole table of loaned items', async ({
+  page
+}) => {
+  const id = userId('user')
+  const { itemIds, itemNumbers } = seedBatch(1)
+  runSql('UPDATE item SET loanedTo = ? WHERE id = ?', id, itemIds[0])
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+
+  await page.setViewportSize({ width: 1550, height: 800 })
+  await page.goto(`/#/_users/${id}/show`)
+  const row = page.getByRole('row').filter({ hasText: itemNumbers[0] })
+  await expect(row).toBeVisible()
+  await expect(
+    page.getByRole('columnheader', { name: 'Dispatched date' })
+  ).toBeInViewport({ ratio: 1 })
+
+  // on a narrower screen the table scrolls, not the page
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth
+      )
+    )
+    .toBe(0)
+  await row.getByRole('checkbox').click()
+  await page.getByRole('button', { name: 'Loan return' }).click()
+  await expect(page.locator('.MuiModal-root')).toBeVisible()
+})
