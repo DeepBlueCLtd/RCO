@@ -2,7 +2,8 @@ import {
   LockReset as LockResetIcon,
   FilterList as FilterListIcon,
   ViewWeek as ViewWeekIcon,
-  Login
+  Login,
+  NewReleases as NewReleasesIcon
 } from '@mui/icons-material'
 import type React from 'react'
 import { useEffect, useState } from 'react'
@@ -19,7 +20,8 @@ import {
   type UserMenuProps,
   useLogout,
   useNotify,
-  useResetStore
+  useResetStore,
+  useUserMenu
 } from 'react-admin'
 import { SideMenus } from './SideMenus'
 import Footer from './Footer'
@@ -50,6 +52,32 @@ const menuButtonSx = {
     margin: 0,
     minWidth: '36px'
   }
+}
+
+const WhatsNewButton = (): React.ReactElement => {
+  const redirect = useRedirect()
+  const userMenu = useUserMenu()
+  return (
+    <Button
+      onClick={() => {
+        userMenu?.onClose()
+        redirect('/whats-new')
+      }}
+      sx={[
+        menuButtonSx,
+        {
+          color: '#383838',
+          fontSize: '14px',
+          textTransform: 'none',
+          '& .MuiSvgIcon-root': {
+            marginRight: '11px'
+          }
+        }
+      ]}>
+      <NewReleasesIcon />
+      What&apos;s new
+    </Button>
+  )
 }
 
 const MyUserMenu = (props: UserMenuProps): React.ReactElement => {
@@ -187,6 +215,7 @@ const MyUserMenu = (props: UserMenuProps): React.ReactElement => {
         <FilterListIcon />
         Reset all filters
       </Button>
+      <WhatsNewButton />
 
       {/* <Button
         sx={menuButtonSx}

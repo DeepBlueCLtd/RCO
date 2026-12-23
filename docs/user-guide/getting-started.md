@@ -55,6 +55,9 @@ Choose the logo at the top left to come back here from anywhere.
 
 If your role is None, you won't see Reference Data.
 
+To read what has changed in each version of VAL, choose your name at the top
+right, then **What's new**.
+
 ## Work with ticked items
 
 Most jobs work the same way: **tick the items in a list, then choose what to do

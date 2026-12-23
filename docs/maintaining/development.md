@@ -67,7 +67,9 @@ push.
 
    If nothing needs to change, say so in the pull request.
 
-4. Open a pull request. GitHub runs every test, and adds a comment linking a
+4. If users will notice it, add a line to `CHANGELOG.md` under "Next release"
+   ([how to write it](releases.md#the-changelog)).
+5. Open a pull request. GitHub runs every test, and adds a comment linking a
    working copy of the app with your change in it.
 
 Merging to `main` updates the public demo and this site. Clients get nothing
