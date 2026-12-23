@@ -70,4 +70,43 @@ plain copy can miss the latest changes. The
 [v1.1.0 pilot runbook](v1.1.0-dev-pilot.md) shows how, along with a systemd
 service to run VAL.
 
+## Back up every night
+
+Schedule a backup, so that a fault costs a day's work at most. Save this as
+`rco-backup`, outside the VAL folder so that an upgrade doesn't lose it, and
+make it executable. Set the three paths to suit:
+
+```bash
+#!/bin/bash
+set -euo pipefail
+export PATH=/opt/node24/bin:$PATH   # where Node.js is
+cd /opt/rco-1.2.0                   # the VAL folder
+out=/srv/rco-backups                # where to put the copies
+
+mkdir -p "$out"
+day=$(date +%Y%m%d)
+for f in RCO2 Security; do
+  node -e "
+    const [, src, dest] = process.argv
+    new (require('better-sqlite3'))(src, { readonly: true })
+      .backup(dest)
+      .then(() => console.log('copied', src))
+      .catch((e) => { console.error(e.message); process.exit(1) })
+  " "db/$f.sqlite" "$out/$f-$day.sqlite"
+done
+find "$out" -name '*.sqlite' -mtime +30 -delete
+```
+
+Run it once by hand, then nightly from the crontab (`crontab -e`) of the account
+that runs VAL:
+
+```text
+0 2 * * * /opt/rco-tools/rco-backup
+```
+
+It keeps 30 days of copies. Have the site's own backup system collect that
+folder, because copies on the same disk are lost with it. They hold everything
+the originals do, so protect them the same way. From time to time, check that
+one works by opening it on a test server.
+
 [releases]: https://github.com/DeepBlueCLtd/RCO/releases

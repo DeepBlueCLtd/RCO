@@ -36,7 +36,8 @@ export default defineConfig({
           { text: 'What VAL does', link: '/guide/features' },
           { text: 'A tour in ten minutes', link: '/guide/tour' },
           { text: 'Your first day', link: '/guide/first-day' },
-          { text: 'Glossary', link: '/guide/glossary' }
+          { text: 'Glossary', link: '/guide/glossary' },
+          { text: 'Background and history', link: '/guide/background' }
         ]
       },
       {

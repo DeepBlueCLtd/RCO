@@ -568,6 +568,10 @@ To copy a database while it is in use, use SQLite's backup, never `cp`:
 sqlite3 db/RCO2.sqlite ".backup db/RCO2-backup-$(date +%Y%m%d).sqlite"
 ```
 
+A real server should do this every night: see the
+[podman](../runbooks/podman.md) or
+[zip](../runbooks/zip-install.md#back-up-every-night) runbook.
+
 For a read-only report on a database (integrity, row counts, permissions):
 
 ```bash

@@ -23,7 +23,8 @@ For somebody taking over VAL's maintenance. In order:
 
 - **Access:** the GitHub repository, and the Heroku app `main-rco` for the
   hosted demo.
-- **Why it is like this:** the decision records on
+- **Why it is like this:** the [background](background.md), and the decision
+  records on
   [the backend](../adr/0001-backend-platform.md) and
   [Node.js](../adr/0002-node-runtime-upgrade.md).
 - **What is planned:** the [open issues][issues].
