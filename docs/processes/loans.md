@@ -29,6 +29,8 @@ VAL, but not a role that can change anything.
 - An item that is on loan, or in a dispatch or destruction, can't be loaned.
 - Only users who have not [left](users.md) can be chosen as the holder.
 - A user can't be marked as departed while they still hold items.
+- If a colleague loans, dispatches or destroys one of the items while you are
+  choosing, VAL says which, and changes nothing.
 - A loaned item keeps its vault location, so it goes back to the same shelf.
 
 ## Seeing what is on loan

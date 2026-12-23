@@ -13,6 +13,7 @@ import * as constants from '../../constants'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import useAudit from '../../hooks/useAudit'
+import useCheckAvailable from '../../hooks/useCheckAvailable'
 import {
   addItemsToDispatch,
   type NotifyFunction,
@@ -44,6 +45,7 @@ export default function DispatchItems(props: Props): React.ReactElement {
   const dataProvider = useDataProvider()
   const notify = useNotify()
   const audit = useAudit()
+  const checkAvailable = useCheckAvailable()
 
   const [loading, setLoading] = useState(false)
   const [items, setItems] = useState<Dispatch[]>([])
@@ -80,6 +82,10 @@ export default function DispatchItems(props: Props): React.ReactElement {
     }
 
     if (dispatchId !== undefined && dispatchJobId) {
+      if (!(await checkAvailable(ids))) {
+        onClose()
+        return
+      }
       await addItemsToDispatch(
         data,
         ids,
