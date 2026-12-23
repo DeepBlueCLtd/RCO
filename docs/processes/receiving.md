@@ -37,6 +37,9 @@ A batch needs a year of receipt and a vault. When it is saved, VAL gives it the
 next number for that year, such as `35/2026`. Lists show the first letter of
 the vault in front: `V35/2026`.
 
+A batch keeps its number if its year is corrected later, because its items and
+their labels carry it. That number is not given to another batch.
+
 **Receipt notes** on a batch is free text about how it arrived. It has nothing
 to do with the receipt note printed for a [dispatch](dispatch.md).
 
