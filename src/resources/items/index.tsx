@@ -1,9 +1,17 @@
 import React from 'react'
-import { Create, Edit, ShowButton, TopToolbar } from 'react-admin'
+import {
+  Create,
+  Edit,
+  ShowButton,
+  TopToolbar,
+  useRecordContext
+} from 'react-admin'
+import { Navigate } from 'react-router-dom'
 import ItemForm from './ItemForm'
 import TopToolbarField from '../../components/TopToolbarField'
 import { R_ITEMS, R_RICH_ITEMS } from '../../constants'
 import * as constants from '../../constants'
+import { isDestroyed } from './item-status'
 const ItemList = React.lazy(async () => await import('./ItemList'))
 const ItemShow = React.lazy(async () => await import('./ItemShow'))
 
@@ -13,6 +21,15 @@ const ItemCreate = (): React.ReactElement => {
       <ItemForm />
     </Create>
   )
+}
+
+// a destroyed item can't be changed, even by typing the address
+const ItemEditForm = (): React.ReactElement => {
+  const record = useRecordContext<Item>()
+  if (record !== undefined && isDestroyed(record)) {
+    return <Navigate to={`/${R_RICH_ITEMS}/${record.id}/show`} replace />
+  }
+  return <ItemForm isEdit />
 }
 
 const ItemEdit = (): React.ReactElement => {
@@ -26,7 +43,7 @@ const ItemEdit = (): React.ReactElement => {
           <ShowButton resource={R_RICH_ITEMS} />
         </TopToolbar>
       }>
-      <ItemForm isEdit />
+      <ItemEditForm />
     </Edit>
   )
 }

@@ -28,16 +28,19 @@ const filters = [
   <NullUndefinedFilter
     label='Dispatched'
     source={process.env.MOCK ? 'dispatchedAt_neq' : 'dispatchedAt__notnull'}
+    opposite={process.env.MOCK ? 'dispatchedAt_eq' : 'dispatchedAt__null'}
     key='dispatched'
   />,
   <NullUndefinedFilter
     label='Not Dispatched'
     source={process.env.MOCK ? 'dispatchedAt_eq' : 'dispatchedAt__null'}
+    opposite={process.env.MOCK ? 'dispatchedAt_neq' : 'dispatchedAt__notnull'}
     key='not_dispatched'
   />,
   <NullUndefinedFilter
     label='Pending Receipt Note'
     source={process.env.MOCK ? 'receiptReceived_eq' : 'receiptReceived__null'}
+    opposite={process.env.MOCK ? 'dispatchedAt_eq' : 'dispatchedAt__null'}
     key='receiptPending'
   />
 ]

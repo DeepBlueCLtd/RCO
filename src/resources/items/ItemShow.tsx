@@ -26,6 +26,7 @@ import FlexBox from '../../components/FlexBox'
 import SourceInput from '../../components/SourceInput'
 import HistoryButton from '../../components/HistoryButton'
 import ItemHistory from './ItemHistory'
+import { isDestroyed } from './item-status'
 
 interface ShowFormProps {
   setRecord: React.Dispatch<React.SetStateAction<Item | undefined>>
@@ -377,9 +378,10 @@ const ItemShowActions = ({ record }: ItemShowProps): React.ReactElement => {
         />
       </TopToolbarField>
       <StatusText record={record} />
-      {hasAccess(constants.R_ITEMS, { write: true }) && (
-        <EditButton to={`/${constants.R_RICH_ITEMS}/${record.id}`} />
-      )}
+      {hasAccess(constants.R_ITEMS, { write: true }) &&
+        !isDestroyed(record) && (
+          <EditButton to={`/${constants.R_RICH_ITEMS}/${record.id}`} />
+        )}
       <HistoryButton
         onClick={() => {
           redirect(

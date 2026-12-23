@@ -146,13 +146,16 @@ const Footer = (props: FooterProps): React.ReactElement => {
               }}
             />
             {dispatched ? (
-              <Button
-                variant='outlined'
-                label='Print Hastener'
-                onClick={() => {
-                  handleOpen('hastener')
-                }}
-              />
+              // nothing left to chase once the receipt is back
+              !receiptReceived && (
+                <Button
+                  variant='outlined'
+                  label='Print Hastener'
+                  onClick={() => {
+                    handleOpen('hastener')
+                  }}
+                />
+              )
             ) : (
               <Button
                 variant='contained'

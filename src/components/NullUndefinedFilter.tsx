@@ -5,20 +5,24 @@ import { useListContext } from 'react-admin'
 interface Props {
   label: string
   source: string
+  /** The opposite filter: both together would match nothing */
+  opposite?: string
 }
 
 const NullUndefinedFilter = (props: Props): React.ReactElement => {
-  const { label, source } = props
+  const { label, source, opposite = '' } = props
   const { setFilters, displayedFilters, filterValues } = useListContext()
 
   useEffect(() => {
+    const { [opposite]: _value, ...otherValues } = filterValues
+    const { [opposite]: _shown, ...otherFilters } = displayedFilters
     setFilters(
       {
-        ...filterValues,
+        ...otherValues,
         // NOTE: react-admin doesn't re-query backend if right-hand value is null
         [source]: process.env.MOCK ? 'null' : 'dummy'
       },
-      displayedFilters
+      otherFilters
     )
   }, [])
   return <Chip sx={{ marginBottom: 1 }} label={label} />

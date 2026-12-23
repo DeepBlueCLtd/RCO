@@ -1,6 +1,8 @@
 import React from 'react'
-import { Create, Edit } from 'react-admin'
+import { Create, Edit, useRecordContext } from 'react-admin'
+import { Navigate } from 'react-router-dom'
 import DestructionForm from './DestructionForm'
+import { isFinalised } from './destruction-operations'
 import * as constants from '../../constants'
 
 const DestructionList = React.lazy(
@@ -18,10 +20,21 @@ const DestructionCreate = (): React.ReactElement => {
   )
 }
 
+// a finalised destruction can't be changed, even by typing the address
+const DestructionEditForm = (): React.ReactElement => {
+  const record = useRecordContext<Destruction>()
+  if (record !== undefined && isFinalised(record)) {
+    return (
+      <Navigate to={`/${constants.R_DESTRUCTION}/${record.id}/show`} replace />
+    )
+  }
+  return <DestructionForm disabledFields={['year', 'name']} isEdit />
+}
+
 const DestructionEdit = (): React.ReactElement => {
   return (
     <Edit mutationMode={constants.MUTATION_MODE}>
-      <DestructionForm disabledFields={['year', 'name']} isEdit />
+      <DestructionEditForm />
     </Edit>
   )
 }
