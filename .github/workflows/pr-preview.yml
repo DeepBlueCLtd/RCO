@@ -2,6 +2,8 @@
 # /pr/<number>/ (with its e2e coverage at /pr/<number>/coverage/, and its
 # documentation at /pr/<number>/docs/ if it changes docs/), lists it
 # on the landing page and links it from a comment on the pull request.
+# The browser tests take several minutes, so the preview is published without
+# waiting for them. Their coverage is added to it, and to the comment, after.
 # Previews are kept when the pull request closes. See docs/gh-pages.md.
 #
 # Pull requests from forks are skipped: their token cannot write to the
@@ -29,8 +31,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
-      e2e_failed: ${{ steps.failures.outputs.failed }}
-      e2e_total: ${{ steps.failures.outputs.total }}
+      docs: ${{ steps.docs.outputs.changed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -68,24 +69,6 @@ jobs:
           yarn --cwd docs install --frozen-lockfile --ignore-scripts
           yarn --cwd docs build
           cp -r docs/.vitepress/dist preview/docs
-      - name: Install Chromium for e2e coverage
-        run: ./node_modules/.bin/playwright install chromium
-      - name: Measure e2e coverage
-        id: coverage
-        continue-on-error: true
-        run: yarn e2e:coverage
-      # The coverage run doesn't fail the build, so the comment reports it
-      - name: Count failed tests
-        id: failures
-        if: steps.coverage.outcome == 'failure' && hashFiles('test-results/summary.json') != ''
-        run: |
-          jq -r '"failed=\(.failed)", "total=\(.total)"' \
-            test-results/summary.json >> "$GITHUB_OUTPUT"
-      - name: Add coverage report to the preview
-        if: steps.coverage.outcome == 'success'
-        run: |
-          rm -rf coverage-e2e/raw
-          cp -r coverage-e2e preview/coverage
       - uses: actions/upload-artifact@v4
         with:
           name: preview
@@ -119,14 +102,10 @@ jobs:
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
           PR_STATE: open
         run: |
-          if [ -d preview/coverage ]; then export PR_COVERAGE=true; fi
           if [ -d preview/docs ]; then export PR_DOCS=true; fi
           node scripts/gh-pages/publish.cjs --copy "preview:pr/$PR_NUMBER" --pr
       - name: Comment with the preview link
         uses: actions/github-script@v7
-        env:
-          E2E_FAILED: ${{ needs.build.outputs.e2e_failed }}
-          E2E_TOTAL: ${{ needs.build.outputs.e2e_total }}
         with:
           script: |
             const fs = require('fs')
@@ -140,13 +119,9 @@ jobs:
             }
             const marker = '<!-- pr-preview -->'
             const sha = context.payload.pull_request.head.sha.slice(0, 7)
-            const { E2E_FAILED, E2E_TOTAL } = process.env
             const run = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
-            const coverage = fs.existsSync('preview/coverage')
-              ? `[Coverage report](${site}pr/${number}/coverage/)`
-              : Number(E2E_FAILED) > 0
-                ? `:warning: Coverage report not available: [${E2E_FAILED} of ${E2E_TOTAL} browser tests failed](${run})`
-                : 'Coverage report: not available for this build'
+            // the publish-coverage job replaces what is between these markers
+            const coverage = `<!-- coverage -->Coverage report: [being measured](${run})<!-- /coverage -->`
             const docs = fs.existsSync('preview/docs')
               ? `[Documentation](${site}pr/${number}/docs/) · `
               : ''
@@ -183,6 +158,132 @@ jobs:
                 body
               })
             }
+
+  coverage:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      measured: ${{ steps.coverage.outcome == 'success' }}
+      e2e_failed: ${{ steps.failures.outputs.failed }}
+      e2e_total: ${{ steps.failures.outputs.total }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'yarn'
+      # Install scripts run only for the packages that need them (native
+      # modules and esbuild's binary), not for every dependency.
+      - name: Install dependencies
+        run: |
+          yarn --frozen-lockfile --ignore-scripts
+          npm rebuild better-sqlite3 bcrypt esbuild
+      # The tests' set-up needs a build
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview
+          path: dist
+      - name: Install Chromium for e2e coverage
+        run: ./node_modules/.bin/playwright install chromium
+      - name: Measure e2e coverage
+        id: coverage
+        continue-on-error: true
+        run: yarn e2e:coverage
+      # The coverage run doesn't fail the build, so the comment reports it
+      - name: Count failed tests
+        id: failures
+        if: steps.coverage.outcome == 'failure' && hashFiles('test-results/summary.json') != ''
+        run: |
+          jq -r '"failed=\(.failed)", "total=\(.total)"' \
+            test-results/summary.json >> "$GITHUB_OUTPUT"
+      - name: Leave out the raw coverage data
+        if: steps.coverage.outcome == 'success'
+        run: rm -rf coverage-e2e/raw
+      - uses: actions/upload-artifact@v4
+        if: steps.coverage.outcome == 'success'
+        with:
+          name: coverage
+          path: coverage-e2e
+          retention-days: 1
+
+  # Also runs when the coverage job breaks, so that the comment says so
+  publish-coverage:
+    needs: [build, publish, coverage]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      pages: read
+    steps:
+      # The base branch, as for the preview
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+      - uses: actions/download-artifact@v4
+        if: needs.coverage.outputs.measured == 'true'
+        with:
+          name: coverage
+          path: coverage
+      - name: Publish to gh-pages
+        if: needs.coverage.outputs.measured == 'true'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_STATE: open
+          PR_COVERAGE: 'true'
+          PR_DOCS: ${{ needs.build.outputs.docs }}
+        run: node scripts/gh-pages/publish.cjs --copy "coverage:pr/$PR_NUMBER/coverage" --pr
+      - name: Add the coverage to the comment
+        uses: actions/github-script@v7
+        env:
+          MEASURED: ${{ needs.coverage.outputs.measured }}
+          E2E_FAILED: ${{ needs.coverage.outputs.e2e_failed }}
+          E2E_TOTAL: ${{ needs.coverage.outputs.e2e_total }}
+        with:
+          script: |
+            const number = context.payload.pull_request.number
+            let site = `https://${context.repo.owner.toLowerCase()}.github.io/${context.repo.repo}/`
+            try {
+              const { data } = await github.rest.repos.getPages(context.repo)
+              if (data.html_url) site = data.html_url.replace(/\/?$/, '/')
+            } catch (e) {
+              core.info(`Pages settings not readable, using ${site}`)
+            }
+            const { MEASURED, E2E_FAILED, E2E_TOTAL } = process.env
+            const run = `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const coverage = MEASURED === 'true'
+              ? `[Coverage report](${site}pr/${number}/coverage/)`
+              : Number(E2E_FAILED) > 0
+                ? `:warning: Coverage report not available: [${E2E_FAILED} of ${E2E_TOTAL} browser tests failed](${run})`
+                : `Coverage report: [not available for this build](${run})`
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo,
+              issue_number: number,
+              per_page: 100
+            })
+            const existing = comments.find(
+              (c) => c.user.type === 'Bot' && c.body.includes('<!-- pr-preview -->')
+            )
+            if (!existing) return
+            await github.rest.issues.updateComment({
+              ...context.repo,
+              comment_id: existing.id,
+              body: existing.body.replace(
+                /<!-- coverage -->.*<!-- \/coverage -->/,
+                () => coverage
+              )
+            })
 
   # Record the final state on the landing page; the preview itself stays.
   closed:

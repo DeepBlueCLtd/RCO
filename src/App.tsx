@@ -200,27 +200,6 @@ function App(): React.ReactElement {
       .catch(console.log)
   }
 
-  const checkPasswordAge = async (
-    id: number,
-    dataProvider: DataProvider
-  ): Promise<void> => {
-    const {
-      data: { lastUpdatedAt }
-    }: { data: { lastUpdatedAt: string | null } } =
-      await dataProvider.getOne<_Users>(constants.R_USERS, {
-        id
-      })
-
-    if (
-      typeof lastUpdatedAt === 'string' &&
-      lastUpdatedAt !== '' &&
-      !isDateNotInPastDays(lastUpdatedAt, 0)
-    )
-      throw new Error(
-        'Password update not allowed. Please wait at least one day before updating your password again.'
-      )
-  }
-
   const onSubmit = async (data: PasswordForm): Promise<void> => {
     const { newPassword } = data
     if (dataProvider !== undefined && authProvider?.getIdentity) {
@@ -228,8 +207,6 @@ function App(): React.ReactElement {
 
       try {
         if (user) {
-          await checkPasswordAge(user.id as number, dataProvider)
-
           const res = await insertAndUpdatePassword({
             password: newPassword,
             userId: user.id as number
