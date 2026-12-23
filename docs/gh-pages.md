@@ -18,7 +18,9 @@ browser.
 | `/pr/<number>/coverage/` | e2e coverage of the pull request                               | `pr-preview.yml`                   |
 | `/prs.json`              | The list shown on the landing page                             | `pr-preview.yml`                   |
 
-Each pull request gets a comment linking its preview, updated on every push.
+Each pull request gets a comment linking its preview, updated on every push. The
+preview is published as soon as it is built, a few minutes after the push. Its
+coverage report is added about ten minutes later, when the browser tests finish.
 Browser tests that fail in the coverage run don't fail the build, but there is
 then no coverage report, and the comment says how many tests failed.
 Previews are kept when the pull request closes; the list records whether it
