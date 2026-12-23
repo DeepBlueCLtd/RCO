@@ -109,6 +109,57 @@ export const seedVaultLocation = (name: string): number =>
     )
   )
 
+/** Insert a dispatch that has not been sent. Returns its id. */
+export const seedDispatch = (name: string): number =>
+  harness.withDb(process.env.E2E_DB_PATH, (db: any) =>
+    Number(
+      db
+        .prepare(
+          `INSERT INTO dispatch (vault, name, createdAt, createdBy, toName, toAddress)
+           VALUES ('VAULT', ?, ?, ?, 'E2E', (SELECT id FROM address LIMIT 1))`
+        )
+        .run(name, new Date().toISOString(), userId('power')).lastInsertRowid
+    )
+  )
+
+/** Insert a destruction that has not been finalised. Returns its id. */
+export const seedDestruction = (name: string): number =>
+  harness.withDb(process.env.E2E_DB_PATH, (db: any) =>
+    Number(
+      db
+        .prepare(
+          `INSERT INTO destruction (vault, name, createdAt, createdBy)
+           VALUES ('VAULT', ?, ?, ?)`
+        )
+        .run(name, new Date().toISOString(), userId('power')).lastInsertRowid
+    )
+  )
+
+export interface AuditEntry {
+  user: number
+  activityType: string
+  resource: string
+  dataId: number
+  activityDetail: string | null
+  subjectResource: string | null
+  subjectId: number | null
+}
+
+/** Every audit entry that names a record, whichever way round it does. */
+export const auditOf = (resource: string, id: number): AuditEntry[] =>
+  querySql<AuditEntry>(
+    `SELECT user, activityType, resource, dataId, activityDetail,
+       subjectResource, subjectId
+     FROM audit
+     WHERE (resource = ? AND dataId = ?)
+        OR (subjectResource = ? AND subjectId = ?)
+     ORDER BY activityType, resource, dataId, activityDetail, id`,
+    resource,
+    id,
+    resource,
+    id
+  )
+
 /** Tick the list rows for the given item numbers. */
 export const selectItems = async (
   page: Page,

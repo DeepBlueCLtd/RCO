@@ -3,6 +3,7 @@ import {
   addItemsToDispatch,
   removeItemsFromDestruction,
   removeItemsFromDispatch,
+  returnItemsFromDispatch,
   recordReceiptReceived,
   saveDispatchReportPrinted,
   saveDestructionReportPrinted,
@@ -369,6 +370,46 @@ describe('item-operations', () => {
         data: { dispatchJob: null }
       })
       expect(notify).toHaveBeenCalledWith('2 items removed from dispatch')
+    })
+  })
+
+  describe('returnItemsFromDispatch', () => {
+    it('should finish the audit before clearing the link', async () => {
+      const calls: string[] = []
+      const audit = createMockAudit()
+      audit.mockImplementation(async () => {
+        await Promise.resolve()
+        calls.push('audit')
+      })
+      const dataProvider: DataProvider = {
+        updateMany: jest.fn(async () => {
+          calls.push('update')
+        })
+      }
+
+      await returnItemsFromDispatch(
+        [createMockItem({ id: 1, dispatchJob: 7 })],
+        dataProvider,
+        audit,
+        createMockNotify()
+      )
+
+      expect(calls).toEqual(['audit', 'audit', 'update'])
+    })
+
+    it('should ignore items that are no longer in a dispatch', async () => {
+      const dataProvider = createMockDataProvider()
+      const audit = createMockAudit()
+
+      await returnItemsFromDispatch(
+        [createMockItem({ id: 1, dispatchJob: null })],
+        dataProvider,
+        audit,
+        createMockNotify()
+      )
+
+      expect(audit).not.toHaveBeenCalled()
+      expect(dataProvider.updateMany).not.toHaveBeenCalled()
     })
   })
 

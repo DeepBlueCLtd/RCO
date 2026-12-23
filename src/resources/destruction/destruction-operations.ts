@@ -68,8 +68,8 @@ export const executeDestruction = async (
     securityRelated: false,
     resource: constants.R_DESTRUCTION,
     dataId: destructionId,
-    subjectId: destructionId,
-    subjectResource: constants.R_ITEMS
+    subjectId: null,
+    subjectResource: null
   })
 
   // Extract all item IDs for batch update
