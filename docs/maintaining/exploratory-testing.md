@@ -23,7 +23,10 @@ Run the server and the app on the sample data, as in
 This shows the latest audit entries, with the SQLite command line tool:
 
 ```bash
-sqlite3 -header -column db/RCO2.sqlite "SELECT resource, dataId, activityType, activityDetail, subjectResource, subjectId FROM audit ORDER BY id DESC LIMIT 10"
+sqlite3 -header -column db/RCO2.sqlite "
+  SELECT resource, dataId, activityType, activityDetail,
+    subjectResource, subjectId
+  FROM audit ORDER BY id DESC LIMIT 10"
 ```
 
 `dataId` is the subject and `subjectId` the object. Check the ids against the
