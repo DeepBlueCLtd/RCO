@@ -7,11 +7,11 @@ import {
   type UpdateParams,
   useGetOne,
   useNotify,
+  useDataProvider,
   useRecordContext,
   useUpdate,
   useRefresh,
   useUpdateMany,
-  useGetList,
   useRedirect
 } from 'react-admin'
 import useCanAccess from '../../hooks/useCanAccess'
@@ -37,6 +37,7 @@ import {
   saveDispatchReportPrinted,
   saveHastenerPrinted
 } from '../items/item-operations'
+import { getItemsToComplete } from '../items/job-operations'
 
 interface ShowActionsProps {
   showEdit: boolean
@@ -79,6 +80,7 @@ const ShowActions = (props: ShowActionsProps): React.ReactElement => {
 interface FooterProps {
   handleOpen: (name: DestructionModal) => void
   dispatch: (data: UpdateParams) => Promise<void>
+  canComplete: () => Promise<boolean>
 }
 
 const Footer = (props: FooterProps): React.ReactElement => {
@@ -86,7 +88,7 @@ const Footer = (props: FooterProps): React.ReactElement => {
   const record = useRecordContext<Dispatch>()
   const { hasAccess } = useCanAccess()
   const hasWritePermission = hasAccess(constants.R_ITEMS, { write: true })
-  const { handleOpen, dispatch } = props
+  const { handleOpen, dispatch, canComplete } = props
   const refresh = useRefresh()
   const [update] = useUpdate<Dispatch>()
   const notify = useNotify()
@@ -102,8 +104,8 @@ const Footer = (props: FooterProps): React.ReactElement => {
     (typeof record?.receiptReceived !== 'undefined' &&
       record?.receiptReceived !== null)
 
-  const handleDispatch = (): void => {
-    setOpen(true)
+  const handleDispatch = async (): Promise<void> => {
+    if (await canComplete()) setOpen(true)
   }
   const onConfirm = async (): Promise<void> => {
     // a second click can land while the dialog fades out
@@ -162,7 +164,9 @@ const Footer = (props: FooterProps): React.ReactElement => {
                 variant='contained'
                 label='Dispatch'
                 disabled={!record.reportPrintedAt}
-                onClick={handleDispatch}
+                onClick={() => {
+                  void handleDispatch()
+                }}
               />
             )}
           </FlexBox>
@@ -223,13 +227,7 @@ export default function DispatchShow(): React.ReactElement {
   const audit = useAudit()
   const refresh = useRefresh()
   const { id } = useParams()
-  const { data: itemsAdded = [] as Item[] } = useGetList<Item>(
-    constants.R_ITEMS,
-    {
-      filter: { dispatchJob: id },
-      pagination: { page: 1, perPage: 1000 }
-    }
-  )
+  const dataProvider = useDataProvider()
   const { data: record } = useGetOne<Dispatch>(constants.R_DISPATCH, {
     id: Number(id)
   })
@@ -238,11 +236,29 @@ export default function DispatchShow(): React.ReactElement {
     setOpen(name)
   }
 
+  // reads the items again, and says why if they can't go
+  const getItems = async (): Promise<Item[] | undefined> => {
+    const items = await getItemsToComplete(
+      constants.R_DISPATCH,
+      Number(id),
+      dataProvider,
+      notify
+    )
+    if (items === undefined) refresh()
+    return items
+  }
+
+  const canComplete = async (): Promise<boolean> =>
+    (await getItems()) !== undefined
+
   const dispatch = async (data: UpdateParams): Promise<void> => {
     if (!record?.id || !id) return
 
+    const items = await getItems()
+    if (items === undefined) return
+
     await executeDispatch(
-      itemsAdded,
+      items,
       parseInt(id),
       record.id,
       data,
@@ -302,7 +318,11 @@ export default function DispatchShow(): React.ReactElement {
             }
             component={'div'}>
             <DispatchForm show />
-            <Footer handleOpen={handleOpen} dispatch={dispatch} />
+            <Footer
+              handleOpen={handleOpen}
+              dispatch={dispatch}
+              canComplete={canComplete}
+            />
           </Show>
         </Box>
       </Box>
