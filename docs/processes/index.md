@@ -67,5 +67,7 @@ recorded. Nothing is deleted: a destroyed item keeps its record.
 
 Ticking items in a list shows the actions. Only those that fit every ticked
 item are enabled; `getItemStates` in [`ItemList.tsx`][item-list] decides.
+In **Live Items** and **All Items** the actions and the column headers stay in
+view while the list scrolls.
 
 [item-list]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/items/ItemList.tsx
