@@ -54,7 +54,8 @@ them a new temporary one. You can't do that for yourself.
 
 **Depart Organisation** on a user's page sets their departure date to now. They
 can no longer sign in, or be chosen for a [loan](loans.md). It is disabled while
-they still have items on loan, so nobody leaves without returning them.
+they still have items on loan, so nobody leaves without returning them. The
+**Edit** page has the date too, for somebody who is due to leave later.
 
 The account is kept, because the audit trail and the items refer to it. If the
 person comes back, **Return to Organisation** sets the departure date ten years

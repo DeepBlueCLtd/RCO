@@ -5,12 +5,14 @@ import {
 } from '../dataprovider-utils'
 import { R_USERS } from '../../../constants'
 import { AuditType } from '../../../utils/activity-types'
-import type {
-  UpdateResult,
-  CreateParams,
-  CreateResult,
-  ResourceCallbacks,
-  UpdateParams
+import {
+  HttpError,
+  type DataProvider,
+  type UpdateResult,
+  type CreateParams,
+  type CreateResult,
+  type ResourceCallbacks,
+  type UpdateParams
 } from 'react-admin'
 import { DateTime } from 'luxon'
 
@@ -38,7 +40,28 @@ const lifeCycles = (
       })
       return result
     },
-    beforeUpdate: async (record: UpdateParams<_Users>) => {
+    beforeUpdate: async (
+      record: UpdateParams<_Users>,
+      dataProvider: DataProvider
+    ) => {
+      const { username } = record.data
+      if (
+        username !== undefined &&
+        username !== record.previousData?.username
+      ) {
+        // the server checks this only when a user is created
+        const { data: owners } = await dataProvider.getList<_Users>(R_USERS, {
+          filter: { username },
+          sort: { field: 'id', order: 'ASC' },
+          pagination: { page: 1, perPage: 2 }
+        })
+        if (owners.some(({ id }) => id !== record.id)) {
+          throw new HttpError(
+            `The username "${username}" is already taken`,
+            409
+          )
+        }
+      }
       passwordAssigned =
         (record.previousData.hashed_password === null ||
           record.previousData.hashed_password === undefined) &&
