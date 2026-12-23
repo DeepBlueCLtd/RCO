@@ -341,7 +341,7 @@ export const removeItemsFromDispatch = async (
  */
 export const returnItemsFromDispatch = async (
   items: Item[],
-  dataProvider: Pick<DataProvider, 'updateMany'>,
+  dataProvider: DataProvider,
   audit: AuditFunction,
   notify: NotifyFunction
 ): Promise<void> => {

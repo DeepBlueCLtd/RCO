@@ -383,6 +383,7 @@ describe('item-operations', () => {
         calls.push('audit')
       })
       const dataProvider: DataProvider = {
+        ...createMockDataProvider(),
         updateMany: jest.fn(async () => {
           calls.push('update')
         })
