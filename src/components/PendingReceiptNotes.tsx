@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon'
 import Recent from './Recent'
 import * as constants from '../constants'
-import { DateField, type Identifier, useGetList } from 'react-admin'
+import { DateField } from 'react-admin'
 import HastenerSentField from './HastenerSentField'
 import type { SxProps } from '@mui/material'
 
@@ -25,16 +25,20 @@ const rowStyle = (dispatch: Dispatch): SxProps => {
   return {}
 }
 
-export default function PendingReceiptNotes(): React.ReactElement {
-  const { data = [] } = useGetList<Dispatch>(constants.R_DISPATCH)
-  const filter = process.env.MOCK ? 'null' : null
-  const dispatchedIds: Identifier[] = []
-  data.forEach((d) =>
-    d.dispatchedAt !== filter && !d.receiptReceived
-      ? dispatchedIds.push(d.id)
-      : null
-  )
+// Sent, with no receipt yet. Mock mode stores 'null' for dispatches not sent.
+const filter = {
+  dispatchedAt_neq: process.env.MOCK ? 'null' : null,
+  receiptReceived: null
+}
 
+// The same, as the filters of the dispatch list
+const search = `filter=${JSON.stringify(
+  process.env.MOCK
+    ? { dispatchedAt_neq: 'null', receiptReceived: null }
+    : { dispatchedAt__notnull: 'dummy', receiptReceived__null: 'dummy' }
+)}`
+
+export default function PendingReceiptNotes(): React.ReactElement {
   return (
     <Recent<Dispatch>
       label='Pending Receipt Notes'
@@ -45,8 +49,11 @@ export default function PendingReceiptNotes(): React.ReactElement {
         { source: 'dispatchedAt', component: DateField },
         { source: 'lastHastenerSent', component: HastenerSentField }
       ]}
-      filter={{ receiptReceived: null, id: dispatchedIds }}
-      search={`filter=${JSON.stringify({ receiptReceived: null })}`}
+      filter={filter}
+      // the longest wait first, so that overdue ones are not cut off
+      sort={{ field: 'dispatchedAt', order: 'ASC' }}
+      expandable
+      search={search}
     />
   )
 }

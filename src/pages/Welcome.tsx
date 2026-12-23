@@ -124,6 +124,7 @@ export default function Welcome(): React.ReactElement {
         />
         <Recent<LoanUser>
           isTitleClickable={false}
+          expandable
           label='Items on Loan'
           resource={constants.R_LOAN_USERS}
           fields={[
