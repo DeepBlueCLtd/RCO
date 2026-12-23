@@ -56,5 +56,6 @@ extensions to soul for logging in, password rules and roles.
 | Set up a development machine         | [Development](maintaining/development.md)                            |
 | Change the database                  | [Database changes](maintaining/database-changes.md)                  |
 | Make a release                       | [Releases](maintaining/releases.md)                                  |
+| Learn why VAL exists                 | [Background and history](guide/background.md)                        |
 | Understand why it is built on soul   | [ADR 0001](adr/0001-backend-platform.md)                             |
 | Change this site or the demo         | [This site and the demo](gh-pages.md)                                |

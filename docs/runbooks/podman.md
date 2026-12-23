@@ -175,6 +175,69 @@ podman exec rco node -e "
     .then(() => console.log('done'))"
 ```
 
+**Every night:** schedule a backup, so that a fault costs a day's work at most.
+As the account that runs RCO, create `~/bin/rco-backup` and make it executable
+(`chmod +x ~/bin/rco-backup`). It copies both databases to
+`/srv/rco/data/backups` and deletes copies more than 30 days old:
+
+```bash
+#!/bin/bash
+exec podman exec -i rco sh -eu <<'EOF'
+mkdir -p /data/backups
+day=$(date +%Y%m%d)
+for f in RCO2 Security; do
+  node -e "
+    const [, src, dest] = process.argv
+    new (require('better-sqlite3'))(src, { readonly: true })
+      .backup(dest)
+      .then(() => console.log('copied', src))
+      .catch((e) => { console.error(e.message); process.exit(1) })
+  " "/data/$f.sqlite" "/data/backups/$f-$day.sqlite"
+done
+find /data/backups -name '*.sqlite' -mtime +30 -delete
+EOF
+```
+
+In `~/.config/systemd/user/`, create `rco-backup.service`:
+
+```ini
+[Unit]
+Description=Back up the RCO databases
+
+[Service]
+Type=oneshot
+ExecStart=%h/bin/rco-backup
+```
+
+and `rco-backup.timer`:
+
+```ini
+[Unit]
+Description=Back up the RCO databases every night
+
+[Timer]
+OnCalendar=*-*-* 02:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Then start the timer, and run the backup once to check it:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now rco-backup.timer
+systemctl --user start rco-backup
+journalctl --user -u rco-backup -n 5     # "copied /data/RCO2.sqlite", and Security
+ls -l /srv/rco/data/backups
+```
+
+These copies are on the same disk as the originals. Have the site's own backup
+system collect `/srv/rco/data/backups`, not the live files beside it. The copies
+hold everything the originals do, so protect them the same way. From time to
+time, check that one works by opening it on a test server.
+
 **Migrate** with the new image, and no Node on the host. Migrations never
 run at start: back up, check, migrate, check again.
 
