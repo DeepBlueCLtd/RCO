@@ -77,48 +77,33 @@ const ChangePassword = ({
       const user = await authProvider.getIdentity()
 
       try {
-        if (user && user.updateBefore !== '') {
+        if (user) {
+          const id = user.id as number
           const res = await changeAndUpdatePassword({
             password: newPassword,
             currentPassword,
-            userId: user.id as number
+            userId: id
           })
           if (res.status === 201) {
             setOpenChangePasswordModal(false)
-            const res = await deleteUpdateBefore({
-              userId: user.id as number
-            })
-
-            const updatedUser = {
-              ...user,
-              updateBefore: res.data.userDetails.updateBefore
-            }
-            const token = encryptData(JSON.stringify(updatedUser))
+            // always: staff may have set a deadline since this user signed in
+            const {
+              data: { userDetails }
+            } = await deleteUpdateBefore({ userId: id })
+            const token = encryptData(
+              JSON.stringify({
+                ...user,
+                updateBefore: userDetails.updateBefore
+              })
+            )
             localStorage.setItem(constants.ACCESS_TOKEN_KEY, token)
             await audit({
               resource: constants.R_USERS,
               activityType: AuditType.CHANGE_PASSWORD,
-              dataId: user.id as number,
-              activityDetail: 'User Password Changed (forced change)',
-              securityRelated: true,
-              subjectResource: null,
-              subjectId: null
-            })
-            notify(res.data.message)
-          }
-        } else if (user) {
-          const res = await changeAndUpdatePassword({
-            password: newPassword,
-            currentPassword,
-            userId: user.id as number
-          })
-          if (res.status === 201) {
-            setOpenChangePasswordModal(false)
-            await audit({
-              resource: constants.R_USERS,
-              activityType: AuditType.CHANGE_PASSWORD,
-              dataId: user.id as number,
-              activityDetail: 'User Password Changed',
+              dataId: id,
+              activityDetail: user.updateBefore
+                ? 'User Password Changed (forced change)'
+                : 'User Password Changed',
               securityRelated: true,
               subjectResource: null,
               subjectId: null
