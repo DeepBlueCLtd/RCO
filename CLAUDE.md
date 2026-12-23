@@ -53,9 +53,9 @@ Node 24 and yarn 1.
 
 - **The repository, its issues and the site are public.** Name no client, and
   put no real data in the sample databases or screenshots.
-- **Documentation changes in the same pull request as the code.** For every new or
-  changed feature, check both, and say in the pull request what you updated, or
-  why nothing needed it:
+- **Documentation changes in the same pull request as the code.** For every new
+  or changed feature, check both, and say in the pull request what you updated,
+  or why nothing needed it:
   - the user guide, `docs/user-guide/`, if users will see or do anything
     differently. It ships inside the app, so follow its rules in
     `docs/gh-pages.md`, and retake its pictures if the pages look different;
