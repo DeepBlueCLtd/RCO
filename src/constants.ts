@@ -128,7 +128,8 @@ export const cosmeticLabels = {
   [R_CAT_CODE]: 'Cat Code',
   [R_CAT_HANDLE]: 'Cat Handle',
   [R_DEPARTMENT]: 'Department',
-  [R_PROTECTIVE_MARKING]: 'Protective Marking'
+  [R_PROTECTIVE_MARKING]: 'Protective Marking',
+  [R_ADDRESSES]: 'Address'
 }
 
 export const PASSWORD_INSTRUCTION_TITLE =

@@ -44,7 +44,7 @@ New accounts get a departure date ten years ahead.
 - At least 10 characters, with upper and lower case letters, a digit and a
   special character.
 - Not the current or temporary one, or one of the last five.
-- Changed at most once a day, and VAL asks for a new one after 120 days.
+- Changed as often as you like. VAL asks for a new one after 120 days.
 
 Anyone can change their own from the menu at the top right. If somebody has
 forgotten theirs, staff choose **Edit Password** on that user's page and give
