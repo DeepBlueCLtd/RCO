@@ -50,6 +50,22 @@ test('a power user creates a user, who can then log in', async ({
   // the temporary password must be changed within the hour
   expect(created.updateBefore).not.toBeNull()
 
+  // audited once, against the new user
+  await expect(page).toHaveURL(new RegExp(`/_users/${created.id}/show$`))
+  expect(
+    querySql(
+      `SELECT user, activityDetail, securityRelated FROM audit
+        WHERE resource = '_users' AND activityType = 'CREATE' AND dataId = ?`,
+      created.id
+    )
+  ).toEqual([
+    {
+      user: userId('power'),
+      activityDetail: 'User Created',
+      securityRelated: 1
+    }
+  ])
+
   // the new user logs in with the temporary password
   const other = await browser.newPage()
   await login(other, username, password)
@@ -58,6 +74,49 @@ test('a power user creates a user, who can then log in', async ({
     other.getByText('Please update your password before it expires.')
   ).toBeVisible()
   await other.close()
+})
+
+test('a username that is taken is refused, and its owner keeps their role', async ({
+  page
+}) => {
+  const username = `e2e-taken-${Date.now()}`
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+
+  const create = async (name: string, role: string): Promise<void> => {
+    await page.goto('/#/_users/create')
+    await page.getByLabel('Name', { exact: true }).fill(name)
+    await page.getByLabel('Username').fill(username)
+    await page.getByLabel('Password').fill('Nw7#pLq2Xv9!')
+    await page.locator('#demo-simple-select-filled').click()
+    await page.getByRole('option', { name: role }).click()
+    await page.getByRole('button', { name: 'Save' }).click()
+  }
+  await create('E2E First', 'RCO Power User')
+  await expect(page).toHaveURL(/\/_users\/\d+\/show$/)
+  const owner = userRow(username) as UserRow
+  expect(roleOf(owner.id)).toBe(3)
+
+  await create('E2E Second', 'None')
+  await expect(errorMessage(page)).toHaveText(
+    `The username "${username}" is already taken`
+  )
+  // still on the form, so the username can be corrected
+  await expect(page).toHaveURL(/\/_users\/create$/)
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue(
+    'E2E Second'
+  )
+
+  expect(roleOf(owner.id)).toBe(3)
+  expect(
+    querySql('SELECT name FROM _users WHERE username = ?', username)
+  ).toEqual([{ name: 'E2E First' }])
+  expect(
+    querySql(
+      "SELECT id FROM audit WHERE activityType = 'ROLE_CHANGED' AND dataId = ?",
+      owner.id
+    )
+  ).toHaveLength(1)
 })
 
 test('a departed user can no longer log in', async ({ page, browser }) => {
