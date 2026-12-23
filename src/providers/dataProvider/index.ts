@@ -87,6 +87,20 @@ export const getDataProvider = async (
   )
 }
 
+// soul's reply to creating a user is only a message, without the new row's id
+const createdUserId = async (
+  apiUrl: string,
+  username: string
+): Promise<number> => {
+  const query = queryString.stringify({
+    _filters: toSoulFilters({ username })
+  })
+  const response = await axios.get(
+    `${apiUrl}/${constants.R_USERS}/rows?${query}`
+  )
+  return response.data.data[0].id
+}
+
 const operators = ['_neq', '_eq', '_lte', '_gte']
 const SEARCH_OPERATOR = 'q'
 const nullOperators = ['__null', '__notnull']
@@ -240,7 +254,12 @@ export const dataProvider = (apiUrl: string): DataProvider => ({
 
     return await axios
       .post(url, { fields: params.data })
-      .then((response) => {
+      .then(async (response) => {
+        if (resource === constants.R_USERS) {
+          const { password, ...user } = params.data
+          const id = await createdUserId(apiUrl, user.username)
+          return { data: { id, ...user } }
+        }
         return {
           data: { id: response.data.data.lastInsertRowid, ...params.data }
         }
