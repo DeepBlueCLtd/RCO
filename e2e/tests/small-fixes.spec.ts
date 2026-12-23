@@ -115,9 +115,11 @@ test('every media type and code is offered, however many there are', async ({
   }
   await page.goto(`/#/richItem/create?batch=${batchId}`)
   await page.getByRole('combobox', { name: 'Media type' }).click()
-  await expect(
-    page.getByRole('option', { name: name('m', 29), exact: true })
-  ).toHaveCount(1)
+  for (const i of [0, 29]) {
+    await expect(
+      page.getByRole('option', { name: name('m', i), exact: true })
+    ).toHaveCount(1)
+  }
   await page.keyboard.press('Escape')
   await page
     .locator('.MuiFormControl-root')
@@ -125,9 +127,11 @@ test('every media type and code is offered, however many there are', async ({
     .last()
     .locator('.MuiSelect-select')
     .click()
-  await expect(
-    page.getByRole('option', { name: name('c', 29), exact: true })
-  ).toHaveCount(1)
+  for (const i of [0, 29]) {
+    await expect(
+      page.getByRole('option', { name: name('c', i), exact: true })
+    ).toHaveCount(1)
+  }
 })
 
 test('a clone gets the next serial, of any length', async ({ page }) => {
