@@ -183,6 +183,8 @@ test('the Active Platforms filter includes platforms of older batches', async ({
 
   await page.goto('/#/batch')
   await page.getByPlaceholder('Search').fill(`E2E-${batchId}`)
+  // the search is sent once typing stops, and would drop a filter added sooner
+  await expect(page).toHaveURL(new RegExp(`E2E-${batchId}`))
   await page.getByRole('button', { name: 'Add filter' }).click()
   const filtered = page.waitForRequest((request) =>
     decodeURIComponent(request.url()).includes('platform:[')
