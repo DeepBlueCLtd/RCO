@@ -7,6 +7,7 @@ import { getPermissionsByRoles } from './permissions'
 import type { AuditFunctionType } from '../dataProvider/dataprovider-utils'
 import { getErrorDetails, login, logout } from '../../utils/helper'
 import axios, { isAxiosError } from 'axios'
+import { toSoulFilters } from '../dataProvider/soul-filters'
 import { isSuperuser } from '../../utils/superuser'
 
 export const getUser = (): _UserWithRole | undefined => {
@@ -61,8 +62,9 @@ const createUserToken = async (
 const BASE_URL =
   process.env.NODE_ENV === 'development' ? 'http://localhost:8000' : ''
 const fetchUser = async (username: string): Promise<any> => {
+  const filter = encodeURIComponent(toSoulFilters({ username }))
   const user = await axios.get(
-    `${BASE_URL}/api/tables/_users/rows?_filters=username:${username}`
+    `${BASE_URL}/api/tables/_users/rows?_filters=${filter}`
   )
 
   return user.data.data?.[0]

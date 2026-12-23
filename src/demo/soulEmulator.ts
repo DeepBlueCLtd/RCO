@@ -639,11 +639,11 @@ export const createSoulEmulator = (
     if (Number(userId) !== session.userId) {
       throw new HttpError(403, 'You can only change your own password.')
     }
+    const user = get(db, 'SELECT hashed_password FROM _users WHERE id = ?', [
+      session.userId
+    ])
+    if (!user) throw new HttpError(400, 'User not found')
     if (currentPassword !== undefined) {
-      const user = get(db, 'SELECT hashed_password FROM _users WHERE id = ?', [
-        session.userId
-      ])
-      if (!user) throw new HttpError(400, 'User not found')
       if (
         !bcrypt.compareSync(text(currentPassword), text(user.hashed_password))
       ) {
@@ -651,6 +651,12 @@ export const createSoulEmulator = (
       }
     }
     validatePassword(password)
+    if (bcrypt.compareSync(String(password), text(user.hashed_password))) {
+      throw new HttpError(
+        400,
+        'New password must be different from the current one.'
+      )
+    }
     const recent = passwordHistory
       .filter((p) => p.userId === session.userId)
       .slice(-5)

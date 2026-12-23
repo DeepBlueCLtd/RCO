@@ -256,6 +256,28 @@ describe('password endpoints', () => {
     ).toBe(200)
   })
 
+  it('rejects the password in use, which the history may not hold', () => {
+    loginAs('demo-user')
+    const userId = call(
+      'GET',
+      '/api/tables/_users/rows?_filters=username:demo-user'
+    ).data.data[0].id
+    const temporary = 'Gr8-Vault-Keeper!'
+    loginAs('demo')
+    call('POST', '/api/editpassword', {
+      fields: { userId, newPassword: temporary }
+    })
+    call('POST', '/api/login', { username: 'demo-user', password: temporary })
+    call('POST', '/api/auth/token/obtain', {
+      fields: { username: 'demo-user', password: temporary }
+    })
+    const res = call('POST', '/api/insert-password', {
+      fields: { userId, currentPassword: temporary, password: temporary }
+    })
+    expect(res.status).toBe(400)
+    expect(res.data.message).toMatch(/different from the current one/)
+  })
+
   it('rejects weak passwords', () => {
     loginAs('demo-user')
     const userId = call(

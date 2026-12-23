@@ -71,6 +71,8 @@ import { type AxiosError, isAxiosError } from 'axios'
 import ChangePassword from './ChangePassword'
 import { emitter } from './components/Layout/index'
 import { CHANGE_PASSWORD_EVENT } from './constants'
+import { trackEvent } from './utils/audit'
+import { AuditType } from './utils/activity-types'
 import { useIdleTimer } from 'react-idle-timer'
 
 const style = {
@@ -233,6 +235,15 @@ function App(): React.ReactElement {
           })
           if (res.status === 201) {
             setResetPasswordTitle(null)
+            await trackEvent(dataProvider)({
+              resource: constants.R_USERS,
+              activityType: AuditType.CHANGE_PASSWORD,
+              dataId: user.id as number,
+              activityDetail: 'User Password Changed (expired)',
+              securityRelated: true,
+              subjectResource: null,
+              subjectId: null
+            })
             notify(res.data.message as string)
           }
         }

@@ -32,6 +32,16 @@ const validateCurrentPassword = (db, userId, currentPassword) => {
   }
 }
 
+// Temporary passwords are not in the history, so they are checked here
+const checkAgainstCurrentPassword = (db, userId, password) => {
+  const user = db
+    .prepare(`SELECT hashed_password FROM _users WHERE id = ?`)
+    .get(userId)
+  if (user && bcrypt.compareSync(password, user.hashed_password)) {
+    throw new Error('New password must be different from the current one.')
+  }
+}
+
 const removeOldPasswords = (db, userId) => {
   const deleteQuery = `
     DELETE FROM ${tableName}
@@ -94,6 +104,7 @@ const insertPasswordRecord = {
       }
 
       await passwordValidationSchema.validate(password)
+      checkAgainstCurrentPassword(mainDb, callerId, password)
       checkAgainstLastFivePassowrds(securityDb, callerId, password)
       removeOldPasswords(securityDb, callerId)
 

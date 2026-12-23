@@ -289,7 +289,14 @@ describe('admin reset to a temporary password, end to end', () => {
     })
     expect(token.status).toBe(201)
 
-    // 3. the user chooses their own password, then clears the deadline
+    // 3. it can't be kept
+    const kept = await user.post('/api/insert-password', {
+      fields: { userId: id, currentPassword: TEMP, password: TEMP }
+    })
+    expect(kept.status).toBe(400)
+    expect(kept.body.message).toMatch(/different from the current one/)
+
+    // 4. the user chooses their own password, then clears the deadline
     const change = await user.post('/api/insert-password', {
       fields: { userId: id, currentPassword: TEMP, password: CHOSEN }
     })
