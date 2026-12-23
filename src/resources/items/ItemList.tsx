@@ -636,7 +636,6 @@ export default function ItemList(
         resource={resource}
         storeKey={storeKey}
         projectName={projectName}
-        clearSelection={props?.storeKey === undefined}
       />
     </List>
   )
@@ -648,7 +647,6 @@ interface Props {
   resource: string
   storeKey: string | false
   projectName?: string
-  clearSelection: boolean
 }
 
 const ItemListData = ({
@@ -656,15 +654,13 @@ const ItemListData = ({
   bulkActionButtons,
   resource,
   storeKey,
-  projectName,
-  clearSelection
+  projectName
 }: Props): React.ReactElement => {
   const { onUnselectItems } = useListContext<RichItem>()
 
-  // react-admin keeps ticked rows per storeKey. The main lists start and end
-  // with none, so a bulk action never includes rows ticked on an earlier visit
+  // react-admin keeps ticked rows per storeKey. Lists start and end with none,
+  // so a bulk action never includes rows ticked on an earlier visit
   useEffect(() => {
-    if (!clearSelection) return
     onUnselectItems()
     return () => {
       onUnselectItems()

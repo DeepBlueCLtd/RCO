@@ -11,7 +11,6 @@ import {
   FilterButton,
   useListContext,
   useGetList,
-  useGetMany,
   type SortPayload,
   type SelectColumnsButtonProps,
   FunctionField
@@ -62,21 +61,18 @@ interface PlatformFilterType {
 }
 
 const PlatformFilter = (props: PlatformFilterType): React.ReactElement => {
-  const { data: batches } = useGetList<Batch>(constants.R_BATCHES)
-  const platformIds =
-    batches
-      ?.map((batch) => batch.platform)
-      .filter((id): id is number => id !== null) ?? []
   const { label, reference } = props
-  const { setFilters, displayedFilters } = useListContext()
-  const { data } = useGetMany<Platform>(reference, { ids: platformIds })
+  const { setFilters, displayedFilters, filterValues } = useListContext()
+  const { data } = useGetList<Platform>(reference, {
+    filter: { active: true },
+    pagination: constants.ALL_ROWS
+  })
   useEffect(() => {
     if (data != null) {
-      const filteredData = data.filter((d) => !!d.active)
       setFilters(
         {
-          ...displayedFilters,
-          platform: filteredData.map((d) => d.id)
+          ...filterValues,
+          platform: data.map((d) => d.id)
         },
         displayedFilters
       )

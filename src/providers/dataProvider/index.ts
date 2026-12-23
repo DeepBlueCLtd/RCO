@@ -32,6 +32,7 @@ export const lifecycleCallbacks = (
     ProjectLifeCycle(audit),
     ItemLifeCycle(audit),
     extendLifeCycle(constants.R_PLATFORMS, audit),
+    extendLifeCycle(constants.R_ADDRESSES, audit),
     ReferenceItemLifeCycle(audit, constants.R_VAULT_LOCATION),
     ReferenceItemLifeCycle(audit, constants.R_ORGANISATION),
     ReferenceItemLifeCycle(audit, constants.R_PROTECTIVE_MARKING),

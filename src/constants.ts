@@ -37,6 +37,9 @@ export const R_CAT_HANDLE = 'catHandle'
 export const R_CAT_CAVE = 'catCave'
 export const R_DEPARTMENT = 'department'
 export const R_MEDIA_TYPE = 'mediaType'
+/** For a list that is shown whole: react-admin reads 25 rows by default */
+export const ALL_ROWS = { page: 1, perPage: 1000 }
+
 export const R_ADDRESSES = 'address'
 export const R_DISPATCH = 'dispatch'
 export const R_DESTRUCTION = 'destruction'

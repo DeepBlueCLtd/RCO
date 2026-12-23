@@ -5,6 +5,7 @@ import FlexBox from '../../../components/FlexBox'
 import mitt from 'mitt'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { ITEM_CLONE, ITEM_SAVE, SAVE_EVENT } from '../../../constants'
+import { incrementSerial } from '../../../utils/increment-serial'
 import { transformProtectionValues } from '../../../utils/helper'
 import RemarksBox from '../../../components/RemarksBox'
 import { Button, type ButtonBaseActions } from '@mui/material'
@@ -176,15 +177,6 @@ const ItemFormToolbar = (props: Props): React.ReactElement => {
     )
   }
 
-  function incrementFormat(input: string): string {
-    return input.replace(
-      /(\D*)(\b\d{1,3}\b)/,
-      (_: string, other: string, num: string) => {
-        return other + (Number(num) + 1).toString().padStart(num.length, '0')
-      }
-    )
-  }
-
   return (
     <Toolbar>
       <FlexBox>
@@ -212,7 +204,7 @@ const ItemFormToolbar = (props: Props): React.ReactElement => {
               )
               const cSheets = getValues('consecSheets')
               if (cSheets) {
-                setValue('consecSheets', incrementFormat(cSheets))
+                setValue('consecSheets', incrementSerial(cSheets))
               }
             }
           }}

@@ -35,7 +35,9 @@ const CoreForm = (props: Props): React.ReactElement => {
     formState: { isSubmitted, isSubmitting }
   } = formContext
   const [mediaTypes, setMediaTypes] = useState<MediaType[]>([])
-  const { data = [] } = useGetList<MediaType>(constants.R_MEDIA_TYPE)
+  const { data = [] } = useGetList<MediaType>(constants.R_MEDIA_TYPE, {
+    pagination: constants.ALL_ROWS
+  })
   const dateRef = useRef<HTMLInputElement>(null)
   const mediaTypeRef = useRef<HTMLInputElement>(null)
 
