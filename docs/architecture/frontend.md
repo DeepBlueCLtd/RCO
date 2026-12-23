@@ -41,7 +41,8 @@ user has no permission for (`protectedRoutes`).
 - **Reference data**, such as media types and departments, shares one set of
   generic pages, `src/resources/reference-data/`.
 - **Welcome**, `src/pages/Welcome.tsx`, is the dashboard: recent batches, items
-  on loan and pending receipt notes.
+  on loan and pending receipt notes, in three columns. The columns wrap when the
+  window is narrower than about 1,280 pixels with the menu open.
 - **What's new**, `src/pages/WhatsNew.tsx`, shows `CHANGELOG.md`, which is built
   into the app.
 - **Printed lists and certificates** are ordinary components shown in

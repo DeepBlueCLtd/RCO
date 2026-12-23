@@ -13,18 +13,24 @@ import { getUser } from '../providers/authProvider'
 
 const styles = {
   root: {
-    maxWidth: '720px',
+    maxWidth: '1400px',
     width: '100%',
     display: 'flex',
     flexDirection: 'column',
     padding: '30px',
     margin: '0 auto'
   },
-  row: {
+  // three columns, or fewer when the window is too narrow for them
+  panels: {
     marginTop: '40px',
-    justifyContent: 'space-between'
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+    gap: '20px',
+    alignItems: 'start'
   },
   header: {
+    maxWidth: '720px',
+    margin: '0 auto',
     justifyContent: 'space-evenly',
     columnGap: '68px'
   },
@@ -106,7 +112,7 @@ export default function Welcome(): React.ReactElement {
           />
         </FlexBox>
       </FlexBox>
-      <FlexBox sx={styles.row}>
+      <Box sx={styles.panels}>
         <Recent<Batch>
           label='Recent Batches'
           resource={constants.R_BATCHES}
@@ -137,10 +143,8 @@ export default function Welcome(): React.ReactElement {
             return path
           }}
         />
-      </FlexBox>
-      <FlexBox sx={styles.row}>
         <PendingReceiptNotes />
-      </FlexBox>
+      </Box>
     </Box>
   )
 }

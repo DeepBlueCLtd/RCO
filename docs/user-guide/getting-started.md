@@ -33,7 +33,7 @@ This is the place to start each day. It shows:
 - shortcuts to add a project, a batch or a dispatch;
 - **Recent Batches**;
 - **Items on Loan**: who has items, and how many. Choose a name to see them;
-- **Pending Receipt Notes**, further down: dispatches that nobody has signed
+- **Pending Receipt Notes**: dispatches that nobody has signed
   for yet. Red ones are [overdue](sending-items.md#chase-a-receipt).
 
 Choose the logo at the top left to come back here from anywhere.
