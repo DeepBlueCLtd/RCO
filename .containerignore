@@ -5,6 +5,7 @@
 !package.json
 !yarn.lock
 !index.html
+!CHANGELOG.md
 !tsconfig.json
 !tsconfig.node.json
 !vite.config.mts
