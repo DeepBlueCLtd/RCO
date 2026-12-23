@@ -1,5 +1,4 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
 import {
   SaveButton,
   SimpleForm,
@@ -7,7 +6,6 @@ import {
   Toolbar,
   useCreate,
   useCreatePath,
-  useDataProvider,
   useNotify,
   useRecordContext,
   useRedirect,
@@ -17,7 +15,6 @@ import * as constants from '../../constants'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import { ConditionalReferenceInput } from '../batches/BatchForm'
-import { generateReference } from '../../providers/dataProvider/dataprovider-utils'
 import { Typography } from '@mui/material'
 import useAudit from '../../hooks/useAudit'
 import { AuditType } from '../../utils/activity-types'
@@ -49,30 +46,13 @@ const DestructionFormToolbar = (
 
 export default function DestructionForm(props: Props): React.ReactElement {
   const { isEdit = false, disabledFields = [] } = props
-  const dataProvider = useDataProvider()
   const [create] = useCreate<Destruction>()
-  const [name, setName] = useState<string | null>(null)
   const createPath = useCreatePath()
   const redirect = useRedirect()
   const notify = useNotify()
   const [update] = useUpdate<Destruction>()
   const record = useRecordContext<Destruction>()
   const audit = useAudit()
-  const getName = async (): Promise<string> => {
-    const name = await generateReference<Destruction>(
-      dataProvider,
-      new Date().getFullYear().toString(),
-      constants.R_DESTRUCTION,
-      'name',
-      undefined,
-      'VAULT',
-      0
-    )
-    return name
-  }
-  useEffect(() => {
-    getName().then(setName).catch(console.log)
-  }, [])
 
   const onSuccess = (id: number): void => {
     redirect(
@@ -82,30 +62,27 @@ export default function DestructionForm(props: Props): React.ReactElement {
 
   const onSubmit = async (data: any): Promise<void> => {
     const { remarks, vault } = data
-    try {
-      const newD: Omit<Destruction, 'id' | 'createdAt' | 'createdBy'> = {
-        name,
-        remarks,
-        finalisedAt: null,
-        finalisedBy: null,
-        reportPrintedAt: null,
-        vault
-      }
-      await create(
-        constants.R_DESTRUCTION,
-        {
-          data: newD
-        },
-        {
-          onSuccess: ({ id }) => {
-            notify('Element created')
-            onSuccess(id)
-          }
-        }
-      )
-    } catch (error: any) {
-      notify(error.message, { type: 'error' })
+    const newD: Omit<Destruction, 'id' | 'createdAt' | 'createdBy'> = {
+      name: null, // given once it is saved (DestructionLifeCycle)
+      remarks,
+      finalisedAt: null,
+      finalisedBy: null,
+      reportPrintedAt: null,
+      vault
     }
+    await create(
+      constants.R_DESTRUCTION,
+      { data: newD },
+      {
+        onSuccess: ({ id }) => {
+          notify('Element created')
+          onSuccess(id)
+        },
+        onError: (error) => {
+          notify((error as Error).message, { type: 'error' })
+        }
+      }
+    )
   }
 
   const updateJob = async (data: Destruction): Promise<void> => {

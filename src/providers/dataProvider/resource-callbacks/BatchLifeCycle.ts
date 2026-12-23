@@ -1,7 +1,8 @@
 import {
   type AuditFunctionType,
   withCreatedByAt,
-  extendLifeCycle
+  extendLifeCycle,
+  nextNumber
 } from '../dataprovider-utils'
 import type { CreateResult, DataProvider } from 'ra-core'
 import { AuditType } from '../../../utils/activity-types'
@@ -11,7 +12,8 @@ import { isNumber } from '../../../utils/number'
 
 export const generateBatchId = async (
   provider: DataProvider,
-  year: number
+  year: number,
+  newBatch?: Batch['id']
 ): Promise<string> => {
   if (!isNumber(year)) throw new TypeError('Year invalid')
   const getBatches = async (filter: object): Promise<Batch[]> => {
@@ -41,13 +43,13 @@ export const generateBatchId = async (
   // the new batch is already saved, so it is one of these
   if (batches.length <= 1) return String(batches.length)
 
-  const greatest = batches.reduce((max, { batchNumber }) => {
+  const next = nextNumber(batches, newBatch, ({ batchNumber }) => {
+    if (!batchNumber) return undefined
     // get the first number in the sequence, taken from here:
     // https://stackoverflow.com/a/609588/92441
-    const match = /\d+/.exec(batchNumber ?? '')
-    return match === null ? max : Math.max(max, parseInt(match[0], 10))
-  }, 0)
-  return String(greatest + 1)
+    return Number(/\d+/.exec(batchNumber)?.[0] ?? 0)
+  })
+  return String(next)
 }
 
 const lifeCycles = (
@@ -65,7 +67,7 @@ const lifeCycles = (
     const { data } = record
     const { id, yearOfReceipt: year } = data
     const yearVal = year
-    const idVal: string = await generateBatchId(provider, year)
+    const idVal: string = await generateBatchId(provider, year, id)
     const batchNumber = `${idVal}/${yearVal}`
     const withRef = await dataProvider.update<Batch>(R_BATCHES, {
       id,

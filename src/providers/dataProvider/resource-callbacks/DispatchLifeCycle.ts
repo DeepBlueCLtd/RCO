@@ -24,16 +24,7 @@ const lifeCycles = (
     const { data } = record
     const { id } = data
 
-    const year: string = new Date().getFullYear().toString()
-
-    const name: string = await generateReference<Dispatch>(
-      provider,
-      year,
-      R_DISPATCH,
-      'name',
-      undefined,
-      'VAULT'
-    )
+    const name = await generateReference(provider, R_DISPATCH, id)
 
     const withRef = await dataProvider.update<Dispatch>(R_DISPATCH, {
       id,
