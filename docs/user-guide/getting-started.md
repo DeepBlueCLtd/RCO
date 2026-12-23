@@ -51,6 +51,7 @@ Choose the logo at the top left to come back here from anywhere.
 | **Destructions**    | Items destroyed                                                           |
 | **All Items**       | Every item ever recorded, including those sent or destroyed               |
 | **Reference Data**  | The lists behind the drop-downs, and the audit log                        |
+| **User guide**      | This guide. Type in **Search the guide** to look through all of it        |
 
 If your role is None, you won't see Reference Data.
 

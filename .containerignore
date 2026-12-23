@@ -10,6 +10,7 @@
 !vite.config.mts
 !babel.config.cjs
 !src
+!docs/user-guide
 !public
 !_extensions
 !_devExtensions

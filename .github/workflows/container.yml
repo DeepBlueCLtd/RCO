@@ -9,6 +9,7 @@ on:
       - Containerfile
       - .containerignore
       - package.json
+      - docs/user-guide/**
       - yarn.lock
       - _extensions/**
       - _devExtensions/**

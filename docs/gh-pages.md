@@ -63,15 +63,23 @@ The site is public. Name no client, and describe no client's own setup.
 
 ### The user guide
 
-`docs/user-guide/` is for the vault's staff, not for maintainers. It will be
-shipped with the app, to networks with no internet access, so:
+`docs/user-guide/` is for the vault's staff, not for maintainers. It is built
+into the app as well as this site: **User guide** in VAL's menu shows the same
+files, with a search ([how](architecture/frontend.md#the-user-guide)). Clients'
+networks have no internet access, so:
 
 - link only to pages and pictures inside `docs/user-guide/`. The rest of the
   documentation may link to it;
-- use plain Markdown only: no `mermaid`, and nothing special to VitePress;
+- use plain Markdown only: no `mermaid`, no HTML, and nothing special to
+  VitePress;
+- link a new page from `index.md`. The order of the links there is the order of
+  the contents list in VAL. Add it to the sidebar in `docs/.vitepress/config.mts`
+  too;
 - say what to do and why, not how it works, and don't mention the code;
 - when a process or a button changes, change its page here as well as the one in
-  `docs/processes/`.
+  `docs/processes/`, in the same pull request.
+
+Unit tests (`src/userGuide/guide.test.ts`) check the first three.
 
 ### Screenshots
 

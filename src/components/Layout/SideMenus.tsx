@@ -2,9 +2,10 @@ import type React from 'react'
 import { useMemo } from 'react'
 import type { SxProps, Theme } from '@mui/material'
 import { Menu, MenuItemLink } from 'react-admin'
-import { LibraryBooks, Home } from '@mui/icons-material'
+import { LibraryBooks, Home, MenuBook } from '@mui/icons-material'
 import * as constants from '../../constants'
 import useCanAccess from '../../hooks/useCanAccess'
+import { GUIDE_PATH } from '../../userGuide/guide'
 
 const menuSx: SxProps<Theme> = (theme) => ({
   // the doubled class outranks react-admin's own active colour
@@ -81,6 +82,11 @@ export const SideMenus = (): React.ReactElement => {
           leftIcon={<LibraryBooks />}
         />
       )}
+      <Menu.Item
+        to={GUIDE_PATH}
+        primaryText='User guide'
+        leftIcon={<MenuBook />}
+      />
     </Menu>
   )
 }

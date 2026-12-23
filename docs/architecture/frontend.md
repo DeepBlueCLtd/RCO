@@ -45,6 +45,17 @@ user has no permission for (`protectedRoutes`).
 - **Printed lists and certificates** are ordinary components shown in
   `src/components/Printable`, which hides everything else when printing.
 
+## The user guide
+
+**User guide** in the menu shows `docs/user-guide/`, the same files as this
+site. The build puts the text and pictures into the app
+(`src/userGuide/content.ts`), because clients' networks have no internet access.
+`marked` reads the Markdown, and `GuideMarkdown.tsx` shows it as React elements.
+
+The search is [MiniSearch](https://lucaong.github.io/minisearch/), in the
+browser. It indexes each heading with the text below it, matches the start of a
+word, and forgives small spelling mistakes.
+
 ## Useful to know
 
 | Need                                       | Use                                                                   |

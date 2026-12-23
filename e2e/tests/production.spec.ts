@@ -77,7 +77,8 @@ test('the main pages open without browser errors', async ({ page }) => {
     ['Dispatches', /#\/dispatch(\?.*)?$/],
     ['Destructions', /#\/destruction(\?.*)?$/],
     ['All Items', /#\/allItems(\?.*)?$/],
-    ['Reference Data', /#\/reference-data(\?.*)?$/]
+    ['Reference Data', /#\/reference-data(\?.*)?$/],
+    ['User guide', /#\/user-guide$/]
   ] as const) {
     await menu.getByRole('menuitem', { name }).click()
     await expect(page).toHaveURL(url)

@@ -48,6 +48,8 @@
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.3",
     "luxon": "^3.3.0",
+    "marked": "^18.4.4",
+    "minisearch": "^7.3.0",
     "mitt": "^3.0.1",
     "query-string": "^8.1.0",
     "ra-data-local-forage": "5.15.9",
@@ -130,7 +132,7 @@
       "^.+\\.(js|jsx|ts|tsx)$": "babel-jest"
     },
     "transformIgnorePatterns": [
-      "/node_modules/(?!query-string)/"
+      "/node_modules/(?!query-string|marked)/"
     ]
   },
   "resolutions": {

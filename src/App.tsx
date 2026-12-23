@@ -23,6 +23,7 @@ import * as yup from 'yup'
 // pages
 import Welcome from './pages/Welcome'
 import Login from './pages/Login'
+import UserGuide, { USER_GUIDE_ROUTE } from './pages/UserGuide'
 
 // resources
 import users from './resources/users'
@@ -556,6 +557,7 @@ function App(): React.ReactElement {
               )}
             </Route>
             <Route path='/reference-data' element={<ReferenceData />} />
+            <Route path={USER_GUIDE_ROUTE} element={<UserGuide />} />
           </CustomRoutes>
           <Resource
             key={constants.R_ADDRESSES}
