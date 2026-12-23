@@ -14,6 +14,7 @@ with role-based access and an audit trail. The repository calls it RCO.
 | For                                       | Read                                                      |
 | ----------------------------------------- | --------------------------------------------------------- |
 | What the app is for, and its rules        | `docs/processes/`                                         |
+| How to use it, written for users          | `docs/user-guide/`                                        |
 | How it is put together                    | `docs/architecture/index.md`                              |
 | Pages, hooks and start-up                 | `docs/architecture/frontend.md`                           |
 | Data provider, lifecycle callbacks        | `docs/architecture/data-provider.md`                      |

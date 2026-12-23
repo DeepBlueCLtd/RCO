@@ -30,6 +30,9 @@ An item can only be loaned, dispatched, destroyed or moved to another location
 while it is in the vault. To lend an item to somebody else, or to dispatch one
 that is on loan, record its return first.
 
+These pages explain the rules, and where they are in the code. For step-by-step
+instructions to give to users, see the [user guide](../user-guide/index.md).
+
 ## The processes
 
 | Process                               | What it covers                                         |

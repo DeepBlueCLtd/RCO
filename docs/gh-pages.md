@@ -59,6 +59,18 @@ VitePress 2 is released.
 
 The site is public. Name no client, and describe no client's own setup.
 
+### The user guide
+
+`docs/user-guide/` is for the vault's staff, not for maintainers. It will be
+shipped with the app, to networks with no internet access, so:
+
+- link only to pages and pictures inside `docs/user-guide/`. The rest of the
+  documentation may link to it;
+- use plain Markdown only: no `mermaid`, and nothing special to VitePress;
+- say what to do and why, not how it works, and don't mention the code;
+- when a process or a button changes, change its page here as well as the one in
+  `docs/processes/`.
+
 ### Screenshots
 
 `docs/images/` is made from the demo by a script, so the pictures show sample
@@ -74,6 +86,16 @@ Then, in another terminal:
 ```bash
 node scripts/docs-screenshots.cjs
 ```
+
+The user guide's pictures, in `docs/user-guide/images/`, come from the same
+demo:
+
+```bash
+node scripts/user-guide-screenshots.cjs
+```
+
+It follows the guide's own steps, from receiving an item to destroying it. If it
+stops with an error, the guide probably needs a change too.
 
 ## The in-browser backend
 
