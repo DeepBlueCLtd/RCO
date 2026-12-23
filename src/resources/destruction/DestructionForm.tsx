@@ -74,7 +74,7 @@ export default function DestructionForm(props: Props): React.ReactElement {
     getName().then(setName).catch(console.log)
   }, [])
 
-  const showDestruction = (id: number): void => {
+  const onSuccess = (id: number): void => {
     redirect(
       createPath({ resource: constants.R_DESTRUCTION, type: 'show', id })
     )
@@ -99,7 +99,7 @@ export default function DestructionForm(props: Props): React.ReactElement {
         {
           onSuccess: ({ id }) => {
             notify('Element created')
-            showDestruction(id)
+            onSuccess(id)
           }
         }
       )
@@ -131,7 +131,7 @@ export default function DestructionForm(props: Props): React.ReactElement {
       {
         onSuccess: () => {
           notify('Element updated')
-          showDestruction(data.id)
+          onSuccess(data.id)
           void audit({
             resource: constants.R_DESTRUCTION,
             activityType: AuditType.EDIT,
