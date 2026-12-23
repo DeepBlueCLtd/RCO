@@ -42,6 +42,8 @@ user has no permission for (`protectedRoutes`).
   generic pages, `src/resources/reference-data/`.
 - **Welcome**, `src/pages/Welcome.tsx`, is the dashboard: recent batches, items
   on loan and pending receipt notes.
+- **What's new**, `src/pages/WhatsNew.tsx`, shows `CHANGELOG.md`, which is built
+  into the app.
 - **Printed lists and certificates** are ordinary components shown in
   `src/components/Printable`, which hides everything else when printing.
 
