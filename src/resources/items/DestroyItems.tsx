@@ -13,6 +13,7 @@ import * as constants from '../../constants'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import useAudit from '../../hooks/useAudit'
+import useCheckAvailable from '../../hooks/useCheckAvailable'
 import useOneAtATime from '../../hooks/useOneAtATime'
 import {
   addItemsToDestruction,
@@ -48,6 +49,7 @@ export default function DestroyItems(props: Props): React.ReactElement {
   const [loading, setLoading] = useState(false)
   const [items, setItems] = useState<Destruction[]>([])
   const audit = useAudit()
+  const checkAvailable = useCheckAvailable()
   const oneAtATime = useOneAtATime()
 
   const [destructionId, setDestructionId] = useState<number | string>()
@@ -83,6 +85,10 @@ export default function DestroyItems(props: Props): React.ReactElement {
       ) ?? { name: undefined }
 
       if (destructionJobId) {
+        if (!(await checkAvailable(ids))) {
+          onClose()
+          return
+        }
         await addItemsToDestruction(
           data,
           ids,
