@@ -68,6 +68,10 @@ export default defineConfig({
         items: [
           { text: 'Development', link: '/maintaining/development' },
           { text: 'Testing', link: '/maintaining/testing' },
+          {
+            text: 'Exploratory testing',
+            link: '/maintaining/exploratory-testing'
+          },
           { text: 'Database changes', link: '/maintaining/database-changes' },
           { text: 'Releases', link: '/maintaining/releases' },
           { text: 'This site and the demo', link: '/gh-pages' }
