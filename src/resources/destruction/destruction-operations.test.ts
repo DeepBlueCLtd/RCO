@@ -141,8 +141,8 @@ describe('executeDestruction', () => {
       securityRelated: false,
       resource: constants.R_DESTRUCTION,
       dataId: 5,
-      subjectId: 5,
-      subjectResource: constants.R_ITEMS
+      subjectId: null,
+      subjectResource: null
     })
 
     // Second audit call should be for the item

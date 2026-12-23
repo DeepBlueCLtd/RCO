@@ -7,6 +7,8 @@ import {
   querySql,
   runSql,
   seedBatch,
+  seedDestruction,
+  seedDispatch,
   seedVaultLocation,
   userId
 } from '../helpers'
@@ -66,34 +68,6 @@ const setItem = (id: number, values: Record<string, unknown>): void => {
 }
 
 const now = (): string => new Date().toISOString()
-
-const seedDispatch = (name: string): number => {
-  runSql(
-    `INSERT INTO dispatch (vault, name, createdAt, createdBy, toName, toAddress)
-     VALUES ('VAULT', ?, ?, ?, 'E2E', (SELECT id FROM address LIMIT 1))`,
-    name,
-    now(),
-    userId('power')
-  )
-  return querySql<{ id: number }>(
-    'SELECT id FROM dispatch WHERE name = ?',
-    name
-  )[0].id
-}
-
-const seedDestruction = (name: string): number => {
-  runSql(
-    `INSERT INTO destruction (vault, name, createdAt, createdBy)
-     VALUES ('VAULT', ?, ?, ?)`,
-    name,
-    now(),
-    userId('power')
-  )
-  return querySql<{ id: number }>(
-    'SELECT id FROM destruction WHERE name = ?',
-    name
-  )[0].id
-}
 
 test('the location muster list has the items on each ticked shelf', async ({
   page

@@ -106,8 +106,9 @@ const Footer = (props: FooterProps): React.ReactElement => {
     setOpen(true)
   }
   const onConfirm = async (): Promise<void> => {
+    // a second click can land while the dialog fades out
+    if (!open || record === undefined) return
     setOpen(false)
-    if (record === undefined) return
     await dispatch({
       id: record.id,
       previousData: record,
