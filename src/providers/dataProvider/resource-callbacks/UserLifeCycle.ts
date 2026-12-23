@@ -8,6 +8,7 @@ import { AuditType } from '../../../utils/activity-types'
 import type {
   UpdateResult,
   CreateParams,
+  CreateResult,
   ResourceCallbacks,
   UpdateParams
 } from 'react-admin'
@@ -24,6 +25,18 @@ const lifeCycles = (
         .toJSDate()
         .toISOString()
       return withCreatedByAt(record)
+    },
+    afterCreate: async (result: CreateResult<_Users>) => {
+      await audit({
+        resource: R_USERS,
+        activityType: AuditType.CREATE,
+        activityDetail: 'User Created',
+        securityRelated: true,
+        dataId: result.data.id,
+        subjectId: null,
+        subjectResource: null
+      })
+      return result
     },
     beforeUpdate: async (record: UpdateParams<_Users>) => {
       passwordAssigned =

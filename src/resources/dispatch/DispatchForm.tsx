@@ -28,7 +28,7 @@ const sx = { width: '100%' }
 
 const schema = yup.object({
   toAddress: yup.number().required(),
-  remarks: yup.string(),
+  remarks: yup.string().nullable(),
   toName: yup.string().required()
 })
 

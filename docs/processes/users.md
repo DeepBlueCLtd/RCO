@@ -33,6 +33,7 @@ architecture pages.
 ## Joining
 
 1. Create the user, with a username, a role and a temporary password.
+   No two accounts can have the same username, including people who have left.
 2. Give them the password. They must sign in and change it within 60 minutes, or
    they need a new one.
 

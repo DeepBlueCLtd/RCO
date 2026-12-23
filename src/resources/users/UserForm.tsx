@@ -9,7 +9,8 @@ import {
   useCreate,
   SaveContextProvider,
   useRedirect,
-  useNotify
+  useNotify,
+  HttpError
 } from 'react-admin'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
@@ -30,8 +31,6 @@ import {
   PASSWORD_INSTRUCTION_TITLE,
   PASSWORD_VALIDATION_CRITERIA
 } from '../../constants'
-import useAudit from '../../hooks/useAudit'
-import { AuditType } from '../../utils/activity-types'
 import { common } from '../../utils/password-validation.schema'
 import { getUser } from '../../providers/authProvider'
 import { isSuperuser } from '../../utils/superuser'
@@ -87,46 +86,49 @@ const SaveButtonContext: React.FC<any> = (props: {
   selectUser: string
   children: React.ReactNode
 }) => {
-  const [create] = useCreate()
+  const [create, { isPending: saving }] = useCreate<_Users>()
   const redirect = useRedirect()
-  const audit = useAudit()
-  const createUserRole = async (
-    val: UserDetails,
-    selectUser: string
-  ): Promise<number | undefined> => {
-    const userResponse = await axios.get(
-      `${BASE_URL}/api/tables/_users/rows?_filters=username:${val.username}`
-    )
-    const userId = userResponse.data.data[0]?.id
-    if (!userId) {
-      return
-    }
-    await setUserRole(Number(userId), selectUser)
+  const notify = useNotify()
 
-    redirect(`/${R_USERS}/${userId}/show`)
+  const assignRole = async (user: _Users): Promise<void> => {
+    try {
+      // mock mode has no server, so no roles
+      if (!process.env.MOCK) {
+        await setUserRole(Number(user.id), props.selectUser)
+      }
+    } catch (error) {
+      console.error('Error setting the new user role:', error)
+      notify('The user was created, but without the chosen role', {
+        type: 'error'
+      })
+    }
+    redirect(`/${R_USERS}/${user.id}/show`)
   }
 
+  // The role goes to the user that was created, by id. Never look it up by
+  // username: when that is taken, it belongs to somebody else.
   const save = async (val: UserDetails): Promise<void> => {
     await create(
       R_USERS,
       { data: { ...val } },
       {
-        onSettled: () => {
-          createUserRole(val, props.selectUser).catch(console.log)
-          void audit({
-            resource: R_USERS,
-            activityType: AuditType.CREATE,
-            dataId: val.id,
-            activityDetail: 'User Created',
-            securityRelated: true,
-            subjectResource: null,
-            subjectId: null
-          })
+        onSuccess: (user) => {
+          void assignRole(user)
+        },
+        onError: (error: unknown) => {
+          const status = error instanceof HttpError ? error.status : undefined
+          notify(
+            status === 409
+              ? `The username "${val.username}" is already taken`
+              : error instanceof Error
+              ? error.message
+              : 'The user could not be created',
+            { type: 'error' }
+          )
         }
       }
     )
   }
-  const saving = false
   const mutationMode = 'pessimistic'
 
   return (

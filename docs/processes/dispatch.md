@@ -26,7 +26,8 @@ flowchart TD
    the dispatch. They now show as `SENT (PENDING)`, and can be taken out again
    with **Remove** on the dispatch's page.
 3. **Print the receipt note.** The **Dispatch** button stays disabled until this
-   is done, because the note has to travel with the items.
+   is done, because the note has to travel with the items. If items are added or
+   removed afterwards, by anyone, the note must be printed again.
 4. **Dispatch.** VAL asks you to confirm the number of items, then marks the
    dispatch and every item in it with the date. The items leave the Live Items
    list.
@@ -39,8 +40,9 @@ flowchart TD
 
 ## Chasing a receipt
 
-The welcome page lists the dispatches whose receipt is still pending. One turns
-red when four weeks have passed since it was sent or, if there has been a
+The welcome page lists the dispatches whose receipt is still pending, the
+longest wait first. It shows 10, and **Show all** shows the rest. One turns red
+when four weeks have passed since it was sent or, if there has been a
 hastener, since the last one.
 
 **Print Hastener** prints the receipt note again with a reminder that receipt
@@ -61,6 +63,7 @@ a dispatch has been sent its page no longer lists the items. The
 | --------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------- |
 | Add or remove an item | `item.dispatchJob`                                   | `EDIT`, on the item and the dispatch                                   |
 | Print the note        | `dispatch.reportPrintedAt`                           | `EDIT`                                                                 |
+| Change items after it | `dispatch.reportPrintedAt` cleared                   | `EDIT`, on the dispatch                                                |
 | Dispatch              | `dispatch.dispatchedAt`, `item.dispatchedDate`       | `SENT`, on the dispatch and each item                                  |
 | Print a hastener      | `dispatch.lastHastenerSent`                          | `EDIT`, "Hastener sent"                                                |
 | Receipt received      | `dispatch.receiptReceived`                           | `RECEIPT_NOTE_RECEIVED` from the list, `EDIT` from the dispatch's page |
@@ -71,7 +74,9 @@ a dispatch has been sent its page no longer lists the items. The
 - The steps are in [`dispatch-operations.ts`][operations] and
   [`item-operations.ts`][item-operations], with unit tests beside them. The page
   is [`DispatchShow.tsx`][show].
-- The page loads up to 1,000 items, so that is the most one dispatch can send.
+- [`job-operations.ts`][job] reads the items again when they are sent, and
+  refuses an empty dispatch, or one of more than 1,000 items. It also clears
+  `reportPrintedAt` when the items change.
 - The four-week rule is in [`PendingReceiptNotes.tsx`][pending], and the 10
   working days are in the wording of [`HastenerReport.tsx`][hastener]. They are
   not linked.
@@ -82,6 +87,7 @@ a dispatch has been sent its page no longer lists the items. The
 [operations]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/dispatch-operations.ts
 [item-operations]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/items/item-operations.ts
 [show]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/DispatchShow.tsx
+[job]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/items/job-operations.ts
 [pending]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/components/PendingReceiptNotes.tsx
 [hastener]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/HastenerReport.tsx
 [test]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/dispatch.spec.ts

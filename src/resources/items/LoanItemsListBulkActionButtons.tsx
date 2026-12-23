@@ -13,6 +13,7 @@ import {
   useGetMany
 } from 'react-admin'
 import FlexBox from '../../components/FlexBox'
+import useCheckAvailable from '../../hooks/useCheckAvailable'
 import * as constants from '../../constants'
 import useOneAtATime from '../../hooks/useOneAtATime'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -95,6 +96,7 @@ function LoanItemsToUser(props: LoanItemsModalProps): React.ReactElement {
   const dataProvider = useDataProvider<CustomDataProvider & DataProvider>()
   const notify = useNotify()
   const refresh = useRefresh()
+  const checkAvailable = useCheckAvailable()
 
   const label = `Loan ${items.length} items to`
 
@@ -102,6 +104,10 @@ function LoanItemsToUser(props: LoanItemsModalProps): React.ReactElement {
     try {
       const { holder } = values
       const items = props.items.map((item) => item.id)
+      if (!(await checkAvailable(items))) {
+        onClose()
+        return
+      }
       if (items.length !== 0) {
         await dataProvider.loanItems(items, holder)
       }

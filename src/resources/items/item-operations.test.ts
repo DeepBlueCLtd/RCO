@@ -21,6 +21,7 @@ const createMockAudit = (): jest.MockedFunction<AuditFunction> => jest.fn()
 const createMockNotify = (): jest.MockedFunction<NotifyFunction> => jest.fn()
 const createMockUpdate = (): jest.MockedFunction<UpdateFunction> => jest.fn()
 const createMockDataProvider = (): DataProvider => ({
+  getOne: jest.fn().mockResolvedValue({ data: {} }),
   updateMany: jest.fn()
 })
 
@@ -382,6 +383,7 @@ describe('item-operations', () => {
         calls.push('audit')
       })
       const dataProvider: DataProvider = {
+        ...createMockDataProvider(),
         updateMany: jest.fn(async () => {
           calls.push('update')
         })

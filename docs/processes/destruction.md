@@ -24,7 +24,8 @@ flowchart TD
    the destruction. Nothing is destroyed yet: they show as `DEST (PENDING)`.
 3. **Check the list.** **Remove** on the destruction's page takes items out.
 4. **Print the certificate.** The **Destroy** button on the page stays disabled
-   until this is done.
+   until this is done. If items are added or removed afterwards, by anyone, the
+   certificate must be printed again.
 5. **Choose Destroy as the items leave the vault.** VAL asks you to confirm the
    number of items. The destruction becomes Finalised, and its items leave the
    Live Items list.
@@ -33,7 +34,8 @@ flowchart TD
 
 So `DESTROYED` in VAL, and its date, mean that an item left the vault for
 destruction. The signed certificate is the proof that it was destroyed. VAL
-can't undo step 5, so check the count before the items go.
+can't undo step 5, so check the count before the items go. After it, neither the
+destruction nor its items can be edited.
 
 ![The destruction certificate, listing three items](../images/destruction-certificate.png)
 
@@ -53,6 +55,7 @@ not who signed.
 | --------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
 | Add or remove an item | `item.destruction`                                                  | `EDIT`, on the item and the destruction  |
 | Print the certificate | `destruction.reportPrintedAt`                                       | Nothing                                  |
+| Change items after it | `destruction.reportPrintedAt` cleared                               | `EDIT`, on the destruction               |
 | Destroy               | `destruction.finalisedAt` and `finalisedBy`, `item.destructionDate` | `DEST`, on the destruction and each item |
 
 ## For maintainers
@@ -60,11 +63,13 @@ not who signed.
 - The steps are in [`destruction-operations.ts`][operations] and
   [`item-operations.ts`][item-operations], with unit tests beside them. The page
   is [`DestructionShow.tsx`][show].
-- The page loads up to 1,000 items, so that is the most one destruction can
-  finalise.
+- [`job-operations.ts`][job] reads the items again when they are destroyed, and
+  refuses an empty destruction, or one of more than 1,000 items. It also clears
+  `reportPrintedAt` when the items change.
 - Browser test: [`destruction.spec.ts`][test].
 
 [operations]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/destruction/destruction-operations.ts
 [item-operations]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/items/item-operations.ts
+[job]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/items/job-operations.ts
 [show]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/destruction/DestructionShow.tsx
 [test]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/destruction.spec.ts
