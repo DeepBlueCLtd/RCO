@@ -1,5 +1,5 @@
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material'
-import { type ReactElement, useEffect, useState } from 'react'
+import { type ReactElement, useEffect, useRef } from 'react'
 import { useListContext } from 'react-admin'
 import { DateTime } from 'luxon'
 
@@ -100,13 +100,12 @@ const getFilter = (value: Values, source: string, format: string): Filter[] => {
 
 const useResetFilter = (source: string): void => {
   const { setFilters, displayedFilters, filterValues } = useListContext()
+  const displayed = displayedFilters?.[source] !== undefined
+  const wasDisplayed = useRef(displayed)
 
   useEffect(() => {
-    const filterRemoved = Boolean(
-      displayedFilters?.[source] === undefined &&
-        (filterValues?.[`${source}_lte`] || filterValues?.[`${source}_gte`])
-    )
-    if (filterRemoved) {
+    // only when it is removed: the list may have other filters on the same date
+    if (wasDisplayed.current && !displayed) {
       const {
         [`${source}_lte`]: _,
         [`${source}_gte`]: __,
@@ -114,7 +113,19 @@ const useResetFilter = (source: string): void => {
       } = filterValues
       setFilters(rest, displayedFilters)
     }
-  }, [displayedFilters])
+    wasDisplayed.current = displayed
+  }, [displayed])
+}
+
+/** The choice that gave these dates, which are all that the list keeps. */
+const getValue = (from?: string, to?: string): Values => {
+  if (!from || !to) return ''
+  // whole days, as the past ones may start at midnight
+  const days = DateTime.fromISO(to).diff(DateTime.fromISO(from), 'days').days
+  if (days <= 1.1) return 'today'
+  if (days <= 9) return 'past_week'
+  if (days <= 33) return 'past_month'
+  return 'past_year'
 }
 
 export function ResetDateFilter(props: Props): ReactElement {
@@ -124,29 +135,39 @@ export function ResetDateFilter(props: Props): ReactElement {
 
 export default function DateFilter(props: Props): ReactElement {
   const { label, source, format = 'yyyy-LL-dd' } = props
-  const [value, setValue] = useState<Values>('')
-
   const { setFilters, filterValues, displayedFilters } = useListContext()
+  const value = getValue(
+    filterValues[`${source}_gte`],
+    filterValues[`${source}_lte`]
+  )
 
-  const onChange = (event: any): void => {
-    const value = event.target.value as Values
-    if (typeof value !== 'undefined') {
-      const filters = getFilter(value, source, format)
-      filters.forEach((filter) => {
-        const { key, value } = filter
-        filterValues[key] = value
-      })
-      setFilters(filterValues, displayedFilters)
-    }
-    setValue(value)
+  const apply = (choice: Values): void => {
+    const filters = getFilter(choice, source, format)
+    setFilters(
+      {
+        ...filterValues,
+        ...Object.fromEntries(filters.map(({ key, value }) => [key, value]))
+      },
+      displayedFilters
+    )
   }
+
+  // the list remembers its filters, so these dates may be from an earlier day
+  useEffect(() => {
+    const to = filterValues[`${source}_lte`]
+    if (value && !DateTime.fromISO(to).hasSame(DateTime.now(), 'day')) {
+      apply(value)
+    }
+  }, [])
 
   return (
     <FormControl sx={{ width: '164px' }}>
       <InputLabel id={source}>{label}</InputLabel>
       <Select
         value={value}
-        onChange={onChange}
+        onChange={(event) => {
+          apply(event.target.value)
+        }}
         name={source}
         labelId={source}
         label={label}>

@@ -20,7 +20,7 @@ import {
 } from 'react-admin'
 import * as constants from '../../constants'
 import ActivityTypes from '../../utils/activity-types'
-import DateFilter from '../../components/DateFilter'
+import DateFilter, { ResetDateFilter } from '../../components/DateFilter'
 import SourceField from '../../components/SourceField'
 import SourceInput from '../../components/SourceInput'
 import StyledTopToolbar from '../../components/StyledTopToolbar'
@@ -46,7 +46,8 @@ export const availableResources = [
   constants.R_CAT_CODE,
   constants.R_CAT_HANDLE,
   constants.R_DEPARTMENT,
-  constants.R_PROTECTIVE_MARKING
+  constants.R_PROTECTIVE_MARKING,
+  constants.R_ADDRESSES
 ]
 
 const SecurityRelatedFilter = ({
@@ -67,7 +68,7 @@ const resourcesRefKey: Record<string, string> = {
   [constants.R_ITEMS]: 'itemNumber',
   [constants.R_DESTRUCTION]: 'name',
   [constants.R_DISPATCH]: 'name',
-  [constants.R_ADDRESSES]: 'id',
+  [constants.R_ADDRESSES]: 'fullAddress',
   [constants.R_PROJECTS]: 'name',
   [constants.R_PLATFORMS]: 'name',
   [constants.R_USERS]: 'name'
@@ -258,6 +259,7 @@ export default function AuditList({
       filter={filter}
       storeKey={storeKey}
       actions={actions ?? <ListActions />}>
+      <ResetDateFilter source='dateTime' />
       <DatagridConfigurable
         omit={omit}
         {...(data !== undefined

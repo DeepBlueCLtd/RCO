@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -23,6 +24,9 @@ import { Download } from '@mui/icons-material'
 import Printable from '../../components/Printable'
 import FlexBox from '../../components/FlexBox'
 import { useConfigData } from '../../utils/useConfigData'
+// More would take the browser too long to draw
+const MAX_ITEMS = 1000
+
 type Props = PartialBy<ListProps, 'children'> & {
   footer?: React.FunctionComponent
   headStyle?: Record<string, any>
@@ -101,6 +105,21 @@ const FieldWithReference = (
   return <FieldValue field={{ type: 'text', label, name }} value={value} />
 }
 
+/** Says so when a printed list is not the whole list. */
+const IncompleteWarning = (): React.ReactElement | null => {
+  const { data, total } = useListContext<Item>()
+  if (data === undefined || total === undefined || total <= data.length) {
+    return null
+  }
+  return (
+    <Alert severity='warning' variant='outlined' sx={{ margin: '16px' }}>
+      This list is not complete. It has only the first{' '}
+      {data.length.toLocaleString('en-GB')} of {total.toLocaleString('en-GB')}{' '}
+      items.
+    </Alert>
+  )
+}
+
 export default function ItemsReport(
   props: Props & SxProps
 ): React.ReactElement {
@@ -111,7 +130,7 @@ export default function ItemsReport(
       pagination={false}
       actions={false}
       sx={{ margin: '20px 0' }}
-      perPage={1000}
+      perPage={MAX_ITEMS}
       disableSyncWithLocation
       {...rest}>
       <Typography
@@ -125,6 +144,7 @@ export default function ItemsReport(
         ]}>
         Items:
       </Typography>
+      <IncompleteWarning />
 
       <Datagrid bulkActionButtons={false} rowClick={false} sx={sx}>
         {children !== undefined ? (
