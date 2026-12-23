@@ -19,7 +19,6 @@ import { Context as NotificationContext } from './context/NotificationContext'
 import * as constants from './constants'
 import {
   getErrorDetails,
-  // isDateNotInPastDays,
   changeAndUpdatePassword,
   deleteUpdateBefore
 } from './utils/helper'

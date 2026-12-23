@@ -304,13 +304,12 @@ User accounts with password management.
 | createdAt       | TEXT    | ISO date                        |
 | createdBy       | INTEGER | FK to \_users (self-reference)  |
 | lockoutAttempts | INTEGER | Failed login counter            |
-| updateBefore    | TEXT    | ISO date - password expiry      |
+| updateBefore    | TEXT    | ISO date - temporary password   |
 
 **Security features:**
 
-- Passwords expire after 120 days (updateBefore field)
+- Passwords expire after 120 days (lastUpdatedAt field)
 - Account lockout after failed attempts
-- Cannot change password more than once per day
 - Bcrypt hashing with salt
 
 ### \_roles
