@@ -14,8 +14,13 @@ const year = 2025
 
 const mockProvider = {
   async getList(resource: string, filter: any) {
-    const data = batches[resource].data.filter(
-      (d) => d.yearOfReceipt === filter.filter.yearOfReceipt
+    const { yearOfReceipt, ...rest } = filter.filter
+    // batchNumber__contains, or batchNumber_q in mock mode
+    const [text] = Object.values<string>(rest)
+    const data = batches[resource].data.filter((d) =>
+      text === undefined
+        ? d.yearOfReceipt === yearOfReceipt
+        : d.batchNumber.includes(text)
     )
     return { data, total: data.length }
   },
@@ -113,6 +118,33 @@ describe('generateBatchId', () => {
       await generateBatch(id, provider, year, undefined, 1)
       const result = await generateBatchId(provider, year)
       expect(result).toBe('3')
+    })
+  })
+
+  describe("when a batch's year has been changed", () => {
+    it('should not reuse its number', async () => {
+      await generateBatch(id++, provider, year, undefined, 1)
+      await generateBatch(id++, provider, year, undefined, 1)
+      await generateBatch(id, provider, year, undefined, 1)
+      const { data } = await provider.getList(constants.R_BATCHES, {
+        filter: { yearOfReceipt: year }
+      })
+      data[2].yearOfReceipt = year - 1
+      expect(await generateBatchId(provider, year)).toBe('4')
+    })
+  })
+
+  describe('when batches have no number yet', () => {
+    it('should return 1', async () => {
+      await generateBatch(id++, provider, year, undefined, 1)
+      await generateBatch(id, provider, year, undefined, 1)
+      const { data } = await provider.getList(constants.R_BATCHES, {
+        filter: { yearOfReceipt: year }
+      })
+      data.forEach((batch) => {
+        batch.batchNumber = ''
+      })
+      expect(await generateBatchId(provider, year)).toBe('1')
     })
   })
 
