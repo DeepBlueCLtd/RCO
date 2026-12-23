@@ -22,6 +22,7 @@ with role-based access and an audit trail. The repository calls it RCO.
 | Tables and views                          | `docs/architecture/database.md`                           |
 | Set-up, commands, adding a kind of record | `docs/maintaining/development.md`                         |
 | Tests                                     | `docs/maintaining/testing.md`                             |
+| Looking for bugs by using the app         | `docs/maintaining/exploratory-testing.md`                 |
 | Migrations                                | `docs/maintaining/database-changes.md`                    |
 | Releases, Heroku                          | `docs/maintaining/releases.md`                            |
 | Installing for clients                    | `docs/runbooks/podman.md`, `docs/runbooks/zip-install.md` |
