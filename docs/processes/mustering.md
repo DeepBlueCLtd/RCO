@@ -35,7 +35,8 @@ needs a user or power user.
 
 Tick several locations or users to print them together, one after another. Each
 list ends with two signature blocks, for "The N items listed above have been
-100% mustered by".
+100% mustered by". A list has at most 1,000 items, and says so if there are
+more.
 
 Items waiting to be dispatched or destroyed are still on the shelf, so they are
 on the location list.
