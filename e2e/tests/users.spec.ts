@@ -6,6 +6,7 @@ import {
   errorMessage,
   querySql,
   runSql,
+  seedBatch,
   userId
 } from '../helpers'
 
@@ -219,4 +220,89 @@ test('a power user can change the role of a user they just created', async ({
   await page.getByRole('option', { name: 'RCO Power User' }).click()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => roleOf(created.id)).toBe(3)
+})
+
+/** A user of the test's own, who can't log in */
+const seedUser = (): { id: number; username: string } => {
+  const username = `e2e-seeded-${process.pid}-${Date.now()}`
+  runSql(
+    `INSERT INTO _users (name, hashed_password, username, is_superuser, departedDate, createdAt, createdBy)
+     VALUES ('E2E Seeded', 'x', ?, 0, '2099-01-01T00:00:00.000Z', ?, ?)`,
+    username,
+    new Date().toISOString(),
+    userId('power')
+  )
+  const { id } = userRow(username) as UserRow
+  runSql('INSERT INTO _users_roles (user_id, role_id) VALUES (?, 2)', id)
+  return { id, username }
+}
+
+test("a user's name, username and departure date can be edited", async ({
+  page
+}) => {
+  const { id, username } = seedUser()
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+  await page.goto(`/#/_users/${id}`)
+  await page.getByLabel('Name', { exact: true }).fill('E2E Renamed')
+  await page.getByLabel('Username').fill(`${username}-2`)
+  await page.getByLabel('Departure Date').fill('2098-06-01T09:00')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page).toHaveURL(new RegExp(`/_users/${id}/show$`))
+
+  const [user] = querySql<{ name: string; departedDate: string }>(
+    'SELECT name, departedDate FROM _users WHERE username = ?',
+    `${username}-2`
+  )
+  expect(user.name).toBe('E2E Renamed')
+  expect(user.departedDate).toContain('2098-06-01')
+  expect(roleOf(id)).toBe(2)
+  const audits = querySql<{ activityDetail: string }>(
+    "SELECT activityDetail FROM audit WHERE resource = '_users' AND dataId = ?",
+    id
+  )
+  expect(audits.map((a) => JSON.parse(a.activityDetail))).toEqual([
+    {
+      'Previous values': {
+        name: 'E2E Seeded',
+        username,
+        departedDate: '2099-01-01T00:00:00.000Z'
+      }
+    }
+  ])
+})
+
+test('a user cannot be renamed to a username that is taken', async ({
+  page
+}) => {
+  const { id, username } = seedUser()
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+  await page.goto(`/#/_users/${id}`)
+  await page.getByLabel('Username').fill(USERS.user.username)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(errorMessage(page)).toHaveText(
+    `The username "${USERS.user.username}" is already taken`
+  )
+  expect(userRow(username)?.id).toBe(id)
+})
+
+test('a user who holds items cannot be given a departure date that has passed', async ({
+  page
+}) => {
+  const { id, username } = seedUser()
+  const { itemIds } = seedBatch(1)
+  runSql(
+    'UPDATE item SET loanedTo = ?, loanedDate = ? WHERE id = ?',
+    id,
+    new Date().toISOString(),
+    itemIds[0]
+  )
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+  await page.goto(`/#/_users/${id}`)
+  await page.getByLabel('Departure Date').fill('2026-01-01T09:00')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText(/still has items on loan/)).toBeVisible()
+  expect(userRow(username)?.departedDate).toContain('2099')
 })

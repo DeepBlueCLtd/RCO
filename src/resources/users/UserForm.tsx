@@ -7,6 +7,7 @@ import {
   DateTimeInput,
   SaveButton,
   useCreate,
+  useGetList,
   SaveContextProvider,
   useRedirect,
   useNotify,
@@ -27,6 +28,7 @@ import { DateTime } from 'luxon'
 import axios from 'axios'
 
 import {
+  R_ITEMS,
   R_USERS,
   PASSWORD_INSTRUCTION_TITLE,
   PASSWORD_VALIDATION_CRITERIA
@@ -35,10 +37,33 @@ import { common } from '../../utils/password-validation.schema'
 import { getUser } from '../../providers/authProvider'
 import { isSuperuser } from '../../utils/superuser'
 
-const schema = yup.object({
+const createSchema = yup.object({
   name: yup.string().required(),
+  username: yup.string().required(),
   password: common
 })
+
+interface EditedUser {
+  name: string
+  username: string
+  departedDate?: Date | null
+}
+
+// The password is not on this form. A user who holds items can't be marked as
+// departed, as on their page.
+const editSchema = (holdsItems: boolean): yup.ObjectSchema<EditedUser> =>
+  yup.object({
+    name: yup.string().required(),
+    username: yup.string().required(),
+    departedDate: yup
+      .date()
+      .nullable()
+      .test(
+        'holds-items',
+        "This user still has items on loan, so they can't have left yet",
+        (date) => !holdsItems || !date || date > new Date()
+      )
+  })
 
 type UpdateUserRoleFunction = () => Promise<void>
 interface UserDetails {
@@ -203,6 +228,14 @@ export default function UserForm({ isEdit }: FormProps): React.ReactElement {
   const [selectUser, setSelectUser] = useState<string>('1')
   const [touched, setTouched] = useState(false)
   const [originalRole, setOriginalRole] = useState<string>('')
+  const { total: itemsHeld = 0 } = useGetList<Item>(
+    R_ITEMS,
+    {
+      filter: { loanedTo: record?.id },
+      pagination: { page: 1, perPage: 1 }
+    },
+    { enabled: isEdit && record !== undefined }
+  )
   const level = currentUserLevel()
   const roleOptions = ROLE_OPTIONS.filter(
     (option) => Number(option.value) <= level
@@ -264,7 +297,7 @@ export default function UserForm({ isEdit }: FormProps): React.ReactElement {
         />
       }
       defaultValues={defaultValues}
-      resolver={yupResolver(schema)}>
+      resolver={yupResolver(isEdit ? editSchema(itemsHeld > 0) : createSchema)}>
       <Typography
         variant='h5'
         sx={{

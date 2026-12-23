@@ -24,6 +24,14 @@ const UserCreate = (): React.ReactElement => {
   )
 }
 
+// Only what the form can change, so that saving it doesn't undo a change made
+// meanwhile to the rest, such as a new password's expiry
+const editedFields = ({
+  name,
+  username,
+  departedDate
+}: Partial<_Users>): Partial<_Users> => ({ name, username, departedDate })
+
 const UserEdit = (): React.ReactElement => {
   const audit = useAudit()
   const [prev, setPrev] = useState<_Users>()
@@ -32,29 +40,26 @@ const UserEdit = (): React.ReactElement => {
     <Edit
       mutationOptions={{
         onSuccess: async (data: _Users) => {
-          await audit({
-            resource: constants.R_USERS,
-            activityType: AuditType.EDIT,
-            dataId: data.id,
-            activityDetail: `{
-              ${
-                prev && Object.keys(getDifference(data, prev)).length === 0
-                  ? 'User Role updated'
-                  : `"Previous values": ${
-                      prev
-                        ? JSON.stringify(getDifference(data, prev))
-                        : '"User edited"'
-                    }`
-              }
-            }`,
-            securityRelated: true,
-            subjectResource: null,
-            subjectId: null
-          })
+          const difference = getDifference(data, prev ?? {})
+          // the server audits a change of role
+          if (Object.keys(difference).length > 0) {
+            await audit({
+              resource: constants.R_USERS,
+              activityType: AuditType.EDIT,
+              dataId: data.id,
+              activityDetail: `{"Previous values": ${JSON.stringify(
+                difference
+              )}}`,
+              securityRelated: true,
+              subjectResource: null,
+              subjectId: null
+            })
+          }
           redirect(`/${constants.R_USERS}/${data?.id}/show`)
         }
       }}
       mutationMode={constants.MUTATION_MODE}
+      transform={editedFields}
       resource={constants.R_USERS}>
       <EditVal setPrev={setPrev} />
     </Edit>
