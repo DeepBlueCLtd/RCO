@@ -25,12 +25,12 @@ on two lines.
 After.
 `
     expect(parseChangelog(source)).toEqual([
-      { type: 'title', text: 'Title' },
-      { type: 'text', text: 'A paragraph on two lines.' },
-      { type: 'version', text: '1.0.0' },
-      { type: 'group', text: 'New' },
-      { type: 'list', items: ['One', 'Two, which wraps'] },
-      { type: 'text', text: 'After.' }
+      { line: 1, type: 'title', text: 'Title' },
+      { line: 3, type: 'text', text: 'A paragraph on two lines.' },
+      { line: 6, type: 'version', text: '1.0.0' },
+      { line: 8, type: 'group', text: 'New' },
+      { line: 10, type: 'list', items: ['One', 'Two, which wraps'] },
+      { line: 14, type: 'text', text: 'After.' }
     ])
   })
 })

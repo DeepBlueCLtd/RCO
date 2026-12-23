@@ -50,8 +50,8 @@ export default function WhatsNew(): React.ReactElement {
     <Card sx={{ marginY: 2 }}>
       <Title title="What's new" />
       <CardContent sx={{ maxWidth: '80ch' }}>
-        {blocks.map((block, index) => (
-          <Block key={index} block={block} />
+        {blocks.map((block) => (
+          <Block key={block.line} block={block} />
         ))}
       </CardContent>
     </Card>
