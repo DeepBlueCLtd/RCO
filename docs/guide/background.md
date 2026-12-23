@@ -10,8 +10,8 @@ Some organisations hold printed documents, disks and tapes that need special
 security handling. Somebody has to know where each one is, who has it on loan,
 and what became of it.
 
-VAL replaced an older web app that did this job, called RCO (Records Control
-Office). RCO was built on technology that could no longer be maintained.
+VAL replaced an older web app that did this job, called RCO. It was built on
+technology that could no longer be maintained.
 Library and asset management software was the obvious alternative, and much of
 the work is the same, but it didn't support the special handling procedures.
 So a new app was written, as open source.
