@@ -128,7 +128,16 @@ for (const job of JOBS) {
         .getByRole('option', { name: new RegExp(`E2E/${batchId}/`) })
         .click()
       await dialog.getByRole('button', { name: job.complete }).click()
-      await expect.poll(() => jobRow(id).reportPrintedAt).toBeNull()
+      // wait for the last of its requests before closing the page
+      await expect
+        .poll(() =>
+          querySql(
+            `SELECT id FROM item WHERE ${job.itemField} = ? ORDER BY id`,
+            id
+          ).map((item) => item.id)
+        )
+        .toEqual(itemIds)
+      expect(jobRow(id).reportPrintedAt).toBeNull()
       expect(
         querySql(
           `SELECT user FROM audit WHERE resource = ? AND dataId = ?
