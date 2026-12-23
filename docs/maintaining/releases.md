@@ -43,6 +43,8 @@ staff:
 
 - Say what they will notice, not how it was done. Leave out work behind the
   scenes.
+- End each entry with the number of its issue, or of its pull request if it has
+  none, such as `(#1137)`, so that a reader can look it up.
 - No links: the clients' networks have no internet access. Web addresses fail
   the unit tests.
 - The page understands only headings (`##`, `###`), paragraphs and `-` lists.
