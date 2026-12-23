@@ -4,7 +4,8 @@ VAL (Vault Asset Log) is a secure asset register. It records media items from
 receipt to dispatch or destruction: which batch and project they belong to,
 where they are stored, who has them on loan, and who did what.
 
-These pages are for the people who maintain, install and support it. The
+Most of these pages are for the people who maintain, install and support it. The
+[user guide](user-guide/index.md) is for those who use it from day to day. The
 source is the `docs/` folder of the
 [RCO repository](https://github.com/DeepBlueCLtd/RCO). RCO and VAL are the same
 system: the repository and its files use RCO, the app calls itself VAL.
@@ -49,6 +50,7 @@ extensions to soul for logging in, password rules and roles.
 
 | To                                   | Read                                                                 |
 | ------------------------------------ | -------------------------------------------------------------------- |
+| Use VAL day to day                   | [User guide](user-guide/index.md)                                    |
 | Understand what the vault's staff do | [Business processes](processes/index.md)                             |
 | Look up a word                       | [Glossary](guide/glossary.md)                                        |
 | Understand how it is put together    | [System overview](architecture/index.md)                             |

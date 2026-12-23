@@ -25,6 +25,7 @@ export default defineConfig({
     search: { provider: 'local' },
     outline: [2, 3],
     nav: [
+      { text: 'User guide', link: '/user-guide/' },
       { text: 'Demo', link: `${SITE}demo/` },
       { text: 'Previews', link: `${SITE}#previews` }
     ],
@@ -38,6 +39,26 @@ export default defineConfig({
           { text: 'Your first day', link: '/guide/first-day' },
           { text: 'Glossary', link: '/guide/glossary' },
           { text: 'Background and history', link: '/guide/background' }
+        ]
+      },
+      {
+        text: 'User guide',
+        items: [
+          { text: 'Using VAL', link: '/user-guide/' },
+          { text: 'Getting started', link: '/user-guide/getting-started' },
+          { text: 'Finding items', link: '/user-guide/finding-items' },
+          { text: 'Receiving items', link: '/user-guide/receiving-items' },
+          { text: 'Lending items', link: '/user-guide/lending-items' },
+          { text: 'Mustering', link: '/user-guide/mustering' },
+          { text: 'Sending items out', link: '/user-guide/sending-items' },
+          { text: 'Destroying items', link: '/user-guide/destroying-items' },
+          { text: 'Looking after users', link: '/user-guide/users' },
+          { text: 'Looking after the lists', link: '/user-guide/lists' },
+          {
+            text: 'Putting things right',
+            link: '/user-guide/putting-things-right'
+          },
+          { text: 'Good practice', link: '/user-guide/good-practice' }
         ]
       },
       {

@@ -10,6 +10,8 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
 
 ### New
 
+- A user guide, in the menu, with a search. It covers each job from receiving
+  items to destroying them, and how to put mistakes right (#1242).
 - Lists sort linked columns, such as Platform, Project and Batch, by the name
   you see (#994, #1213).
 - The search box on the item lists also finds items by those names (#1213).
@@ -29,6 +31,10 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
 - A dispatch or destruction with no items can't be completed (#1233).
 - A destroyed item, or a finalised destruction, can't be edited (#1234).
 - A new password can't be the same as the one in use (#1240).
+- In Live Items and All Items, the actions and the column headers stay in view
+  as you scroll, so you can act on items ticked lower down (#1248).
+- On the user page, the View User panel is narrower, which gives the Loaned
+  Items table more room (#1247).
 
 ### Fixed
 

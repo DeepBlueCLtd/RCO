@@ -188,3 +188,34 @@ test('ticking an item keeps the search, and leaving the list unticks it', async 
   await expect(page.locator('tbody .RaDatagrid-row').first()).toBeVisible()
   await expect(ticked).toHaveCount(0)
 })
+
+for (const list of ['richItem', 'allItems']) {
+  test(`actions and headers stay in view while scrolling ${list}`, async ({
+    page
+  }) => {
+    await page.goto(`/#/${list}`)
+    const rows = page.locator('tbody .RaDatagrid-row')
+    await expect(rows.nth(60)).toBeVisible()
+
+    const top = async (selector: string): Promise<number | undefined> =>
+      (await page.locator(selector).first().boundingBox())?.y
+    const actions = '[data-test="bulk-actions-toolbar"]'
+    const headers = '.RaDatagrid-headerCell'
+
+    // scrolling down hides the app bar, so the actions take its place
+    await rows.nth(20).getByRole('checkbox').check()
+    await page.mouse.move(600, 400)
+    await page.mouse.wheel(0, 600)
+    await expect.poll(async () => await top(actions)).toBe(0)
+    await expect.poll(async () => await top(headers)).toBe(48)
+
+    // scrolling up brings it back, and they move below it
+    await page.mouse.wheel(0, -150)
+    await expect.poll(async () => await top(actions)).toBe(48)
+    await expect.poll(async () => await top(headers)).toBe(96)
+
+    // not covered by the rows or the app bar
+    await page.getByRole('button', { name: 'Unselect' }).click()
+    await expect(page.locator('tbody input:checked')).toHaveCount(0)
+  })
+}

@@ -10,6 +10,7 @@ import {
 import type { ResourceTypes } from '../constants'
 import { Preview } from '@mui/icons-material'
 import { ButtonBase } from '@mui/material'
+import BelowAppBar from './BelowAppBar'
 
 const PreviewButton = ({
   resource
@@ -50,9 +51,21 @@ export default function DatagridConfigurableWithShow(
 
   const { selectedIds } = useListContext()
 
+  const hasBulkActions = rest.bulkActionButtons !== false
+
   const itemsStoreKeys = ['filtered-item-list', 'items-items-list']
 
   const styles = {
+    // the actions and the column headers stay in view while the rows scroll
+    '& div:has(> .RaBulkActionsToolbar-toolbar)': {
+      position: 'sticky',
+      top: 'var(--app-bar-height)',
+      zIndex: 3,
+      backgroundColor: 'background.paper'
+    },
+    '& .RaDatagrid-headerCell': {
+      top: `calc(var(--app-bar-height) + ${hasBulkActions ? '48px' : '0px'})`
+    },
     '& div .RaBulkActionsToolbar-toolbar,.RaBulkActionsToolbar-collapsed': {
       minHeight: '48px',
       height: '48px',
@@ -67,12 +80,16 @@ export default function DatagridConfigurableWithShow(
       }
     }
   }
-  const sx = itemsStoreKeys.includes(storeKey as string) ? styles : null
+  const isItemsList = itemsStoreKeys.includes(storeKey as string)
 
-  return (
-    <DatagridConfigurable sx={sx} rowClick={rowClick} {...rest}>
+  const datagrid = (
+    <DatagridConfigurable
+      sx={isItemsList ? styles : null}
+      rowClick={rowClick}
+      {...rest}>
       <PreviewButton resource={resource} />
       {children}
     </DatagridConfigurable>
   )
+  return isItemsList ? <BelowAppBar>{datagrid}</BelowAppBar> : datagrid
 }

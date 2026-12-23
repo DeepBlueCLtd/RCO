@@ -53,6 +53,11 @@ Neither can be completed until its paperwork is printed.
 
 [The audit trail](../processes/audit.md) · [Users](../processes/users.md)
 
+## Help its users
+
+- The [user guide](../user-guide/index.md) is in the menu, with its own search.
+  It needs no internet access.
+
 ## Fit the client
 
 - It runs on one machine with no internet access, from a

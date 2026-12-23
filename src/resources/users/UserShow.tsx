@@ -382,8 +382,10 @@ const UserShowComp = ({
         sx={{
           alignItems: 'start'
         }}>
-        <Box component='fieldset' style={{ width: '550px', padding: '0 15px' }}>
-          <legend>
+        <Box
+          component='fieldset'
+          sx={{ flex: '0 0 280px', minWidth: 0, margin: 0, padding: 0 }}>
+          <legend style={{ marginLeft: '15px' }}>
             <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
               {viewUser}
             </Typography>
@@ -438,45 +440,61 @@ const UserShowComp = ({
               )}
             </Typography>
 
-            <FlexBox
-              sx={{
-                justifyContent: 'left'
-              }}>
-              <Button
-                variant='outlined'
-                sx={{ marginBottom: 1 }}
-                disabled={cannotDepart()}
-                title='Mark departure date to now, to prevent login'
-                onClick={handleDepartUser}>
-                Depart Organisation
-              </Button>
-              {loanedItems.data !== undefined &&
-                loanedItems.data?.length > 0 && (
-                  <>
-                    <Warning sx={{ color: 'red' }} />
-                    <Typography variant='subtitle1' sx={{ color: 'red' }}>
-                      User still has items loaned
-                    </Typography>
-                  </>
-                )}
-            </FlexBox>
-
-            <FlexBox
-              sx={{
-                justifyContent: 'left'
-              }}>
-              <Button
-                disabled={!showReturn}
-                variant='outlined'
-                title='Set their departure date to 10 years in the future'
-                startIcon={<KeyboardReturn />}
-                onClick={handleUserReturn}>
-                Return to Organisation
-              </Button>
-            </FlexBox>
+            <Button
+              fullWidth
+              variant='outlined'
+              sx={{ marginTop: 1 }}
+              disabled={cannotDepart()}
+              title='Mark departure date to now, to prevent login'
+              onClick={handleDepartUser}>
+              Depart Organisation
+            </Button>
+            {loanedItems.data !== undefined && loanedItems.data?.length > 0 && (
+              <FlexBox sx={{ columnGap: 1, marginTop: 1 }}>
+                <Warning fontSize='small' sx={{ color: 'red' }} />
+                <Typography variant='body2' sx={{ color: 'red' }}>
+                  User still has items loaned
+                </Typography>
+              </FlexBox>
+            )}
+            <Button
+              fullWidth
+              disabled={!showReturn}
+              variant='outlined'
+              sx={{ marginTop: 1, paddingX: 1, whiteSpace: 'nowrap' }}
+              title='Set their departure date to 10 years in the future'
+              startIcon={<KeyboardReturn />}
+              onClick={handleUserReturn}>
+              Return to Organisation
+            </Button>
           </SimpleForm>
         </Box>
-        <Box component='fieldset' style={{ padding: '0 15px' }}>
+        {/* takes the rest of the width; a table too wide for it scrolls here,
+            not the whole page */}
+        <Box
+          component='fieldset'
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            margin: 0,
+            padding: '0 15px',
+            // width 0: the table's own width must not widen the page
+            '& .RaDatagrid-tableWrapper': {
+              overflowX: 'auto',
+              width: 0,
+              minWidth: '100%'
+            },
+            // the buttons for ticked items scroll too, if they don't fit
+            '& .RaBulkActionsToolbar-toolbar': {
+              overflowX: 'auto',
+              justifyContent: 'flex-start'
+            },
+            '& .RaBulkActionsToolbar-topToolbar': {
+              flex: '0 0 auto',
+              '& .MuiBox-root': { width: 'auto' },
+              '& .MuiButton-root': { whiteSpace: 'nowrap' }
+            }
+          }}>
           <legend>
             <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
               {loanedHistory}

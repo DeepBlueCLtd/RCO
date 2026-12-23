@@ -30,6 +30,9 @@ An item can only be loaned, dispatched, destroyed or moved to another location
 while it is in the vault. To lend an item to somebody else, or to dispatch one
 that is on loan, record its return first.
 
+These pages explain the rules, and where they are in the code. For step-by-step
+instructions to give to users, see the [user guide](../user-guide/index.md).
+
 ## The processes
 
 | Process                               | What it covers                                         |
@@ -64,5 +67,7 @@ recorded. Nothing is deleted: a destroyed item keeps its record.
 
 Ticking items in a list shows the actions. Only those that fit every ticked
 item are enabled; `getItemStates` in [`ItemList.tsx`][item-list] decides.
+In **Live Items** and **All Items** the actions and the column headers stay in
+view while the list scrolls.
 
 [item-list]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/items/ItemList.tsx
