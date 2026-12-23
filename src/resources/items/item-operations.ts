@@ -329,6 +329,64 @@ export const removeItemsFromDispatch = async (
 }
 
 /**
+ * Takes back items that were dispatched.
+ * This function:
+ * 1. Creates bidirectional audit entries for each item
+ * 2. Clears the dispatch reference and date via updateMany
+ *
+ * @param items - Items to return; any no longer in a dispatch are ignored
+ * @param dataProvider - Data provider for updating items
+ * @param audit - Audit function
+ * @param notify - Notification function
+ */
+export const returnItemsFromDispatch = async (
+  items: Item[],
+  dataProvider: DataProvider,
+  audit: AuditFunction,
+  notify: NotifyFunction
+): Promise<void> => {
+  const dispatched = items.filter(({ dispatchJob }) => dispatchJob)
+  if (dispatched.length === 0) return
+
+  // finish before the update, which clears the dispatch that they name
+  await Promise.all(
+    dispatched.map(async ({ id, dispatchJob }) => {
+      // Audit: dispatch -> item
+      await audit({
+        activityType: AuditType.RETURN,
+        activityDetail: 'Item returned',
+        securityRelated: false,
+        resource: constants.R_DISPATCH,
+        dataId: dispatchJob ?? null,
+        subjectId: id,
+        subjectResource: constants.R_ITEMS
+      })
+
+      // Audit: item -> dispatch
+      await audit({
+        activityType: AuditType.RETURN,
+        activityDetail: 'Dispatched Item returned',
+        securityRelated: false,
+        resource: constants.R_ITEMS,
+        dataId: id,
+        subjectId: dispatchJob ?? null,
+        subjectResource: constants.R_DISPATCH
+      })
+    })
+  )
+
+  await dataProvider.updateMany(constants.R_ITEMS, {
+    ids: dispatched.map(({ id }) => id),
+    data: {
+      dispatchJob: null,
+      dispatchedDate: null
+    }
+  })
+
+  notify(`${dispatched.length} items returned`, { type: 'success' })
+}
+
+/**
  * Records that a receipt has been received for a dispatch.
  *
  * @param dispatchId - ID of the dispatch
