@@ -13,6 +13,9 @@ databases, with test users added, so they never change yours.
 
 GitHub runs all three on every pull request.
 
+For finding what no test covers yet, there is a checklist for
+[exploratory testing](exploratory-testing.md).
+
 ## Running fewer
 
 ```bash

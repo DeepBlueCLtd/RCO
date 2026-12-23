@@ -5,7 +5,6 @@ import * as constants from '../../../constants'
 
 import {
   Form,
-  type Identifier,
   SelectInput,
   useDataProvider,
   useNotify,
@@ -13,9 +12,10 @@ import {
 } from 'react-admin'
 import FlexBox from '../../../components/FlexBox'
 import useVaultLocationAudit from '../../../hooks/useVaultLocationAudit'
+import useOneAtATime from '../../../hooks/useOneAtATime'
 
 interface ChangeLocationProps {
-  ids: Identifier[]
+  ids: number[]
   onCancel?: () => void
   successCallback?: (data?: any) => void
   errorCallback?: (data?: any) => void
@@ -56,14 +56,13 @@ export default function ChangeLocation(
   const [vaultLocation, setVaultLocation] = useState<IntegerReferenceItem[]>([])
   const dataProvider = useDataProvider()
   const vaultLocationsAudit = useVaultLocationAudit()
+  const oneAtATime = useOneAtATime()
 
   async function onSubmit(values: FormState): Promise<void> {
     try {
-      await vaultLocationsAudit(
-        values.vaultLocation,
-        undefined,
-        values.editRemarks
-      )
+      await vaultLocationsAudit(values.vaultLocation, ids, {
+        editRemarks: values.editRemarks
+      })
 
       const valuesCopy = values as Partial<FormState>
       delete valuesCopy.editRemarks
@@ -130,7 +129,11 @@ export default function ChangeLocation(
           <Button
             variant='contained'
             disabled={disabled}
-            onClick={handleSubmit(onSubmit) as any}>
+            onClick={() => {
+              void oneAtATime(async () => {
+                await handleSubmit(onSubmit)()
+              })
+            }}>
             Submit
           </Button>
           <Button color='secondary' variant='outlined' onClick={onCancel}>

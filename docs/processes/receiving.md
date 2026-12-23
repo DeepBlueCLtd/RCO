@@ -61,29 +61,30 @@ batch `35/2026` is `35/2026/1`.
 
 - **Editing** an item asks for remarks. The old values and the remarks go in
   the [audit trail](audit.md), and a change of protection is marked as security
-  related.
+  related. A new vault location is recorded as a move as well.
 - **Change Location**, on ticked items in a list, moves several at once. The
   audit trail records the move against the item, the old location and the new
   one.
 
 ## For maintainers
 
-| What                        | Where                                                                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Batch numbering             | `generateBatchId` in [`BatchLifeCycle.ts`][batch-lifecycle], run after the batch is created                                                                |
-| Item numbering              | [`ItemLifeCycle.ts`][item-lifecycle]: the batch's number, then the count of items in it                                                                    |
-| Forms                       | [`BatchForm.tsx`][batch-form], [`ItemForm/`][item-form], [`ProjectForm.tsx`][project-form]                                                                 |
-| Codes, handles and caves    | Rows in `itemCode`, `itemHandle` and `itemCave`; a text copy in `item.protectionString` saves lists a join                                                 |
-| Location moves in the audit | [`useVaultLocationAudit.ts`][location-audit]                                                                                                               |
-| Browser tests               | [`batches-items.spec.ts`][t-batches], [`item-codes.spec.ts`][t-codes], [`projects-addresses.spec.ts`][t-projects], [`change-location.spec.ts`][t-location] |
+| What                        | Where                                                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Batch numbering             | `generateBatchId` in [`BatchLifeCycle.ts`][batch-lifecycle], run after the batch is created                                                                                                 |
+| Item numbering              | [`ItemLifeCycle.ts`][item-lifecycle]: the batch's number, then the count of items in it                                                                                                     |
+| Forms                       | [`BatchForm.tsx`][batch-form], [`ItemForm/`][item-form], [`ProjectForm.tsx`][project-form]                                                                                                  |
+| Codes, handles and caves    | Rows in `itemCode`, `itemHandle` and `itemCave`; a text copy in `item.protectionString` saves lists a join                                                                                  |
+| Location moves in the audit | [`location-audit.ts`][location-audit], from the item form through `ItemLifeCycle.ts` and from lists through `useVaultLocationAudit`                                                         |
+| Browser tests               | [`batches-items.spec.ts`][t-batches], [`item-codes.spec.ts`][t-codes], [`projects-addresses.spec.ts`][t-projects], [`change-location.spec.ts`][t-location], [`item-audit.spec.ts`][t-audit] |
 
 [batch-lifecycle]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/providers/dataProvider/resource-callbacks/BatchLifeCycle.ts
 [item-lifecycle]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/providers/dataProvider/resource-callbacks/ItemLifeCycle.ts
 [batch-form]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/batches/BatchForm.tsx
 [item-form]: https://github.com/DeepBlueCLtd/RCO/tree/main/src/resources/items/ItemForm
 [project-form]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/projects/ProjectForm.tsx
-[location-audit]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/hooks/useVaultLocationAudit.ts
+[location-audit]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/utils/location-audit.ts
 [t-batches]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/batches-items.spec.ts
 [t-codes]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/item-codes.spec.ts
 [t-projects]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/projects-addresses.spec.ts
 [t-location]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/change-location.spec.ts
+[t-audit]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/item-audit.spec.ts

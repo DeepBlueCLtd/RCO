@@ -7,8 +7,9 @@ import {
   extendLifeCycle
 } from '../dataprovider-utils'
 import { AuditType } from '../../../utils/activity-types'
+import { auditMoves } from '../../../utils/location-audit'
 import { R_BATCHES, R_ITEMS, SAVE_EVENT } from '../../../constants'
-import type { CreateParams, UpdateParams } from 'react-admin'
+import type { CreateParams, ResourceCallback, UpdateParams } from 'react-admin'
 import { emitter } from '../../../resources/items/ItemForm/ItemFormToolbar'
 import { generateRichItems } from '../../../utils/generateData'
 
@@ -86,6 +87,40 @@ const securityRelated: (record: UpdateParams) => boolean = (record) => {
   return record.previousData.protectiveMarking !== record.data.protectiveMarking
 }
 
+/** Audits a change of location made on the item's form. */
+const auditMove =
+  (audit: AuditFunctionType) =>
+  async (
+    record: UpdateParams<Item>,
+    dataProvider: DataProvider
+  ): Promise<UpdateParams<Item>> => {
+    const { vaultLocation, editRemarks } = record.data as Partial<Item> & {
+      editRemarks?: string
+    }
+    if (vaultLocation) {
+      await auditMoves(
+        dataProvider,
+        audit,
+        [record.previousData],
+        vaultLocation,
+        { editRemarks }
+      )
+    }
+    return record
+  }
+
 export default (audit: AuditFunctionType): ResourceCallbacks => {
-  return extendLifeCycle(R_ITEMS, audit, securityRelated, lifeCycles(audit))
+  const { beforeUpdate, ...callbacks } = extendLifeCycle(
+    R_ITEMS,
+    audit,
+    securityRelated,
+    lifeCycles(audit)
+  )
+  return {
+    ...callbacks,
+    // the move first: auditing the values takes the remarks off the record
+    beforeUpdate: [auditMove(audit), beforeUpdate].flat() as Array<
+      ResourceCallback<UpdateParams<Item>>
+    >
+  }
 }

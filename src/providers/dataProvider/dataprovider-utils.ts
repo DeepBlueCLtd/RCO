@@ -24,9 +24,16 @@ export const getDifference = (
 ): Record<any, string | null> => {
   const valuesChanged: Record<string, any> = {}
   Object.keys(data).forEach((item) => {
+    // null is an object to typeof, but clearing a value is a change
+    const isCleared =
+      data[item] === null &&
+      previousData[item] !== null &&
+      previousData[item] !== undefined &&
+      previousData[item] !== ''
     const isDateModified =
       data[item] instanceof Date && !isSameDate(data[item], previousData[item])
     if (
+      isCleared ||
       isDateModified ||
       (typeof data[item] !== 'object' &&
         data[item] !== previousData[item] &&

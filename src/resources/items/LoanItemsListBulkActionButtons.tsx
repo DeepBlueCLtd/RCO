@@ -15,6 +15,7 @@ import {
 import FlexBox from '../../components/FlexBox'
 import useCheckAvailable from '../../hooks/useCheckAvailable'
 import * as constants from '../../constants'
+import useOneAtATime from '../../hooks/useOneAtATime'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 import SourceInput from '../../components/SourceInput'
@@ -144,6 +145,7 @@ function LoanItemsReturn(props: LoanItemsModalProps): React.ReactElement {
   const { items, onClose } = props
 
   const { usersById } = useUser()
+  const oneAtATime = useOneAtATime()
   const dataProvider = useDataProvider<CustomDataProvider & DataProvider>()
   const notify = useNotify()
   const refresh = useRefresh()
@@ -188,7 +190,7 @@ function LoanItemsReturn(props: LoanItemsModalProps): React.ReactElement {
           variant='contained'
           color='primary'
           onClick={() => {
-            void handleLoanReturn()
+            void oneAtATime(handleLoanReturn)
           }}>
           Return
         </Button>

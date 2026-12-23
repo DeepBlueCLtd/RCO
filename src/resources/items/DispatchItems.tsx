@@ -14,6 +14,7 @@ import type React from 'react'
 import { useEffect, useState } from 'react'
 import useAudit from '../../hooks/useAudit'
 import useCheckAvailable from '../../hooks/useCheckAvailable'
+import useOneAtATime from '../../hooks/useOneAtATime'
 import {
   addItemsToDispatch,
   type NotifyFunction,
@@ -46,6 +47,7 @@ export default function DispatchItems(props: Props): React.ReactElement {
   const notify = useNotify()
   const audit = useAudit()
   const checkAvailable = useCheckAvailable()
+  const oneAtATime = useOneAtATime()
 
   const [loading, setLoading] = useState(false)
   const [items, setItems] = useState<Dispatch[]>([])
@@ -134,7 +136,7 @@ export default function DispatchItems(props: Props): React.ReactElement {
         <Button
           disabled={items.length === 0}
           onClick={() => {
-            void onAddToDispatch()
+            void oneAtATime(onAddToDispatch)
           }}
           variant='contained'>
           Dispatch
