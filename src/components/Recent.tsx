@@ -1,17 +1,26 @@
 import { Card, CardContent } from '@mui/material'
-import { Box, type Theme, Typography, type SxProps } from '@mui/material'
-import React from 'react'
+import {
+  Box,
+  Button,
+  type Theme,
+  Typography,
+  type SxProps
+} from '@mui/material'
+import React, { useState } from 'react'
 import {
   Datagrid,
   type FilterPayload,
   List,
   ResourceContext,
   TextField,
-  type DatagridProps
+  type DatagridProps,
+  type SortPayload,
+  useListContext
 } from 'react-admin'
 import { type CSSObject, styled } from '@mui/material/styles'
 import { Link } from 'react-router-dom'
 import { ICON_BATCH, R_BATCHES } from '../constants'
+import FlexBox from './FlexBox'
 import SourceField from './SourceField'
 
 const labelStyle = ({ theme }: { theme: Theme }): CSSObject => ({
@@ -64,6 +73,27 @@ interface Props<T> extends DatagridProps {
   search?: string
   rowSx?: (data: T) => SxProps
   isTitleClickable?: boolean
+  sort?: SortPayload
+  /** Say when there are more rows than shown, with a button to show them */
+  expandable?: boolean
+}
+
+/** The most rows an expanded list shows */
+const EXPANDED_COUNT = 1000
+
+const ShowAll = ({ onClick }: { onClick: () => void }): React.ReactNode => {
+  const { data = [], total = 0 } = useListContext()
+  if (total <= data.length) return null
+  return (
+    <FlexBox sx={{ justifyContent: 'center', padding: '5px' }}>
+      <Typography variant='body2'>
+        Showing {data.length} of {total}
+      </Typography>
+      <Button size='small' onClick={onClick}>
+        Show all
+      </Button>
+    </FlexBox>
+  )
 }
 
 function Column<T extends Batch | Dispatch | LoanUser>(
@@ -142,8 +172,11 @@ export default function Recent<T extends Batch | Dispatch | LoanUser>(
     search,
     rowSx,
     rowClick,
-    isTitleClickable
+    isTitleClickable,
+    sort = { field: 'id', order: 'DESC' },
+    expandable = false
   } = props
+  const [expanded, setExpanded] = useState(false)
 
   return (
     <RecentCard
@@ -156,9 +189,9 @@ export default function Recent<T extends Batch | Dispatch | LoanUser>(
           filter={filter}
           storeKey={`recent-${resource}`}
           actions={false}
-          perPage={itemsCount}
+          perPage={expanded ? EXPANDED_COUNT : itemsCount}
           pagination={false}
-          sort={{ field: 'id', order: 'DESC' }}
+          sort={sort}
           empty={<></>}>
           <Datagrid
             rowSx={rowSx}
@@ -169,6 +202,13 @@ export default function Recent<T extends Batch | Dispatch | LoanUser>(
               <Column<T> key={index} {...column} sortable={false} />
             ))}
           </Datagrid>
+          {expandable && !expanded ? (
+            <ShowAll
+              onClick={() => {
+                setExpanded(true)
+              }}
+            />
+          ) : null}
         </List>
       </ResourceContext.Provider>
     </RecentCard>
