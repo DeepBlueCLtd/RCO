@@ -56,8 +56,10 @@ the record. Bringing it into VAL is a feature idea ([issue 849][849]).
 | User muster list     | [`UserMusterList.tsx`][user]                                                          |
 | Signature blocks     | [`ReportSignature.tsx`][signature]                                                    |
 | Header marking       | `headerMarking` in [`configData`](../architecture/database.md#configdata)             |
+| Browser tests        | [`mustering.spec.ts`][test]                                                           |
 
 [849]: https://github.com/DeepBlueCLtd/RCO/issues/849
 [location]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/components/VaultLocationReport.tsx
 [user]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/users/UserMusterList.tsx
 [signature]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/components/ReportSignature.tsx
+[test]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/mustering.spec.ts

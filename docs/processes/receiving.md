@@ -68,14 +68,14 @@ batch `35/2026` is `35/2026/1`.
 
 ## For maintainers
 
-| What                        | Where                                                                                                             |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Batch numbering             | `generateBatchId` in [`BatchLifeCycle.ts`][batch-lifecycle], run after the batch is created                       |
-| Item numbering              | [`ItemLifeCycle.ts`][item-lifecycle]: the batch's number, then the count of items in it                           |
-| Forms                       | [`BatchForm.tsx`][batch-form], [`ItemForm/`][item-form], [`ProjectForm.tsx`][project-form]                        |
-| Codes, handles and caves    | Rows in `itemCode`, `itemHandle` and `itemCave`; a text copy in `item.protectionString` saves lists a join        |
-| Location moves in the audit | [`useVaultLocationAudit.ts`][location-audit]                                                                      |
-| Browser tests               | [`batches-items.spec.ts`][t-batches], [`item-codes.spec.ts`][t-codes], [`projects-addresses.spec.ts`][t-projects] |
+| What                        | Where                                                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Batch numbering             | `generateBatchId` in [`BatchLifeCycle.ts`][batch-lifecycle], run after the batch is created                                                                |
+| Item numbering              | [`ItemLifeCycle.ts`][item-lifecycle]: the batch's number, then the count of items in it                                                                    |
+| Forms                       | [`BatchForm.tsx`][batch-form], [`ItemForm/`][item-form], [`ProjectForm.tsx`][project-form]                                                                 |
+| Codes, handles and caves    | Rows in `itemCode`, `itemHandle` and `itemCave`; a text copy in `item.protectionString` saves lists a join                                                 |
+| Location moves in the audit | [`useVaultLocationAudit.ts`][location-audit]                                                                                                               |
+| Browser tests               | [`batches-items.spec.ts`][t-batches], [`item-codes.spec.ts`][t-codes], [`projects-addresses.spec.ts`][t-projects], [`change-location.spec.ts`][t-location] |
 
 [batch-lifecycle]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/providers/dataProvider/resource-callbacks/BatchLifeCycle.ts
 [item-lifecycle]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/providers/dataProvider/resource-callbacks/ItemLifeCycle.ts
@@ -86,3 +86,4 @@ batch `35/2026` is `35/2026/1`.
 [t-batches]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/batches-items.spec.ts
 [t-codes]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/item-codes.spec.ts
 [t-projects]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/projects-addresses.spec.ts
+[t-location]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/change-location.spec.ts

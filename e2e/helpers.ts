@@ -99,6 +99,16 @@ export const seedBatch = (
     return { batchId, itemIds, itemNumbers }
   })
 
+/** Insert an active vault location. Returns its id. */
+export const seedVaultLocation = (name: string): number =>
+  harness.withDb(process.env.E2E_DB_PATH, (db: any) =>
+    Number(
+      db
+        .prepare('INSERT INTO vaultLocation (name, active) VALUES (?, 1)')
+        .run(name).lastInsertRowid
+    )
+  )
+
 /** Tick the list rows for the given item numbers. */
 export const selectItems = async (
   page: Page,
