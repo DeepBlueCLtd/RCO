@@ -42,7 +42,7 @@ export default defineConfig({
         ]
       },
       {
-        text: 'User guide (draft)',
+        text: 'User guide',
         items: [
           { text: 'Using VAL', link: '/user-guide/' },
           { text: 'Getting started', link: '/user-guide/getting-started' },

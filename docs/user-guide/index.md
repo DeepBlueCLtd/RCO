@@ -4,9 +4,6 @@ VAL is the register of everything the vault holds. For each item it knows what
 it is, where it is or who has it, and how it got there. This guide is for the
 people who use it from day to day.
 
-> **This guide is a draft.** It will be supplied with VAL once it is finished.
-> Until then, tell us what is missing or wrong.
-
 ## Find what you need
 
 | I want to                                               | Go to                                           |
