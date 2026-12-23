@@ -11,7 +11,8 @@ import {
   TextInput
 } from 'react-admin'
 import FlexBox from '../../../components/FlexBox'
-import useVaultLocationAudit from '../../../hooks/useVaultLocationAudit'
+import useAudit from '../../../hooks/useAudit'
+import { auditMoves } from '../../../utils/location-audit'
 import useOneAtATime from '../../../hooks/useOneAtATime'
 
 interface ChangeLocationProps {
@@ -44,36 +45,38 @@ export default function ChangeLocation(
   const { ids, onCancel, successCallback, errorCallback } = props
   const notify = useNotify()
 
-  const {
-    control,
-    handleSubmit,
-    watch,
-    formState: { isDirty }
-  } = useForm<FormState>()
+  const { control, handleSubmit, watch } = useForm<FormState>()
 
-  const vaultLocationValue: number | string = watch('vaultLocation')
+  const vaultLocationValue: number | string | undefined = watch('vaultLocation')
 
   const [vaultLocation, setVaultLocation] = useState<IntegerReferenceItem[]>([])
   const dataProvider = useDataProvider()
-  const vaultLocationsAudit = useVaultLocationAudit()
+  const audit = useAudit()
   const oneAtATime = useOneAtATime()
 
   async function onSubmit(values: FormState): Promise<void> {
     try {
-      await vaultLocationsAudit(values.vaultLocation, ids, {
-        editRemarks: values.editRemarks
-      })
-
-      const valuesCopy = values as Partial<FormState>
-      delete valuesCopy.editRemarks
-
+      const { vaultLocation, editRemarks } = values
+      // the audit needs the locations that the items are leaving, but is
+      // written after the move, in case the server refuses it
+      const { data: items } = await dataProvider.getMany<Item>(
+        constants.R_ITEMS,
+        { ids }
+      )
       const { data } = await dataProvider.updateMany<Item>(constants.R_ITEMS, {
         ids,
-        data: valuesCopy
+        data: { vaultLocation }
+      })
+      await auditMoves(dataProvider, audit, items, vaultLocation, {
+        editRemarks
       })
       notify('Elements updated')
       successCallback?.(data)
     } catch (error) {
+      notify(
+        error instanceof Error ? error.message : 'The items were not moved',
+        { type: 'error' }
+      )
       errorCallback?.(error)
     }
   }
@@ -91,8 +94,8 @@ export default function ChangeLocation(
       .catch(console.log)
   }, [])
 
-  const dirtyVal: boolean = isDirty
-  const disabled: boolean = !dirtyVal || typeof vaultLocationValue === 'string'
+  // nothing chosen yet, or the choice was cleared
+  const disabled: boolean = typeof vaultLocationValue !== 'number'
 
   return (
     <Box sx={style}>

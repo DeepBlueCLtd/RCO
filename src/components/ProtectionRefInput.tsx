@@ -21,7 +21,7 @@ import {
   useRedirect
 } from 'react-admin'
 import { Box } from '@mui/system'
-import { R_RICH_ITEMS } from '../constants'
+import { ALL_ROWS, R_RICH_ITEMS } from '../constants'
 
 interface Props<T, RefTable> {
   reference: string
@@ -83,6 +83,7 @@ export default function ProtectionRefInput<
     resource
   )
   const { data: options = NO_RECORDS } = useGetList<T>(reference, {
+    pagination: ALL_ROWS,
     sort: { field: 'id', order: 'ASC' },
     ...(!isEdit && !show ? { filter: { active: true } } : null)
   })
@@ -95,6 +96,7 @@ export default function ProtectionRefInput<
     return results
   }, [options])
   const { data: selectedItems = NO_RECORDS } = useGetList<RefTable>(refTable, {
+    pagination: ALL_ROWS,
     filter: {
       [resource]: process.env.MOCK ? record?.id : record?.id ?? null
     }
