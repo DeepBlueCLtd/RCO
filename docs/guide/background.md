@@ -28,28 +28,45 @@ with it. That map set the scope of VAL:
 flowchart TB
   subgraph receipt["1. Receipt"]
     direction LR
-    a1([Create a project]) --> a2[Generate its number] --> a3[Add its details] --> a4[(Project added)]
+    a1([Create a project]) --> a2[Generate its number]
+    a2 --> a3[Add its details]
+    a3 --> a4[(Project added)]
     b1([Register items]) --> b2[Add each record] --> b3[(Item added)]
-    c1([Store in the vault]) --> c2[Give the item a place] --> c3[(Location updated)]
+    c1([Store in the vault]) --> c2[Give the item a place]
+    c2 --> c3[(Location updated)]
   end
   subgraph loans["2. Loans"]
     direction LR
-    d1([Lend an item]) --> d2[Choose the person] --> d3[Record their receipt] --> d4[(Location updated,<br/>loan added)] --> d5[/Loan record card/]
-    e1([Return a loan]) --> e2[Find the person] --> e3[Tick off the items] --> e4[(Loan cleared)]
+    d1([Lend an item]) --> d2[Choose the person]
+    d2 --> d3[Record their receipt]
+    d3 --> d4[(Location updated,<br/>loan added)]
+    d4 --> d5[/Loan record card/]
+    e1([Return a loan]) --> e2[Find the person]
+    e2 --> e3[Tick off the items]
+    e3 --> e4[(Loan cleared)]
   end
   subgraph transfer["3. External transfer"]
     direction LR
-    f1([Send items out]) --> f2[Name the recipient] --> f3[Add the items] --> f4[/Receipt note/] --> f5[(Location updated)]
+    f1([Send items out]) --> f2[Name the recipient]
+    f2 --> f3[Add the items]
+    f3 --> f4[/Receipt note/]
+    f4 --> f5[(Location updated)]
     g1([Send a hastener]) --> g2[See what is pending] --> g3[/Hastener letter/]
-    h1([Receipt note returned]) --> h2[See what is pending] --> h3[Tick it off] --> h4[(Marked as received)]
+    h1([Receipt note returned]) --> h2[See what is pending]
+    h2 --> h3[Tick it off]
+    h3 --> h4[(Marked as received)]
   end
   subgraph destroy["4. Destruction"]
     direction LR
-    i1([Destroy items]) --> i2[Start a destruction] --> i3[Assign the items] --> i4[/Destruction certificate/] --> i5[(Marked as destroyed)]
+    i1([Destroy items]) --> i2[Start a destruction]
+    i2 --> i3[Assign the items]
+    i3 --> i4[/Destruction certificate/]
+    i4 --> i5[(Marked as destroyed)]
   end
   subgraph admin["5. Administration"]
     direction LR
-    j1([Annual muster]) --> j2[Choose a location<br/>or a person] --> j3[/Muster list/]
+    j1([Annual muster]) --> j2[Choose a location<br/>or a person]
+    j2 --> j3[/Muster list/]
     k1([Look after the lists]) --> k2[Edit the drop-down lists]
   end
   receipt ~~~ loans ~~~ transfer ~~~ destroy ~~~ admin
