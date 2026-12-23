@@ -9,14 +9,15 @@ import {
   useUpdate,
   useGetIdentity,
   useNotify,
+  useDataProvider,
   useGetOne,
   type UpdateParams,
   Count,
   useUpdateMany,
-  useGetList,
   TopToolbar,
   EditButton,
-  useRedirect
+  useRedirect,
+  useRefresh
 } from 'react-admin'
 import { Box, Typography } from '@mui/material'
 import FlexBox from '../../components/FlexBox'
@@ -37,6 +38,7 @@ import {
   type UpdateManyFunction
 } from './destruction-operations'
 import { saveDestructionReportPrinted } from '../items/item-operations'
+import { getItemsToComplete } from '../items/job-operations'
 
 const Finalised = (): React.ReactElement => {
   const record = useRecordContext<Destruction>()
@@ -76,6 +78,7 @@ const ShowActions = (): React.ReactElement => {
 interface FooterProps {
   handleOpen: (open: DestructionModal) => void
   destroy: (data: UpdateParams) => Promise<void>
+  canComplete: () => Promise<boolean>
 }
 
 const Footer = (props: FooterProps): React.ReactElement => {
@@ -84,12 +87,12 @@ const Footer = (props: FooterProps): React.ReactElement => {
   const [open, setOpen] = useState(false)
   const hasWritePermission = hasAccess(constants.R_ITEMS, { write: true })
   const { data } = useGetIdentity()
-  const { handleOpen, destroy } = props
+  const { handleOpen, destroy, canComplete } = props
   const user = getUser()
   const destroyed: boolean = !hasWritePermission || isFinalised(record)
 
-  const handleDestroy = (): void => {
-    setOpen(true)
+  const handleDestroy = async (): Promise<void> => {
+    if (await canComplete()) setOpen(true)
   }
 
   const onConfirm = async (): Promise<void> => {
@@ -130,7 +133,9 @@ const Footer = (props: FooterProps): React.ReactElement => {
             variant='contained'
             label='Destroy'
             disabled={destroyed || !record.reportPrintedAt}
-            onClick={handleDestroy}
+            onClick={() => {
+              void handleDestroy()
+            }}
           />
         </FlexBox>
       ) : null}
@@ -163,14 +168,9 @@ export default function DestructionShow(): React.ReactElement {
   const [updateMany] = useUpdateMany<Item>()
   const notify = useNotify()
   const audit = useAudit()
+  const refresh = useRefresh()
   const { id } = useParams()
-  const { data: itemsAdded = [] as Item[] } = useGetList<Item>(
-    constants.R_ITEMS,
-    {
-      filter: { destruction: id },
-      pagination: { page: 1, perPage: 1000 }
-    }
-  )
+  const dataProvider = useDataProvider()
   const { data: record } = useGetOne<Destruction>(constants.R_DESTRUCTION, {
     id: Number(id)
   })
@@ -179,11 +179,29 @@ export default function DestructionShow(): React.ReactElement {
     setOpen(value)
   }
 
+  // reads the items again, and says why if they can't go
+  const getItems = async (): Promise<Item[] | undefined> => {
+    const items = await getItemsToComplete(
+      constants.R_DESTRUCTION,
+      Number(id),
+      dataProvider,
+      notify
+    )
+    if (items === undefined) refresh()
+    return items
+  }
+
+  const canComplete = async (): Promise<boolean> =>
+    (await getItems()) !== undefined
+
   const destroy = async (data: UpdateParams): Promise<void> => {
     if (!record?.id || !id) return
 
+    const items = await getItems()
+    if (items === undefined) return
+
     await executeDestruction(
-      itemsAdded,
+      items,
       parseInt(id),
       record.id,
       data,
@@ -230,7 +248,11 @@ export default function DestructionShow(): React.ReactElement {
               <TextField<Destruction> source='remarks' />
               <TextField<Destruction> source='vault' />
             </SimpleShowLayout>
-            <Footer handleOpen={handleOpen} destroy={destroy} />
+            <Footer
+              handleOpen={handleOpen}
+              destroy={destroy}
+              canComplete={canComplete}
+            />
           </Show>
         </Box>
       </Box>

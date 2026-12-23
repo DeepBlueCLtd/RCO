@@ -3,6 +3,7 @@ import type { AuditData } from '../../utils/audit'
 import { AuditType } from '../../utils/activity-types'
 import * as constants from '../../constants'
 import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
+import { type JobDataProvider, prepareToChangeItems } from './job-operations'
 
 export type UpdateFunction<RecordType extends RaRecord = RaRecord> = (
   resource: string,
@@ -21,7 +22,7 @@ export type NotifyFunction = (
   options?: { type?: 'success' | 'error' | 'warning' | 'info' }
 ) => void
 
-export interface DataProvider {
+export interface DataProvider extends Pick<JobDataProvider, 'getOne'> {
   updateMany: (
     resource?: string,
     params?: { ids?: number[]; data?: unknown }
@@ -50,6 +51,15 @@ export const addItemsToDestruction = async (
   audit: AuditFunction,
   notify: NotifyFunction
 ): Promise<void> => {
+  const canChange = await prepareToChangeItems(
+    constants.R_DESTRUCTION,
+    destructionJobId,
+    dataProvider,
+    audit,
+    notify
+  )
+  if (!canChange) return
+
   // Filter items that can be added to destruction
   const eligibleItems = items.filter(
     ({ loanedDate, loanedTo, destructionDate, id }) => {
@@ -124,6 +134,15 @@ export const addItemsToDispatch = async (
   audit: AuditFunction,
   notify: NotifyFunction
 ): Promise<void> => {
+  const canChange = await prepareToChangeItems(
+    constants.R_DISPATCH,
+    dispatchJobId,
+    dataProvider,
+    audit,
+    notify
+  )
+  if (!canChange) return
+
   // Filter items by ID
   const eligibleItems = items.filter(({ id }) => itemIds.includes(id))
 
@@ -186,6 +205,19 @@ export const removeItemsFromDestruction = async (
   audit: AuditFunction,
   notify: NotifyFunction
 ): Promise<void> => {
+  const jobs = new Set(items.map(({ destruction }) => destruction))
+  for (const jobId of jobs) {
+    if (!jobId) continue
+    const canChange = await prepareToChangeItems(
+      constants.R_DESTRUCTION,
+      jobId,
+      dataProvider,
+      audit,
+      notify
+    )
+    if (!canChange) return
+  }
+
   // Create audit entries for each item
   const auditPromises = items.map(async (item) => {
     const { id, destruction } = item
@@ -246,6 +278,19 @@ export const removeItemsFromDispatch = async (
   audit: AuditFunction,
   notify: NotifyFunction
 ): Promise<void> => {
+  const jobs = new Set(items.map(({ dispatchJob }) => dispatchJob))
+  for (const jobId of jobs) {
+    if (!jobId) continue
+    const canChange = await prepareToChangeItems(
+      constants.R_DISPATCH,
+      jobId,
+      dataProvider,
+      audit,
+      notify
+    )
+    if (!canChange) return
+  }
+
   const auditPromises = items.map(async ({ id, dispatchJob }) => {
     // Audit: dispatch -> item
     await audit({
