@@ -34,8 +34,9 @@ VAL, but not a role that can change anything.
 ## Seeing what is on loan
 
 The welcome page lists each holder and how many items they have; clicking one
-opens the list. A user's own page shows the same items. For a signed check of
-what somebody holds, print a [user muster list](mustering.md).
+opens the list. It shows 10 holders, and **Show all** shows the rest. A user's
+own page shows the same items. For a signed check of what somebody holds, print
+a [user muster list](mustering.md).
 
 ## For maintainers
 

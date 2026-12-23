@@ -1,5 +1,13 @@
 import { test, expect } from '../fixtures'
-import { USERS, login, seedBatch } from '../helpers'
+import {
+  USERS,
+  login,
+  runSql,
+  seedBatch,
+  seedDestruction,
+  seedDispatch,
+  selectItems
+} from '../helpers'
 
 // Users with only the default role can look but not change anything.
 test.describe('default role is read-only', () => {
@@ -40,5 +48,41 @@ test.describe('default role is read-only', () => {
         toolbar.getByRole('button', { name, exact: true })
       ).toBeDisabled()
     }
+  })
+
+  // the server refuses the change, but not the audit entry written before it
+  test('a dispatched item cannot be returned', async ({ page }) => {
+    const { batchId, itemNumbers } = seedBatch(1)
+    runSql(
+      'UPDATE item SET dispatchJob = ?, dispatchedDate = ? WHERE batch = ?',
+      seedDispatch(`E2E-read-only-${batchId}`),
+      new Date().toISOString(),
+      batchId
+    )
+    await page.goto(`/#/batch/${batchId}/show`)
+    await selectItems(page, itemNumbers)
+    const toolbar = page.locator('[data-test="bulk-actions-toolbar"]')
+    await expect(toolbar).toContainText('1 item selected')
+    // the buttons settle once the ticked item has been read
+    await page.waitForTimeout(1000)
+    await expect(
+      toolbar.getByRole('button', { name: 'Return', exact: true })
+    ).toBeDisabled()
+  })
+
+  test('an item cannot be removed from a destruction', async ({ page }) => {
+    const { batchId, itemNumbers } = seedBatch(1)
+    const destructionId = seedDestruction(`E2E-read-only-${batchId}`)
+    runSql(
+      'UPDATE item SET destruction = ? WHERE batch = ?',
+      destructionId,
+      batchId
+    )
+    await page.goto(`/#/destruction/${destructionId}/show`)
+    await selectItems(page, itemNumbers)
+    const toolbar = page.locator('[data-test="bulk-actions-toolbar"]')
+    await expect(toolbar).toContainText('1 item selected')
+    await page.waitForTimeout(1000)
+    await expect(toolbar.getByRole('button', { name: 'Remove' })).toHaveCount(0)
   })
 })

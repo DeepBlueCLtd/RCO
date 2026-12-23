@@ -42,12 +42,13 @@ import DateRangePicker, {
 import useCanAccess from '../../hooks/useCanAccess'
 import DestroyItems from './DestroyItems'
 import DestroyRestoreItems from './DestroyRestoreItems'
-import { AuditType } from '../../utils/activity-types'
 import useAudit from '../../hooks/useAudit'
+import useOneAtATime from '../../hooks/useOneAtATime'
 import DatagridConfigurableWithShow from '../../components/DatagridConfigurableWithShow'
 import DispatchItems from './DispatchItems'
 import {
   removeItemsFromDispatch,
+  returnItemsFromDispatch,
   type DataProvider,
   type NotifyFunction
 } from './item-operations'
@@ -332,6 +333,8 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
   const notify = useNotify()
 
   const { hasAccess } = useCanAccess()
+  const canWrite = hasAccess(constants.R_ITEMS, { write: true })
+  const oneAtATime = useOneAtATime()
 
   useEffect(() => {
     const {
@@ -369,14 +372,20 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
     refresh()
   }
 
-  const removeFromDispatch = async (): Promise<void> => {
+  const getSelectedItems = async (): Promise<Item[]> => {
     const { data: items } = await dataProvider.getMany<Item>(
       constants.R_ITEMS,
       { ids: selectedIds }
     )
+    return items
+  }
+
+  const removeFromDispatch = async (): Promise<void> => {
+    const items = (await getSelectedItems()).filter((item) => item.dispatchJob)
+    if (items.length === 0) return
     await removeItemsFromDispatch(
       items,
-      selectedIds,
+      items.map((item) => item.id),
       dataProvider as DataProvider,
       audit,
       notify as NotifyFunction
@@ -385,49 +394,18 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
   }
 
   const returnDispatchedItems = async (): Promise<void> => {
-    // not awaited, as before: the audit runs alongside the update
-    void Promise.all(
-      selectedIds.map(async (itemId) => {
-        const { data } = await dataProvider.getOne<Item>(constants.R_ITEMS, {
-          id: itemId
-        })
-        const auditData = {
-          activityType: AuditType.RETURN,
-          activityDetail: 'Item returned',
-          securityRelated: false,
-          dataId: data.dispatchJob,
-          resource: constants.R_DISPATCH,
-          subjectId: itemId,
-          subjectResource: constants.R_ITEMS
-        }
-        await audit(auditData)
-        await audit({
-          ...auditData,
-          activityType: AuditType.RETURN,
-          activityDetail: 'Dispatched Item returned',
-          resource: constants.R_ITEMS,
-          dataId: itemId,
-          subjectId: data.dispatchJob,
-          subjectResource: constants.R_DISPATCH
-        })
-      })
+    await returnItemsFromDispatch(
+      await getSelectedItems(),
+      dataProvider as DataProvider,
+      audit,
+      notify as NotifyFunction
     )
-
-    await dataProvider.updateMany<Item>(constants.R_ITEMS, {
-      ids: selectedIds,
-      data: {
-        dispatchJob: null,
-        dispatchedDate: null
-      }
-    })
-
-    notify(`${selectedIds.length} items returned`, { type: 'success' })
     refresh()
   }
 
   const ReturnButton = (): React.ReactElement => {
     const { canReturn, canRemove } = {
-      canReturn: isAllDispatched && isSelected,
+      canReturn: isAllDispatched && isSelected && canWrite,
       canRemove: dispatchRemove
     }
     return (
@@ -435,7 +413,7 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
         <Button
           disabled={!canReturn}
           onClick={() => {
-            void returnDispatchedItems()
+            void oneAtATime(returnDispatchedItems)
           }}
           size='small'
           variant='outlined'>
@@ -444,7 +422,7 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
         {canRemove && (
           <Button
             onClick={() => {
-              void removeFromDispatch()
+              void oneAtATime(removeFromDispatch)
             }}
             size='small'
             variant='outlined'>
@@ -468,14 +446,9 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
 
   const canBeLoaned =
     !isDestruction && !isAnyDispatched && loan && !isAnyPendingDispatch
-  const disableLoanItemsBulkActions = !(
-    canBeLoaned &&
-    hasAccess(constants.R_ITEMS, { write: true }) &&
-    isSelected
-  )
+  const disableLoanItemsBulkActions = !(canBeLoaned && canWrite && isSelected)
 
-  const normalWithWriteAccess =
-    isItemNormal && hasAccess(constants.R_ITEMS, { write: true }) && isSelected
+  const normalWithWriteAccess = isItemNormal && canWrite && isSelected
   const { disableDispatch, disableDestroy, disableChangeLocation } = useMemo(
     () => ({
       disableDispatch: !(normalWithWriteAccess && dispatch),
@@ -527,7 +500,7 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
         />
         {!isItemNormal && (
           <>
-            {destroyRemove ? (
+            {destroyRemove && canWrite ? (
               <FlexBox>
                 <Button
                   startIcon={<RestoreFromTrash />}

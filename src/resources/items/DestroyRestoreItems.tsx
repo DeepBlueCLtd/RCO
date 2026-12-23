@@ -3,6 +3,7 @@ import FlexBox from '../../components/FlexBox'
 import { useDataProvider, useNotify } from 'react-admin'
 import type React from 'react'
 import useAudit from '../../hooks/useAudit'
+import useOneAtATime from '../../hooks/useOneAtATime'
 import {
   removeItemsFromDestruction,
   type NotifyFunction,
@@ -34,6 +35,7 @@ export default function DestroyRestoreItems(props: Props): React.ReactElement {
   const dataProvider = useDataProvider()
   const notify = useNotify()
   const audit = useAudit()
+  const oneAtATime = useOneAtATime()
 
   const onRemove = async (): Promise<void> => {
     await removeItemsFromDestruction(
@@ -58,7 +60,7 @@ export default function DestroyRestoreItems(props: Props): React.ReactElement {
       <FlexBox>
         <Button
           onClick={() => {
-            void onRemove()
+            void oneAtATime(onRemove)
           }}
           variant='contained'>
           Remove

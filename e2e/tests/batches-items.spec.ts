@@ -79,3 +79,51 @@ test('a power user creates a batch and adds items to it', async ({ page }) => {
     ).toBeVisible()
   }
 })
+
+test("a batch's number is not reused after its year is changed", async ({
+  page
+}) => {
+  test.slow()
+  // years that nothing else uses
+  const year = 2040
+  const batchRow = (
+    id: number
+  ): { batchNumber: string; yearOfReceipt: number } =>
+    querySql<{ batchNumber: string; yearOfReceipt: number }>(
+      'SELECT batchNumber, yearOfReceipt FROM batch WHERE id = ?',
+      id
+    )[0]
+  const enterYear = async (value: number): Promise<void> => {
+    await page
+      .getByRole('spinbutton', { name: 'Year', exact: true })
+      .fill(String(value))
+  }
+  const createBatch = async (): Promise<number> => {
+    await page.goto('/#/batch')
+    await page.goto('/#/batch/create')
+    await enterYear(year)
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page).toHaveURL(/#\/batch\/\d+\/show/)
+    return Number(/batch\/(\d+)\/show/.exec(page.url())?.[1])
+  }
+
+  await login(page, USERS.power.username)
+  await expectWelcome(page)
+  await createBatch()
+  const moved = await createBatch()
+  const { batchNumber } = batchRow(moved)
+  expect(batchNumber).toMatch(/^\d+\/2040$/)
+
+  await page.goto(`/#/batch/${moved}`)
+  await enterYear(year - 1)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect
+    .poll(() => batchRow(moved))
+    .toEqual({ batchNumber, yearOfReceipt: year - 1 })
+
+  const next = await createBatch()
+  expect(batchRow(next)).toEqual({
+    batchNumber: `${parseInt(batchNumber, 10) + 1}/${year}`,
+    yearOfReceipt: year
+  })
+})

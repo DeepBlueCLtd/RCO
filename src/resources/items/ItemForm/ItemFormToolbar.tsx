@@ -32,11 +32,10 @@ export const emitter = mitt<Events>()
 interface ActionsProps {
   onSuccess: (data: any) => void
   setOpenRemarks: React.Dispatch<boolean>
-  vLocationAudits: () => Promise<void>
 }
 
 const Actions = (props: ActionsProps): React.ReactElement => {
-  const { onSuccess, setOpenRemarks, vLocationAudits } = props
+  const { onSuccess, setOpenRemarks } = props
 
   const onSuccessWithRemarksClose = (data: any): void => {
     onSuccess(data)
@@ -48,7 +47,6 @@ const Actions = (props: ActionsProps): React.ReactElement => {
       <SaveButton
         label='Save'
         type='button'
-        onClick={() => vLocationAudits() as any}
         transform={transformProtectionValues}
         mutationOptions={{
           onSuccess: onSuccessWithRemarksClose
@@ -129,18 +127,15 @@ const ItemFormToolbar = (props: Props): React.ReactElement => {
   }, [])
 
   const vLocationAudits = async (
-    vaultLocationId?: number | null,
-    itemId?: number,
-    clone = false
+    vaultLocationId: number,
+    itemId: number,
+    clone: boolean
   ): Promise<void> => {
     const searchParams = new URLSearchParams(location.search)
     const batchId = parseInt(searchParams.get('batch') as string)
     const path = `/${constants.R_RICH_ITEMS}/create?batch=${batchId}`
 
-    await vaultLocationsAudit(
-      vaultLocationId ?? getValues('vaultLocation'),
-      itemId
-    )
+    await vaultLocationsAudit(vaultLocationId, [itemId], { isNew: true })
     setTimeout(() => {
       if (!clone && !isEdit) {
         redirect(path)
@@ -152,7 +147,8 @@ const ItemFormToolbar = (props: Props): React.ReactElement => {
     { id, vaultLocation }: Item,
     clone = false
   ): void => {
-    vLocationAudits(vaultLocation, id, clone) as any
+    // the form requires a location
+    if (vaultLocation) void vLocationAudits(vaultLocation, id, clone)
     onSuccess({ id })
   }
 
@@ -163,11 +159,7 @@ const ItemFormToolbar = (props: Props): React.ReactElement => {
           title='Batch Item editing remarks'
           open={openRemarks}
           actions={
-            <Actions
-              vLocationAudits={vLocationAudits}
-              onSuccess={onSuccess}
-              setOpenRemarks={setOpenRemarks}
-            />
+            <Actions onSuccess={onSuccess} setOpenRemarks={setOpenRemarks} />
           }
         />
         <SaveButton label='Save' type='button' onClick={onSave} />

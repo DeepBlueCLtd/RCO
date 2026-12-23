@@ -39,8 +39,9 @@ flowchart TD
 
 ## Chasing a receipt
 
-The welcome page lists the dispatches whose receipt is still pending. One turns
-red when four weeks have passed since it was sent or, if there has been a
+The welcome page lists the dispatches whose receipt is still pending, the
+longest wait first. It shows 10, and **Show all** shows the rest. One turns red
+when four weeks have passed since it was sent or, if there has been a
 hastener, since the last one.
 
 **Print Hastener** prints the receipt note again with a reminder that receipt

@@ -60,6 +60,10 @@ sequenceDiagram
   so a page doesn't have to do anything.
 - Steps in a process, such as a loan or a dispatch, write their own entries with
   the `useAudit` hook. A new process has to do the same.
+- A button that does this must ignore a second click while the first is still
+  running, with the `useOneAtATime` hook, or the entries are written twice.
+- [`item-audit.spec.ts`][test] checks the entries for each action that changes
+  an item. Add to it with any new one.
 - Role changes are audited by the server, in the same transaction as the change.
   [ADR 0001](../adr/0001-backend-platform.md) proposes the same for the rest
   ([issue 1144][1144]).
@@ -68,5 +72,6 @@ The activity types are in [`activity-types.ts`][types], and the function that
 writes an entry is in [`audit.ts`][audit].
 
 [1144]: https://github.com/DeepBlueCLtd/RCO/issues/1144
+[test]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/item-audit.spec.ts
 [types]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/utils/activity-types.ts
 [audit]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/utils/audit.ts
