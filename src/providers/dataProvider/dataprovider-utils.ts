@@ -1,16 +1,11 @@
-import type { UpdateParams, RaRecord } from 'ra-core'
+import type { Identifier, UpdateParams } from 'ra-core'
 import { DateTime } from 'luxon'
 import { AuditType } from '../../utils/activity-types'
 import { isSameDate } from '../../utils/date'
 import { getUser } from '../authProvider'
-import type { ResourceTypes } from '../../constants'
-import type {
-  ResourceCallbacks,
-  DataProvider,
-  GetListParams
-} from 'react-admin'
+import type { R_DESTRUCTION, R_DISPATCH, ResourceTypes } from '../../constants'
+import type { ResourceCallbacks, DataProvider } from 'react-admin'
 import ReferenceItemLifeCycle from './resource-callbacks/ReferenceItemLifeCycle'
-import { isNumber } from '../../utils/number'
 import type { AuditData } from '../../utils/audit'
 
 export const nowDate = (): string => {
@@ -172,34 +167,60 @@ export const extendLifeCycle = (
   ...callbacks
 })
 
-export async function generateReference<T extends RaRecord>(
+// Longer than the time between a record being created and being numbered
+const NUMBERING_TIME = 60_000
+
+interface NumberedRecord {
+  id: Identifier
+  createdAt: string
+}
+
+/**
+ * The next number for the record with this id, which is already saved, and is
+ * one of `records`.
+ *
+ * Numbers are given just after a record is saved, so when two people create
+ * one at once, neither may be numbered yet. Each leaves a number for those
+ * saved before it. A record that never got its number is left out after a
+ * minute, so that it doesn't hold up the others.
+ *
+ * `getNumber` gives undefined for a record without a number.
+ */
+export const nextNumber = <T extends NumberedRecord>(
+  records: T[],
+  id: Identifier | undefined,
+  getNumber: (record: T) => number | undefined
+): number => {
+  const own = records.find((record) => record.id === id)
+  const others = records.filter((record) => record !== own)
+  const greatest = Math.max(0, ...others.map((r) => getNumber(r) ?? 0))
+  const waiting = others.filter(
+    (record) =>
+      own !== undefined &&
+      getNumber(record) === undefined &&
+      record.id < own.id &&
+      Math.abs(Date.parse(own.createdAt) - Date.parse(record.createdAt)) <
+        NUMBERING_TIME
+  )
+  return greatest + waiting.length + 1
+}
+
+/** The reference for a dispatch or destruction that has just been saved. */
+export async function generateReference(
   provider: DataProvider,
-  year: string,
-  resource: ResourceTypes,
-  fieldName: keyof T,
-  filter: GetListParams['filter'] = {
-    createdAt_gte: DateTime.now().startOf('year').toISO()
-  },
-  prefix = 'VAULT',
-  index = 1
+  resource: typeof R_DISPATCH | typeof R_DESTRUCTION,
+  id: Identifier
 ): Promise<string> {
-  if (!isNumber(year)) throw new TypeError('Year invalid')
-  const dispatch = await provider.getList<T>(resource, {
+  const now = DateTime.now()
+  const { data } = await provider.getList<Dispatch | Destruction>(resource, {
     sort: { field: 'id', order: 'DESC' },
-    pagination: { page: 1, perPage: 2 },
-    filter: { ...filter }
+    pagination: { page: 1, perPage: 1000 },
+    filter: { createdAt_gte: now.startOf('year').toISO() }
   })
-
-  const currentYear = parseInt(year)
-  const lastDispatch = dispatch.data[index]
-  if (lastDispatch) {
-    const lastDispatchName = lastDispatch[fieldName] as string
-    const generatedYear = parseInt(lastDispatchName.slice(-4))
-    const counter =
-      generatedYear < currentYear
-        ? 1
-        : parseInt(lastDispatchName.split('/')[1]) + 1
-
-    return `${prefix}/${counter}/${currentYear}`
-  } else return `${prefix}/1/${currentYear}`
+  const number = nextNumber(data, id, ({ name }) => {
+    if (!name) return undefined
+    const [, counter, year] = /\/(\d+)\/(\d{4})$/.exec(name) ?? []
+    return Number(year) === now.year ? Number(counter) : 0
+  })
+  return `VAULT/${number}/${now.year}`
 }

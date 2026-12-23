@@ -51,6 +51,10 @@ has one set for each kind of record, in `resource-callbacks/`:
 Creation is audited for all of them, and most also record who created the
 record and when (`withCreatedByAt`).
 
+A record is numbered just after it is saved. When two people create one at the
+same moment, neither may have a number yet, so `nextNumber` in
+`dataprovider-utils.ts` leaves one for each record saved before this one.
+
 Two things to know when changing this code:
 
 - **Numbers are given out after the row is saved**, in a second request, by

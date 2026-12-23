@@ -29,16 +29,8 @@ export default (audit: AuditFunctionType): ResourceCallbacks => ({
       activityDetail: null,
       securityRelated: null
     })
-    const year = new Date().getFullYear().toString()
 
-    const name = await generateReference<Destruction>(
-      dataProvider,
-      year,
-      R_DESTRUCTION,
-      'name',
-      undefined,
-      'VAULT'
-    )
+    const name = await generateReference(dataProvider, R_DESTRUCTION, id)
 
     await dataProvider.update<Dispatch>(R_DESTRUCTION, {
       id,

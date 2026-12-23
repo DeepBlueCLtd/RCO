@@ -50,8 +50,9 @@ const lifeCycles = (
       id: batch
     })
 
+    // up to this one: a colleague may be adding to the same batch
     const items = await dataProvider.getList<Item>(R_ITEMS, {
-      filter: { batch },
+      filter: { batch, id_lte: id },
       sort: { field: 'id', order: 'ASC' },
       pagination: { page: 1, perPage: 1000 }
     })
