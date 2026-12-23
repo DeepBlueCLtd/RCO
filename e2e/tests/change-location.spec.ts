@@ -155,10 +155,48 @@ test('an item already in the chosen location is not audited as moved', async ({
   await expect.poll(() => moves(itemIds[0]).length).toBe(4)
   // the entries are written in the background: allow time for a wrong one
   await page.waitForTimeout(2000)
-  // Known bug: it gets "Removed from Unknown Location" and "undefined added".
-  // Remove this line with the fix (Playwright fails the test if it passes).
-  test.fail()
   expect(moves(itemIds[1])).toEqual([])
+})
+
+test('items ticked on different pages of the list are all audited', async ({
+  page
+}) => {
+  const { batchId, itemIds, itemNumbers, from, to } = seed(11)
+  await openBatch(page, batchId)
+  await page.getByRole('combobox', { name: 'Rows per page' }).click()
+  await page.getByRole('option', { name: '10', exact: true }).click()
+  const rows = page
+    .locator('.RaDatagrid-tbody .RaDatagrid-row')
+    .filter({ hasText: `E2E-${batchId}/` })
+  const tickFirst = async (): Promise<number> => {
+    const text = await rows.first().innerText()
+    await rows.first().getByRole('checkbox').check()
+    const number = /E2E-\d+\/\d+/.exec(text)?.[0] ?? ''
+    return itemNumbers.indexOf(number)
+  }
+  await expect(rows).toHaveCount(10)
+  const first = await tickFirst()
+  await page.getByRole('button', { name: 'Go to next page' }).click()
+  await expect(rows).toHaveCount(1)
+  const second = await tickFirst()
+
+  await changeLocation(page).click()
+  await pickLocation(page, to.name)
+  await dialogOf(page).getByRole('button', { name: 'Submit' }).click()
+
+  await expect
+    .poll(() => locations([itemIds[first], itemIds[second]]))
+    .toEqual([to.id, to.id])
+  for (const i of [first, second]) {
+    await expect
+      .poll(() => moves(itemIds[i]).map((m) => m.activityDetail.trim()))
+      .toEqual([
+        `Moved to ${to.name}`,
+        `Removed from ${from.name}`,
+        `${itemNumbers[i]} added`,
+        `${itemNumbers[i]} removed`
+      ])
+  }
 })
 
 test('cancelling a move changes nothing, and inactive locations are not offered', async ({

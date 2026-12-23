@@ -2,7 +2,7 @@ import { AuditType } from '../utils/activity-types'
 import useAudit from './useAudit'
 import * as constants from '../constants'
 import { useContext } from 'react'
-import { ListContext, useDataProvider, useRecordContext } from 'react-admin'
+import { ListContext, useDataProvider } from 'react-admin'
 import type { AuditData } from '../utils/audit'
 
 type UseVaultLocationAudit = (
@@ -17,27 +17,21 @@ export default function useVaultLocationAudit(): UseVaultLocationAudit {
   // also used by the item form, which has no list (react-admin 5 throws
   // from useListContext there)
   const list = useContext(ListContext)
-  const selectedIds = list?.selectedIds ?? []
-  const data = (list?.data ?? []) as Item[]
-  const record = useRecordContext<Item>()
-  const ids = selectedIds
-  const getItemsByIds = async (
+  const ids: number[] = list?.selectedIds ?? []
+
+  /** The items to audit: one just saved, or the ticked ones that will move. */
+  const getMovedItems = async (
     vaultLocationId: number,
-    newId?: number
+    savedId?: number
   ): Promise<Record<Item['id'], Item>> => {
+    // read by id: ticked items can be on another page of the list
+    const { data } = await dataProvider.getMany<Item>(constants.R_ITEMS, {
+      ids: savedId ? [savedId] : ids
+    })
     const items: Record<Item['id'], Item> = {}
-    const fromRecord = record ? [record] : []
-    const allItems: Item[] = data?.length > 0 ? data : fromRecord
-    if (newId) {
-      const { data } = await dataProvider.getOne<Item>(constants.R_ITEMS, {
-        id: newId
-      })
-      allItems.push(data)
-    }
-    allItems.forEach((item) => {
-      const { id, vaultLocation } = item
-      if (newId ?? vaultLocation !== vaultLocationId) {
-        items[id] = item
+    data.forEach((item) => {
+      if (savedId ?? item.vaultLocation !== vaultLocationId) {
+        items[item.id] = item
       }
     })
     return items
@@ -65,8 +59,7 @@ export default function useVaultLocationAudit(): UseVaultLocationAudit {
     id?: number,
     editRemarks?: string
   ): Promise<void> => {
-    const newIds = id ? [id] : ids
-    if (newIds.length === 0) return
+    if (!id && ids.length === 0) return
     const { data: vaultLocation } = await dataProvider.getOne<VaultLocation>(
       constants.R_VAULT_LOCATION,
       {
@@ -74,13 +67,13 @@ export default function useVaultLocationAudit(): UseVaultLocationAudit {
       }
     )
 
-    const selectedItems = await getItemsByIds(vaultLocationId, id)
+    const selectedItems = await getMovedItems(vaultLocationId, id)
+    const movedIds = Object.keys(selectedItems).map(Number)
+    if (movedIds.length === 0) return
 
-    if (Object.keys(selectedItems).length === 0) return
-
-    const selectedVIds = newIds
-      .map((id: number) => selectedItems?.[id]?.vaultLocation)
-      .filter((id: number | null): id is number => id !== null)
+    const selectedVIds = movedIds
+      .map((itemId) => selectedItems[itemId].vaultLocation)
+      .filter((id): id is number => id !== null)
 
     const vaultLocations = await getVLocationByIds(selectedVIds)
 
@@ -163,7 +156,7 @@ export default function useVaultLocationAudit(): UseVaultLocationAudit {
         }
       })
     }
-    const promises = newIds.map(allAudits)
+    const promises = movedIds.map(allAudits)
     await Promise.all(promises)
   }
 
