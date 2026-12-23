@@ -51,10 +51,14 @@ const nameOf = (id: number): string =>
     id
   )[0].username
 
-const changePassword = async (page: Page, to: string): Promise<void> => {
+const changePassword = async (
+  page: Page,
+  to: string,
+  from = PASSWORD
+): Promise<void> => {
   await page.getByRole('button', { name: 'Profile' }).click()
   await page.getByText('Change Password').click()
-  await page.getByPlaceholder('Current Password').fill(PASSWORD)
+  await page.getByPlaceholder('Current Password').fill(from)
   await page.getByPlaceholder('New password').fill(to)
   await page.getByPlaceholder('Re-type password').fill(to)
   await page.getByRole('button', { name: 'Submit' }).click()
@@ -121,4 +125,33 @@ test('a temporary password cannot be kept', async ({ page }) => {
   expect(querySql('SELECT updateBefore FROM _users WHERE id = ?', id)).toEqual([
     { updateBefore }
   ])
+})
+
+test('a password can be changed once a day', async ({ page }) => {
+  const tooSoon = page.getByText(
+    'You can only change your password once every 24 hours.'
+  )
+  const second = 'Qr4!tYu8*Zs6'
+  // a new user's temporary password can be replaced straight away
+  const id = addUser(`E2E-daily-${Date.now()}`, {
+    lastUpdatedAt: new Date().toISOString(),
+    updateBefore: new Date(Date.now() + DAY).toISOString()
+  })
+  await login(page, nameOf(id))
+  await expectWelcome(page)
+  await changePassword(page, NEW_PASSWORD)
+  await expect(page.getByText('Password updated!')).toBeVisible()
+
+  await page.reload()
+  await changePassword(page, second, NEW_PASSWORD)
+  await expect(tooSoon).toBeVisible()
+  expect(passwordAudit(id)).toHaveLength(1)
+
+  runSql(
+    'UPDATE _users SET lastUpdatedAt = ? WHERE id = ?',
+    new Date(Date.now() - DAY - 60_000).toISOString(),
+    id
+  )
+  await page.getByRole('button', { name: 'Submit' }).click()
+  await expect.poll(() => passwordAudit(id)).toHaveLength(2)
 })

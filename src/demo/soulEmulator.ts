@@ -639,15 +639,26 @@ export const createSoulEmulator = (
     if (Number(userId) !== session.userId) {
       throw new HttpError(403, 'You can only change your own password.')
     }
-    const user = get(db, 'SELECT hashed_password FROM _users WHERE id = ?', [
-      session.userId
-    ])
+    const user = get(
+      db,
+      'SELECT hashed_password, lastUpdatedAt, updateBefore FROM _users WHERE id = ?',
+      [session.userId]
+    )
     if (!user) throw new HttpError(400, 'User not found')
     if (currentPassword !== undefined) {
       if (
         !bcrypt.compareSync(text(currentPassword), text(user.hashed_password))
       ) {
         throw new HttpError(400, 'Invalid current password')
+      }
+    }
+    if (!user.updateBefore && user.lastUpdatedAt) {
+      const age = Date.now() - new Date(text(user.lastUpdatedAt)).getTime()
+      if (age >= 0 && age < 24 * 60 * 60 * 1000) {
+        throw new HttpError(
+          400,
+          'You can only change your password once every 24 hours.'
+        )
       }
     }
     validatePassword(password)
@@ -672,7 +683,7 @@ export const createSoulEmulator = (
     })
     run(
       db,
-      'UPDATE _users SET hashed_password = ?, lastUpdatedAt = ? WHERE id = ?',
+      "UPDATE _users SET hashed_password = ?, lastUpdatedAt = ?, updateBefore = '' WHERE id = ?",
       [
         bcrypt.hashSync(String(password)),
         new Date().toISOString(),

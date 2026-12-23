@@ -42,6 +42,21 @@ const checkAgainstCurrentPassword = (db, userId, password) => {
   }
 }
 
+const DAY = 24 * 60 * 60 * 1000
+
+// Otherwise the last five passwords could be used up in one sitting. A
+// temporary password (updateBefore is set) must be replaced straight away.
+const checkPasswordAge = (db, userId) => {
+  const { lastUpdatedAt, updateBefore } = db
+    .prepare(`SELECT lastUpdatedAt, updateBefore FROM _users WHERE id = ?`)
+    .get(userId)
+  if (updateBefore || !lastUpdatedAt) return
+  const age = Date.now() - new Date(lastUpdatedAt).getTime()
+  if (age >= 0 && age < DAY) {
+    throw new Error('You can only change your password once every 24 hours.')
+  }
+}
+
 const removeOldPasswords = (db, userId) => {
   const deleteQuery = `
     DELETE FROM ${tableName}
@@ -70,7 +85,7 @@ const updateUserPassword = (db, userId, password) => {
   const hashedPassword = bcrypt.hashSync(password)
   const query = `
     UPDATE _users
-    SET hashed_password = ?, lastUpdatedAt = ?
+    SET hashed_password = ?, lastUpdatedAt = ?, updateBefore = ''
     WHERE id = ?;
   `
   db.prepare(query).run(hashedPassword, new Date().toISOString(), userId)
@@ -103,6 +118,7 @@ const insertPasswordRecord = {
         validateCurrentPassword(mainDb, callerId, currentPassword)
       }
 
+      checkPasswordAge(mainDb, callerId)
       await passwordValidationSchema.validate(password)
       checkAgainstCurrentPassword(mainDb, callerId, password)
       checkAgainstLastFivePassowrds(securityDb, callerId, password)

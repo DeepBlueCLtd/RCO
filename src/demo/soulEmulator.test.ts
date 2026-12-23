@@ -278,6 +278,20 @@ describe('password endpoints', () => {
     expect(res.data.message).toMatch(/different from the current one/)
   })
 
+  it('allows one password change in 24 hours', () => {
+    loginAs('demo-user')
+    const userId = call(
+      'GET',
+      '/api/tables/_users/rows?_filters=username:demo-user'
+    ).data.data[0].id
+    const change = (password: string): EmulatorResponse =>
+      call('POST', '/api/insert-password', { fields: { userId, password } })
+    expect(change('Gr8-Vault-Keeper!').status).toBe(201)
+    const second = change('Bq5%rTy7Jc1&')
+    expect(second.status).toBe(400)
+    expect(second.data.message).toMatch(/once every 24 hours/)
+  })
+
   it('rejects weak passwords', () => {
     loginAs('demo-user')
     const userId = call(

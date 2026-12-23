@@ -12,13 +12,15 @@ export const seedDemoUsers = (db: Database): void => {
   const departs = new Date(
     Date.now() + 10 * 365 * 24 * 3600 * 1000
   ).toISOString()
+  // more than a day ago, so that the demo's passwords can be changed
+  const passwordSet = new Date(Date.now() - 48 * 3600 * 1000).toISOString()
   for (const user of DEMO_USERS) {
     db.run('DELETE FROM _users WHERE username = ?', [user.username])
     db.run(
       `INSERT INTO _users (name, hashed_password, username, is_superuser,
          departedDate, lastUpdatedAt, createdAt, createdBy, lockoutAttempts)
        VALUES (?, ?, ?, 0, ?, ?, ?, 1, 0)`,
-      [user.name, hash, user.username, departs, now, now]
+      [user.name, hash, user.username, departs, passwordSet, now]
     )
     db.run(
       `INSERT INTO _users_roles (user_id, role_id, createdAt, updatedAt)

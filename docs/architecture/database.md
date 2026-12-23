@@ -291,26 +291,27 @@ Postal addresses for dispatch recipients.
 
 User accounts with password management.
 
-| Column          | Type    | Description                     |
-| --------------- | ------- | ------------------------------- |
-| id              | INTEGER | Primary key                     |
-| name            | TEXT    | Full name                       |
-| hashed_password | TEXT    | Bcrypt hash                     |
-| salt            | TEXT    | Password salt                   |
-| username        | TEXT    | Login username                  |
-| is_superuser    | INTEGER | Boolean - superuser flag        |
-| departedDate    | TEXT    | ISO date - when user left       |
-| lastUpdatedAt   | TEXT    | ISO date - last password change |
-| createdAt       | TEXT    | ISO date                        |
-| createdBy       | INTEGER | FK to \_users (self-reference)  |
-| lockoutAttempts | INTEGER | Failed login counter            |
-| updateBefore    | TEXT    | ISO date - password expiry      |
+| Column          | Type    | Description                                         |
+| --------------- | ------- | --------------------------------------------------- |
+| id              | INTEGER | Primary key                                         |
+| name            | TEXT    | Full name                                           |
+| hashed_password | TEXT    | Bcrypt hash                                         |
+| salt            | TEXT    | Password salt                                       |
+| username        | TEXT    | Login username                                      |
+| is_superuser    | INTEGER | Boolean - superuser flag                            |
+| departedDate    | TEXT    | ISO date - when user left                           |
+| lastUpdatedAt   | TEXT    | ISO date - last password change                     |
+| createdAt       | TEXT    | ISO date                                            |
+| createdBy       | INTEGER | FK to \_users (self-reference)                      |
+| lockoutAttempts | INTEGER | Failed login counter                                |
+| updateBefore    | TEXT    | ISO date - deadline to replace a temporary password |
 
 **Security features:**
 
-- Passwords expire after 120 days (updateBefore field)
+- Passwords expire after 120 days (lastUpdatedAt field)
+- Temporary passwords must be replaced by a deadline (updateBefore field)
 - Account lockout after failed attempts
-- Cannot change password more than once per day
+- Cannot change password more than once every 24 hours, unless it is temporary
 - Bcrypt hashing with salt
 
 ### \_roles

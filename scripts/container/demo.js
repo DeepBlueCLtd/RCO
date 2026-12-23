@@ -37,6 +37,8 @@ const seedDemoUsers = (db, password) => {
   const departs = new Date(
     Date.now() + 10 * 365 * 24 * 3600 * 1000
   ).toISOString()
+  // more than a day ago, so that the demo's passwords can be changed
+  const passwordSet = new Date(Date.now() - 48 * 3600 * 1000).toISOString()
   const remove = db.prepare('DELETE FROM _users WHERE username = ?')
   const insertUser = db.prepare(
     `INSERT INTO _users (name, hashed_password, username, is_superuser,
@@ -55,7 +57,7 @@ const seedDemoUsers = (db, password) => {
         hash,
         user.username,
         departs,
-        now,
+        passwordSet,
         now
       )
       insertRole.run(lastInsertRowid, user.roleId, now, now)

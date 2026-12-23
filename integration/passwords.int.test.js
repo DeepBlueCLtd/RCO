@@ -150,9 +150,24 @@ describe('self-service password change (/api/insert-password)', () => {
     expect(login.status).toBe(200)
 
     const second = 'Bq5%rTy7Jc1&'
-    await c.post('/api/insert-password', {
+    const tooSoon = await c.post('/api/insert-password', {
       fields: { userId: id, currentPassword: first, password: second }
     })
+    expect(tooSoon.status).toBe(400)
+    expect(tooSoon.body.message).toMatch(/once every 24 hours/)
+
+    const dayPasses = () =>
+      withDb(server.dbPath, (db) =>
+        db
+          .prepare('UPDATE _users SET lastUpdatedAt = ? WHERE id = ?')
+          .run(new Date(Date.now() - 25 * 3600 * 1000).toISOString(), id)
+      )
+    dayPasses()
+    const next = await c.post('/api/insert-password', {
+      fields: { userId: id, currentPassword: first, password: second }
+    })
+    expect(next.status).toBe(201)
+    dayPasses()
     const reuse = await c.post('/api/insert-password', {
       fields: { userId: id, currentPassword: second, password: first }
     })
