@@ -50,9 +50,7 @@ const DestructionFormToolbar = (
 export default function DestructionForm(props: Props): React.ReactElement {
   const { isEdit = false, disabledFields = [] } = props
   const dataProvider = useDataProvider()
-  const [create] = useCreate()
-  const [loading, setLoading] = useState(!isEdit)
-  const [lastId, setLastId] = useState<number>(0)
+  const [create] = useCreate<Destruction>()
   const [name, setName] = useState<string | null>(null)
   const createPath = useCreatePath()
   const redirect = useRedirect()
@@ -76,34 +74,9 @@ export default function DestructionForm(props: Props): React.ReactElement {
     getName().then(setName).catch(console.log)
   }, [])
 
-  useEffect(() => {
-    if (typeof loading === 'boolean' && loading) {
-      dataProvider
-        .getList<Destruction>(constants.R_DESTRUCTION, {
-          filter: {},
-          sort: { field: 'id', order: 'DESC' },
-          pagination: { page: 1, perPage: 1 }
-        })
-        .then(({ data }) => {
-          const lastDataId: number = data[0]?.id
-          const id: number =
-            lastDataId === undefined ? 0 : lastDataId === 0 ? 1 : lastDataId + 1
-          setLastId(id)
-        })
-        .catch(console.log)
-        .finally(() => {
-          setLoading(false)
-        })
-    }
-  }, [isEdit])
-
-  const onSuccess = (id?: number): void => {
+  const onSuccess = (id: number): void => {
     redirect(
-      createPath({
-        resource: constants.R_DESTRUCTION,
-        type: 'show',
-        id: id ?? lastId
-      })
+      createPath({ resource: constants.R_DESTRUCTION, type: 'show', id })
     )
   }
 
@@ -124,9 +97,9 @@ export default function DestructionForm(props: Props): React.ReactElement {
           data: newD
         },
         {
-          onSuccess: () => {
+          onSuccess: ({ id }) => {
             notify('Element created')
-            onSuccess()
+            onSuccess(id)
           }
         }
       )
@@ -134,8 +107,6 @@ export default function DestructionForm(props: Props): React.ReactElement {
       notify(error.message, { type: 'error' })
     }
   }
-
-  if (typeof loading !== 'undefined' && loading) return <></>
 
   const updateJob = async (data: Destruction): Promise<void> => {
     if (record === undefined) return

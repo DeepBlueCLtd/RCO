@@ -33,7 +33,8 @@ flowchart TD
 
 So `DESTROYED` in VAL, and its date, mean that an item left the vault for
 destruction. The signed certificate is the proof that it was destroyed. VAL
-can't undo step 5, so check the count before the items go.
+can't undo step 5, so check the count before the items go. After it, neither the
+destruction nor its items can be edited.
 
 ![The destruction certificate, listing three items](../images/destruction-certificate.png)
 

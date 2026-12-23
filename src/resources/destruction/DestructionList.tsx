@@ -17,11 +17,13 @@ const filters = [
   <NullUndefinedFilter
     label='Destroyed'
     source={process.env.MOCK ? 'finalisedAt_neq' : 'finalisedAt__notnull'}
+    opposite={process.env.MOCK ? 'finalisedAt_eq' : 'finalisedAt__null'}
     key='destroyed'
   />,
   <NullUndefinedFilter
     label='Not Destroyed'
     source={process.env.MOCK ? 'finalisedAt_eq' : 'finalisedAt__null'}
+    opposite={process.env.MOCK ? 'finalisedAt_neq' : 'finalisedAt__notnull'}
     key='not_destroyed'
   />
 ]
