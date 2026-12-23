@@ -57,8 +57,16 @@ push.
 1. Branch from `main`.
 2. Make the change, with a test. If it touches the database, read
    [Database changes](database-changes.md).
-3. If it changes how a process works, change its page in
-   [Business processes](../processes/index.md) in the same pull request.
+3. Change the documentation in the same pull request:
+
+   | If the change affects                          | Update                                                                                                           |
+   | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+   | What users see or do: a page, a button, a rule | The [user guide](../user-guide/index.md), which ships in the app, and its [pictures](../gh-pages.md#screenshots) |
+   | How a process works                            | Its page in [Business processes](../processes/index.md)                                                          |
+   | How VAL is built, installed or looked after    | The page under Architecture, Maintaining or Operations                                                           |
+
+   If nothing needs to change, say so in the pull request.
+
 4. If users will notice it, add a line to `CHANGELOG.md` under "Next release"
    ([how to write it](releases.md#the-changelog)).
 5. Open a pull request. GitHub runs every test, and adds a comment linking a

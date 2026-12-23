@@ -10,6 +10,8 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
 
 ### New
 
+- A user guide, in the menu, with a search. It covers each job from receiving
+  items to destroying them, and how to put mistakes right (#1242).
 - Lists sort linked columns, such as Platform, Project and Batch, by the name
   you see (#994, #1213).
 - The search box on the item lists also finds items by those names (#1213).
