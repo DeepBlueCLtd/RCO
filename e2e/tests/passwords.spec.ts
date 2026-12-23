@@ -51,10 +51,14 @@ const nameOf = (id: number): string =>
     id
   )[0].username
 
-const changePassword = async (page: Page, to: string): Promise<void> => {
+const changePassword = async (
+  page: Page,
+  to: string,
+  from = PASSWORD
+): Promise<void> => {
   await page.getByRole('button', { name: 'Profile' }).click()
   await page.getByText('Change Password').click()
-  await page.getByPlaceholder('Current Password').fill(PASSWORD)
+  await page.getByPlaceholder('Current Password').fill(from)
   await page.getByPlaceholder('New password').fill(to)
   await page.getByPlaceholder('Re-type password').fill(to)
   await page.getByRole('button', { name: 'Submit' }).click()
@@ -121,4 +125,16 @@ test('a temporary password cannot be kept', async ({ page }) => {
   expect(querySql('SELECT updateBefore FROM _users WHERE id = ?', id)).toEqual([
     { updateBefore }
   ])
+})
+
+test('a password can be changed again on the same day', async ({ page }) => {
+  const id = addUser(`E2E-again-${Date.now()}`)
+  await login(page, nameOf(id))
+  await expectWelcome(page)
+  await changePassword(page, NEW_PASSWORD)
+  await expect.poll(() => passwordAudit(id)).toHaveLength(1)
+
+  await page.reload()
+  await changePassword(page, 'Qr4!tYu8*Zs6', NEW_PASSWORD)
+  await expect.poll(() => passwordAudit(id)).toHaveLength(2)
 })
