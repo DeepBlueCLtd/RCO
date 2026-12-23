@@ -407,6 +407,30 @@ test.describe('destruction', () => {
     await expectAudit(page, items[1], added(items[1]))
   })
 
+  test("editing a destruction's remarks is recorded, and only if they change", async ({
+    page
+  }) => {
+    const destruction: Ref = [
+      'destruction',
+      seedDestruction(`E2E-edit-${Date.now()}`)
+    ]
+    const id = destruction[1]
+    runSql('UPDATE destruction SET remarks = ? WHERE id = ?', 'Old', id)
+    const save = async (remarks: string): Promise<void> => {
+      await page.goto(`/#/destruction/${id}`)
+      await page.getByLabel('Remarks').fill(remarks)
+      await press(page, 'Save')
+      await expect(page).toHaveURL(new RegExp(`/destruction/${id}/show`))
+    }
+    await signIn(page)
+    await save('Old')
+    await expectAudit(page, destruction, [])
+    await save('New')
+    await expectAudit(page, destruction, [
+      entry('EDIT', 'Old Remarks: (Old), New Remarks: (New)', destruction)
+    ])
+  })
+
   test('destroying items is recorded against them and the destruction', async ({
     page
   }) => {

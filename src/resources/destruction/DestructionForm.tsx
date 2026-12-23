@@ -161,6 +161,7 @@ export default function DestructionForm(props: Props): React.ReactElement {
         onSuccess: () => {
           notify('Element updated')
           onSuccess(data.id)
+          if (changedFields.length === 0) return
           void audit({
             resource: constants.R_DESTRUCTION,
             activityType: AuditType.EDIT,

@@ -124,8 +124,8 @@ export const seedDispatch = (name: string): number =>
 
 /** Insert a destruction that has not been finalised. Returns its id. */
 export const seedDestruction = (name: string): number =>
-  harness.withDb(process.env.E2E_DB_PATH, (db: any) =>
-    Number(
+  harness.withDb(process.env.E2E_DB_PATH, (db: any) => {
+    const id = Number(
       db
         .prepare(
           `INSERT INTO destruction (vault, name, createdAt, createdBy)
@@ -133,7 +133,12 @@ export const seedDestruction = (name: string): number =>
         )
         .run(name, new Date().toISOString(), userId('power')).lastInsertRowid
     )
-  )
+    // the sample data has entries for a destruction that no longer exists
+    db.prepare(
+      "DELETE FROM audit WHERE resource = 'destruction' AND dataId = ?"
+    ).run(id)
+    return id
+  })
 
 export interface AuditEntry {
   user: number
