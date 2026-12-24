@@ -10,6 +10,9 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
 
 ### New
 
+- A dispatch that has been sent lists its items, including any that have come
+  back since. For an old dispatch, the page says if the list may be incomplete
+  (#844).
 - A user guide, in the menu, with a search. It covers each job from receiving
   items to destroying them, and how to put mistakes right (#1242).
 - Lists sort linked columns, such as Platform, Project and Batch, by the name
@@ -19,9 +22,6 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
   and filters accept commas (#1214, #1215).
 - The audit log can be filtered to changes to addresses (#1241).
 - This page, in the user menu (#1243).
-- A dispatch that has been sent lists its items, including any that have come
-  back since. For an old dispatch, the page says if the list may be incomplete
-  (#844).
 - Pending Receipt Notes and Items on Loan, on the welcome page, say when there
   are more than the 10 shown, with a button to show them all (#1232).
 
