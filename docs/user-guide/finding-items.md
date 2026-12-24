@@ -20,6 +20,10 @@ open them from **Users**.
    together.
 3. To remove a filter, choose the button beside it.
 
+The search box and the filters stay in view as you scroll down. If the filters
+need more than one line, only the first line stays: scroll up to see the rest.
+When you change a filter, the list goes back to the top.
+
 **If something seems to be missing**, look for a filter that is still on. Some
 lists start with one: **Users** shows only active users, **Vault Locations** only
 active ones, **Dispatches** only those not yet sent, and **Destructions** only

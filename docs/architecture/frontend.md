@@ -44,7 +44,9 @@ user has no permission for (`protectedRoutes`).
   narrow panel beside the table, with `src/components/RecordWithItems.tsx`. The
   table scrolls in its own box, so its headers and buttons stay in view. On the
   other lists, `DatagridConfigurableWithShow.tsx` makes them stick below the app
-  bar as the page scrolls. `hiddenColumns` and the `buttons` of `BulkActions`
+  bar as the page scrolls. Live Items and All Items also keep the first line of
+  their search and filters in view, with `src/components/FiltersInView.tsx`.
+  `hiddenColumns` and the `buttons` of `BulkActions`
   leave out what a page has no use for.
 - **References** are always shown with the letter of the vault in front. Use
   `src/utils/reference.ts`, not `batchNumber` or `itemNumber`.

@@ -44,6 +44,10 @@ import DestroyItems from './DestroyItems'
 import DestroyRestoreItems from './DestroyRestoreItems'
 import useAudit from '../../hooks/useAudit'
 import useOneAtATime from '../../hooks/useOneAtATime'
+import BelowAppBar from '../../components/BelowAppBar'
+import FiltersInView, {
+  filtersInViewStyles
+} from '../../components/FiltersInView'
 import DatagridConfigurableWithShow from '../../components/DatagridConfigurableWithShow'
 import DispatchItems from './DispatchItems'
 import {
@@ -609,8 +613,11 @@ export default function ItemList(
     ...rest
   } = props ?? {}
   const configData = useConfigData()
+  // Live Items and All Items. On other pages the list is part of a record's
+  const isWholePage = filter === undefined
 
   const sx = {
+    ...(isWholePage && filtersInViewStyles),
     '& .MuiToolbar-root': {
       '& > form': {
         flex: 1
@@ -629,7 +636,7 @@ export default function ItemList(
     }
   }, [configData?.projectName])
 
-  return (
+  const list = (
     <List
       key={key}
       {...(filterInSearch
@@ -663,9 +670,11 @@ export default function ItemList(
         storeKey={storeKey}
         projectName={projectName}
         hiddenColumns={hiddenColumns}
+        filtersInView={isWholePage}
       />
     </List>
   )
+  return isWholePage ? <BelowAppBar>{list}</BelowAppBar> : list
 }
 
 interface Props {
@@ -675,6 +684,7 @@ interface Props {
   storeKey: string | false
   projectName?: string
   hiddenColumns?: string[]
+  filtersInView: boolean
 }
 
 const ItemListData = ({
@@ -683,7 +693,8 @@ const ItemListData = ({
   resource,
   storeKey,
   projectName,
-  hiddenColumns = []
+  hiddenColumns = [],
+  filtersInView
 }: Props): React.ReactElement => {
   const { onUnselectItems } = useListContext<RichItem>()
 
@@ -714,6 +725,7 @@ const ItemListData = ({
         startSource='endDate_gte'
         endSource='startDate_lte'
       />
+      {filtersInView && <FiltersInView />}
       <DatagridConfigurableWithShow
         resource={constants.R_RICH_ITEMS}
         storeKey={storeKey}

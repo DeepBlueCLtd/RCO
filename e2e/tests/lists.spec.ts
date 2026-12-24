@@ -190,7 +190,7 @@ test('ticking an item keeps the search, and leaving the list unticks it', async 
 })
 
 for (const list of ['richItem', 'allItems']) {
-  test(`actions and headers stay in view while scrolling ${list}`, async ({
+  test(`filters, actions and headers stay in view while scrolling ${list}`, async ({
     page
   }) => {
     await page.goto(`/#/${list}`)
@@ -199,15 +199,17 @@ for (const list of ['richItem', 'allItems']) {
 
     const top = async (selector: string): Promise<number | undefined> =>
       (await page.locator(selector).first().boundingBox())?.y
+    const filters = '.RaList-actions'
     const actions = '[data-test="bulk-actions-toolbar"]'
     const headers = '.RaDatagrid-headerCell'
 
-    // scrolling down hides the app bar, so the actions take its place
+    // scrolling down hides the app bar, so the filters take its place
     await rows.nth(20).getByRole('checkbox').check()
     await page.mouse.move(600, 400)
     await page.mouse.wheel(0, 600)
-    await expect.poll(async () => await top(actions)).toBe(0)
-    await expect.poll(async () => await top(headers)).toBe(48)
+    await expect.poll(async () => await top(filters)).toBe(0)
+    await expect.poll(async () => await top(actions)).toBe(64)
+    await expect.poll(async () => await top(headers)).toBe(112)
 
     // let the scrolling finish: the one below would merge with the rest of it
     let last = -1
@@ -221,8 +223,9 @@ for (const list of ['richItem', 'allItems']) {
 
     // scrolling up brings it back, and they move below it
     await page.mouse.wheel(0, -150)
-    await expect.poll(async () => await top(actions)).toBe(48)
-    await expect.poll(async () => await top(headers)).toBe(96)
+    await expect.poll(async () => await top(filters)).toBe(48)
+    await expect.poll(async () => await top(actions)).toBe(112)
+    await expect.poll(async () => await top(headers)).toBe(160)
 
     // not covered by the rows or the app bar
     await page.getByRole('button', { name: 'Unselect' }).click()

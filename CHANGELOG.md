@@ -41,6 +41,9 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
   narrow panel at the top, with the buttons that finish the job (#1251).
 - The column headers and actions also stay in view on the dispatch, destruction,
   user and batch pages, and in the lists of users and vault locations (#1251).
+- In Live Items and All Items, the search and filters also stay in view, so you
+  can search again without scrolling up. If the filters need more than one line,
+  the first line stays. Changing a filter takes you back to the top (#PRNUM).
 - Batch and item references have the letter of the vault in front everywhere,
   including on printed documents, such as V35/2026/1 (#1251).
 - When you add items to a dispatch or destruction, you choose which one, unless
