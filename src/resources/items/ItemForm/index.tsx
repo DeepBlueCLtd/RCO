@@ -118,12 +118,12 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
   }
 
   const pageTitle = isEdit !== undefined ? 'Edit Item' : 'Add new Item'
-  return (
-    <Box>
+  const heading = (
+    <>
       {batch != null && (
         <TextField
           disabled
-          sx={{ margin: '16px' }}
+          sx={{ display: 'flex', width: 'fit-content', margin: '0 0 16px' }}
           defaultValue={batch?.batchNumber}
           slotProps={{
             input: {
@@ -147,10 +147,15 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
         variant='h5'
         sx={{
           fontWeight: 'bold',
-          padding: '0 15px'
+          marginBottom: '16px'
         }}>
         <constants.ICON_ITEM /> {pageTitle}
       </Typography>
+    </>
+  )
+
+  return (
+    <Box>
       <SimpleForm
         resource={constants.R_ITEMS}
         warnWhenUnsavedChanges
@@ -168,6 +173,7 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
           />
         }>
         <CoreForm
+          heading={heading}
           isEdit={isEdit}
           isRemarksOpen={openRemarks}
           itemId={itemId}

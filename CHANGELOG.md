@@ -35,6 +35,8 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
   as you scroll, so you can act on items ticked lower down (#1248).
 - On the user page, the View User panel is narrower, which gives the Loaned
   Items table more room (#1247).
+- When you add or edit an item, the Consec/Sheets notes sit to the right of the
+  first boxes, so more of the form fits on the screen (#1250).
 
 ### Fixed
 

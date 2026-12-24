@@ -195,3 +195,27 @@ test('the Active Platforms filter includes platforms of older batches', async ({
     page.getByRole('row').filter({ hasText: platform })
   ).toBeVisible()
 })
+
+test('the Consec/Sheets guidance does not push the item form down', async ({
+  page
+}) => {
+  const { batchId } = seedBatch(0)
+  await page.goto(`/#/richItem/create?batch=${batchId}`)
+  const card = page
+    .locator('.MuiCard-root')
+    .filter({ hasText: 'Consec/Sheets should contain' })
+    .last()
+  const sheets = page.getByLabel('Consec/Sheets')
+  const protection = page.getByRole('combobox', { name: 'Protective marking' })
+  await expect(protection).toBeVisible()
+  await expect(async () => {
+    const guidance = await card.boundingBox()
+    const field = await sheets.boundingBox()
+    const next = await protection.boundingBox()
+    if (guidance === null || field === null || next === null)
+      throw new Error('The form is not ready')
+    expect(guidance.x).toBeGreaterThan(field.x + field.width)
+    expect(guidance.y).toBeLessThan(field.y)
+    expect(next.y - (field.y + field.height)).toBeLessThan(150)
+  }).toPass()
+})
