@@ -27,10 +27,20 @@ const logSent = (itemId: number, dispatchId: number): void => {
   )
 }
 
+/** Its receipt is back, so it stays off other tests' lists of pending ones */
+const receive = (dispatchId: number): void => {
+  runSql(
+    'UPDATE dispatch SET receiptReceived = ? WHERE id = ?',
+    new Date().toISOString(),
+    dispatchId
+  )
+}
+
 /** Marks a dispatch and its items as sent, without the audit entries */
 const markSent = (dispatchId: number, itemIds: number[]): void => {
   const now = new Date().toISOString()
   runSql('UPDATE dispatch SET dispatchedAt = ? WHERE id = ?', now, dispatchId)
+  receive(dispatchId)
   runSql(
     `UPDATE item SET dispatchJob = ?, dispatchedDate = ?
      WHERE id IN (${itemIds.join(',')})`,
@@ -69,6 +79,7 @@ test('dispatching lists every item, and one that comes back stays', async ({
   await expect(items.getByText(/^1-\d+ of 30$/)).toBeVisible()
   await expect(items.getByText('The audit log')).toHaveCount(0)
 
+  receive(id)
   // return one, as Return does
   runSql(
     'UPDATE item SET dispatchJob = NULL, dispatchedDate = NULL WHERE id = ?',
