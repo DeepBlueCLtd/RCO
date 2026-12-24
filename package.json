@@ -20,6 +20,7 @@
     "serve:large": "yarn run check-dist && RCO_DB=./db/RCO2-large.sqlite RCO_SECURITY_DB=./db/Security.sqlite soul --p ${PORT:-$1} --h 0.0.0.0 --d ./db/RCO2-large.sqlite --e $(realpath ./_extensions) --a --atet 15m --rtet 60m --env=$(realpath ./.env) --c http://localhost:${PORT:-$1},http://127.0.0.1:${PORT:-$1}",
     "serve:dev:large": "RCO_DB=./db/RCO2-large.sqlite RCO_SECURITY_DB=./db/Security.sqlite soul -d ./db/RCO2-large.sqlite --e $(realpath ./_devExtensions) --a --atet 15m --rtet 60m --env=$(realpath ./.env) --c http://localhost:5173,http://127.0.0.1:5173",
     "lint": "eslint . --fix --max-warnings=0",
+    "lint:check": "eslint . --max-warnings=0",
     "format": "prettier . --write",
     "test": "jest",
     "test:integration": "jest -c jest.integration.config.cjs",
