@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 24.x
           cache: 'yarn'
-      - run: yarn --frozen-lockfile
+      - run: yarn --frozen-lockfile --ignore-scripts
       - run: yarn lint:check
 
   # Fails on a dead link between pages
