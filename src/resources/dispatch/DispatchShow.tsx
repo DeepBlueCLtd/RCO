@@ -27,6 +27,7 @@ import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
 import Confirm from '../../components/Confirm'
 import ItemList, { BulkActions, NoItems } from '../items/ItemList'
 import useAudit from '../../hooks/useAudit'
+import SentItems from './SentItems'
 import DispatchReport from './DispatchReport'
 import HastenerReport from './HastenerReport'
 import DetailsTable from '../../components/DetailsTable'
@@ -279,6 +280,8 @@ export default function DispatchShow(): React.ReactElement {
       audit,
       notify
     )
+    // the page lists what was sent once the audit log has all of it
+    refresh()
   }
 
   const saveReportPrinted = (): void => {
@@ -409,7 +412,9 @@ function DispatchedItemList(
     id: Number(id)
   })
   const dispatched: boolean =
-    data?.dispatchedAt !== undefined && data?.dispatchedAt !== null
+    data?.dispatchedAt !== undefined &&
+    data?.dispatchedAt !== null &&
+    data?.dispatchedAt !== 'null'
 
   const canEditItem: boolean = useMemo(() => {
     const permission = hasAccess(constants.R_ITEMS, { write: true })
@@ -435,34 +440,26 @@ function DispatchedItemList(
     />
   )
 
-  const title = dispatched ? 'Dispatched items' : 'Items for dispatch'
+  if (dispatched) return <SentItems id={Number(id)} />
 
   return (
-    <ItemsPanel title={title}>
-      {dispatched ? (
-        <Typography variant='caption' align='center' sx={{ fontWeight: '600' }}>
-          Items not shown for completed dispatch.
-          <br />
-          Note: this data can be determined in the backend
-        </Typography>
-      ) : (
-        <ItemList
-          storeKey={`${constants.R_DISPATCH}-${id}-items-list`}
-          filter={{ dispatchJob: id }}
-          preferenceKey={preferenceKey}
-          bulkActionButtons={
-            bulkActionButtons ?? <BulkActions preferenceKey={preferenceKey} />
-          }
-          filtersShown={['q', 'batch', 'mediaType']}
-          hiddenColumns={['location', 'destructionDate', 'dispatchedDate']}
-          empty={
-            <NoItems>
-              There are no items in this dispatch. To add some, tick them in
-              Live Items and choose Dispatch.
-            </NoItems>
-          }
-        />
-      )}
+    <ItemsPanel title='Items for dispatch'>
+      <ItemList
+        storeKey={`${constants.R_DISPATCH}-${id}-items-list`}
+        filter={{ dispatchJob: id }}
+        preferenceKey={preferenceKey}
+        bulkActionButtons={
+          bulkActionButtons ?? <BulkActions preferenceKey={preferenceKey} />
+        }
+        filtersShown={['q', 'batch', 'mediaType']}
+        hiddenColumns={['location', 'destructionDate', 'dispatchedDate']}
+        empty={
+          <NoItems>
+            There are no items in this dispatch. To add some, tick them in Live
+            Items and choose Dispatch.
+          </NoItems>
+        }
+      />
     </ItemsPanel>
   )
 }

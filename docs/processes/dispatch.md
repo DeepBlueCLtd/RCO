@@ -53,9 +53,25 @@ sent.
 ## When a dispatched item comes back
 
 Find it in **All Items**, tick it and choose **Return**. It is back in the
-vault, at its old location. This also clears its link to the dispatch, so once
-a dispatch has been sent its page no longer lists the items. The
-[audit trail](audit.md) still has them: look for the dispatch's `SENT` entries.
+vault, at its old location. This also clears its link to the dispatch. So the
+page of a dispatch that has been sent takes its list of items from the `SENT`
+entries of the [audit trail](audit.md), and an item that came back is still on
+it, with the place where it is now ([`SentItems.tsx`][sent]).
+
+The entries can be incomplete, so the page adds the items that still have the
+link, and says when the audit trail has no entries, or lacks some:
+
+- **Before version 1.0.2** a dispatch of more than 25 items recorded only 25 of
+  them ([issue 1137][1137]).
+- **Records from an earlier system** may have no `SENT` entries that name the
+  dispatch.
+
+If an item has no entry and has come back, nothing connects it to the dispatch.
+It is missing from the list, and if no other item lacks an entry, the page can't
+tell. The signed receipt note is the full record. To find such dispatches, look
+for items added to a sent dispatch that have no `SENT` entry for it.
+
+The list shows each item as it is now, not as it was when it was sent.
 
 ## What is recorded
 
@@ -91,3 +107,5 @@ a dispatch has been sent its page no longer lists the items. The
 [pending]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/components/PendingReceiptNotes.tsx
 [hastener]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/HastenerReport.tsx
 [test]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/dispatch.spec.ts
+[sent]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/SentItems.tsx
+[1137]: https://github.com/DeepBlueCLtd/RCO/issues/1137
