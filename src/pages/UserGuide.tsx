@@ -57,7 +57,9 @@ const contentSx: SxProps<Theme> = (theme) => ({
   }
 })
 
-const Contents = ({ current }: { current?: string }): React.ReactElement => (
+const Contents = ({
+  current
+}: Readonly<{ current?: string }>): React.ReactElement => (
   <Box component='nav' aria-label='User guide'>
     <Box component='ul' sx={{ listStyle: 'none', padding: 0 }}>
       {guide.pages.map(({ name, title }) => (
@@ -82,10 +84,10 @@ const Contents = ({ current }: { current?: string }): React.ReactElement => (
 const Results = ({
   query,
   results
-}: {
+}: Readonly<{
   query: string
   results: GuideResult[]
-}): React.ReactElement => (
+}>): React.ReactElement => (
   <>
     <Typography role='status'>
       {results.length === 0

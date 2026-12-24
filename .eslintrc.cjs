@@ -75,6 +75,8 @@ module.exports = {
         '@typescript-eslint/max-params': 'off',
         '@typescript-eslint/no-unnecessary-type-parameters': 'off',
         'react/react-in-jsx-scope': 'off',
+        // Accepts `Readonly<Props>`, which is how RCO writes it
+        'react/prefer-read-only-props': 'error',
         quotes: ['error', 'single'],
         'comma-dangle': ['error', 'never'],
         semi: ['error', 'never']

@@ -23,7 +23,7 @@ const errorSx: SxProps<Theme> = (theme) => ({
   }
 })
 
-export default function DatePicker(props: Props): React.ReactElement {
+export default function DatePicker(props: Readonly<Props>): React.ReactElement {
   const { label, dataPickerProps, format, source } = props
   const [error, setError] = useState<string | null>('')
   const { field, fieldState } = useInput({ source })

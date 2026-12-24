@@ -51,7 +51,7 @@ interface ShowActionsProps {
   showEdit: boolean
 }
 
-const ShowActions = (props: ShowActionsProps): React.ReactElement => {
+const ShowActions = (props: Readonly<ShowActionsProps>): React.ReactElement => {
   const { showEdit } = props
   const { hasAccess } = useCanAccess()
   const record = useRecordContext<Dispatch>()
@@ -90,7 +90,7 @@ interface FooterProps {
   canComplete: () => Promise<boolean>
 }
 
-const Footer = (props: FooterProps): React.ReactElement => {
+const Footer = (props: Readonly<FooterProps>): React.ReactElement => {
   const [open, setOpen] = useState(false)
   const record = useRecordContext<Dispatch>()
   const { hasAccess } = useCanAccess()
@@ -340,9 +340,9 @@ export default function DispatchShow(): React.ReactElement {
 
 const DispatchDate = ({
   source
-}: {
+}: Readonly<{
   source: keyof Dispatch
-}): React.ReactElement => (
+}>): React.ReactElement => (
   <FunctionField<Dispatch>
     render={(record) =>
       record[source] && record[source] !== 'null' ? (
@@ -406,7 +406,7 @@ interface DispatchedItemListProps {
 }
 
 function DispatchedItemList(
-  props: DispatchedItemListProps
+  props: Readonly<DispatchedItemListProps>
 ): React.ReactElement {
   const { id } = props
   const { hasAccess } = useCanAccess()

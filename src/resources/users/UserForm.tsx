@@ -107,10 +107,12 @@ const setUserRole = async (userId: number, roleId: string): Promise<void> => {
   })
 }
 
-const SaveButtonContext: React.FC<any> = (props: {
-  selectUser: string
-  children: React.ReactNode
-}) => {
+const SaveButtonContext: React.FC<any> = (
+  props: Readonly<{
+    selectUser: string
+    children: React.ReactNode
+  }>
+) => {
   const [create, { isPending: saving }] = useCreate<_Users>()
   const redirect = useRedirect()
   const notify = useNotify()
@@ -163,12 +165,14 @@ const SaveButtonContext: React.FC<any> = (props: {
   )
 }
 
-const CustomSaveButton: React.FC<{
-  updateUserRole: UpdateUserRoleFunction
-  selectUser: string
-  isEdit: boolean
-  touched: boolean
-}> = ({ updateUserRole, selectUser, touched, isEdit }) => {
+const CustomSaveButton: React.FC<
+  Readonly<{
+    updateUserRole: UpdateUserRoleFunction
+    selectUser: string
+    isEdit: boolean
+    touched: boolean
+  }>
+> = ({ updateUserRole, selectUser, touched, isEdit }) => {
   const notify = useNotify()
   return (
     <div style={{ padding: '10px 15px' }}>
@@ -218,7 +222,9 @@ const defaultValues: Omit<
 interface FormProps {
   isEdit: boolean
 }
-export default function UserForm({ isEdit }: FormProps): React.ReactElement {
+export default function UserForm({
+  isEdit
+}: Readonly<FormProps>): React.ReactElement {
   // also the create form, which has no edit context
   const record = useRecordContext<_Users>()
 

@@ -11,7 +11,7 @@ import { findSentItems } from './sent-items'
 const TITLE = 'Dispatched items'
 const pagination = { page: 1, perPage: MAX_JOB_ITEMS }
 
-const Note = ({ children }: { children: string }): ReactElement => (
+const Note = ({ children }: Readonly<{ children: string }>): ReactElement => (
   <Typography variant='body2' sx={{ paddingTop: '8px' }}>
     {children}
   </Typography>
@@ -22,7 +22,9 @@ const Note = ({ children }: { children: string }): ReactElement => (
  * names its dispatch, so they are read from the audit log. The log can lack
  * some of them, so the items that still name the dispatch are added.
  */
-export default function SentItems({ id }: { id: number }): ReactElement {
+export default function SentItems({
+  id
+}: Readonly<{ id: number }>): ReactElement {
   const entries = useGetList<Audit>(constants.R_AUDIT, {
     filter: {
       resource: constants.R_ITEMS,

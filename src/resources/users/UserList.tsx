@@ -36,7 +36,7 @@ const filters = [
   />
 ]
 
-export default function UserList(props: Props): React.ReactElement {
+export default function UserList(props: Readonly<Props>): React.ReactElement {
   const { name } = props
   const cName: string = name
   const basePath = `/${cName}`

@@ -40,7 +40,7 @@ interface FormState {
 }
 
 export default function ChangeLocation(
-  props: ChangeLocationProps
+  props: Readonly<ChangeLocationProps>
 ): React.ReactElement {
   const { ids, onCancel, successCallback, errorCallback } = props
   const notify = useNotify()

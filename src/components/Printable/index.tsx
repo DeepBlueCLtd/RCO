@@ -34,7 +34,7 @@ const style = {
 }
 
 export default function Printable(
-  props: Props & ModalProps
+  props: Readonly<Props & ModalProps>
 ): React.ReactElement {
   const { children, onPrint, ...rest } = props
 

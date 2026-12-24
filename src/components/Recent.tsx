@@ -89,7 +89,9 @@ interface Props<T> extends DatagridProps {
 /** The most rows an expanded list shows */
 const EXPANDED_COUNT = 1000
 
-const ShowAll = ({ onClick }: { onClick: () => void }): React.ReactNode => {
+const ShowAll = ({
+  onClick
+}: Readonly<{ onClick: () => void }>): React.ReactNode => {
   const { data = [], total = 0 } = useListContext()
   if (total <= data.length) return null
   return (
@@ -105,7 +107,7 @@ const ShowAll = ({ onClick }: { onClick: () => void }): React.ReactNode => {
 }
 
 function Column<T extends Batch | Dispatch | LoanUser>(
-  props: Field<T>
+  props: Readonly<Field<T>>
 ): React.ReactElement {
   const { source, reference, component, label = '', sortable } = props
   if (typeof component !== 'undefined') {
@@ -133,7 +135,9 @@ interface RecentCardProps extends DatagridProps {
   isTitleClickable?: boolean
 }
 
-export function RecentCard(props: RecentCardProps): React.ReactElement {
+export function RecentCard(
+  props: Readonly<RecentCardProps>
+): React.ReactElement {
   const { label, resource = '', children, search, isTitleClickable } = props
   return (
     <Box sx={{ minWidth: 0 }}>
@@ -169,7 +173,7 @@ export function RecentCard(props: RecentCardProps): React.ReactElement {
   )
 }
 export default function Recent<T extends Batch | Dispatch | LoanUser>(
-  props: Props<T>
+  props: Readonly<Props<T>>
 ): React.ReactElement {
   const {
     resource,

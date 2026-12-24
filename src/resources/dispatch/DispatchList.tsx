@@ -113,7 +113,9 @@ const BulkActions = (): React.ReactElement => {
   )
 }
 
-export default function DispatchList(props: DatagridProps): React.ReactElement {
+export default function DispatchList(
+  props: Readonly<DatagridProps>
+): React.ReactElement {
   const location = useLocation()
   const searchParams = new URLSearchParams(location.search)
   const storeKey = searchParams.get('filter')
@@ -168,7 +170,7 @@ export const ConditionalDateField = <T extends Dispatch | Destruction>({
   label,
   source,
   resource
-}: Props<T>): React.ReactElement => {
+}: Readonly<Props<T>>): React.ReactElement => {
   const value = useRecordContext(resource)?.[source as string]
 
   return value !== 'null' && !!value ? (

@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function CreatedByMeFilter(
-  props: Props
+  props: Readonly<Props>
 ): React.ReactElement | null {
   const { source } = props
   const { data, isPending } = useGetIdentity()

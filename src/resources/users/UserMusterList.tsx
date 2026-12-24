@@ -31,7 +31,9 @@ interface CompositeFieldProps {
 
 const style = { sx: { fontSize: '12px' } }
 
-const CompositeField = (props: CompositeFieldProps): React.ReactElement => {
+const CompositeField = (
+  props: Readonly<CompositeFieldProps>
+): React.ReactElement => {
   const { label } = props
   return (
     <ReferenceField
@@ -73,7 +75,7 @@ const Title = (): React.ReactElement => {
 }
 
 export default function UserMusterList<T extends _Users>(
-  props: Props
+  props: Readonly<Props>
 ): React.ReactElement {
   const { open, onClose } = props
   const { selectedIds } = useListContext()

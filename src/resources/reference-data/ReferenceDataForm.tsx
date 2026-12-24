@@ -40,7 +40,10 @@ export const resourcesWithListPage = [
   constants.R_CAT_HANDLE
 ]
 
-const ChangeId = ({ handleClose, name }: Props): React.ReactElement => {
+const ChangeId = ({
+  handleClose,
+  name
+}: Readonly<Props>): React.ReactElement => {
   const style = {
     position: 'absolute',
     top: '50%',
@@ -118,7 +121,7 @@ const PopUpId = ({
   handleClose,
   name,
   isconfirm
-}: Props): React.ReactElement => {
+}: Readonly<Props>): React.ReactElement => {
   return (
     <Modal open={!!isconfirm} onClose={handleClose}>
       <div>
@@ -129,7 +132,7 @@ const PopUpId = ({
 }
 
 export default function ReferenceDataForm(
-  props: FormProps
+  props: Readonly<FormProps>
 ): React.ReactElement {
   const { isEdit, name } = props
   const [isValid, setIsValid] = useState<boolean>(false)
@@ -152,10 +155,10 @@ export default function ReferenceDataForm(
   const ReferenceToolbar = ({
     isEdit,
     name
-  }: {
+  }: Readonly<{
     isEdit?: boolean
     name?: string
-  }): React.ReactElement => {
+  }>): React.ReactElement => {
     const createRecord = useCustomid()
     const validName = name ?? ''
 
@@ -202,7 +205,7 @@ const FormContent = ({
   isEdit,
   setIsValid,
   setIsIDChanged
-}: FormContentType): React.ReactElement => {
+}: Readonly<FormContentType>): React.ReactElement => {
   const {
     formState: { isValid, dirtyFields }
   } = useFormContext()

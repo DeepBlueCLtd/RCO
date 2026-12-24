@@ -9,7 +9,7 @@ interface Props {
   children?: React.ReactElement
 }
 
-export default function Confirm(props: Props): React.ReactElement {
+export default function Confirm(props: Readonly<Props>): React.ReactElement {
   const { open, onClose, onOk, children } = props
 
   return (

@@ -14,11 +14,11 @@ import BelowAppBar from './BelowAppBar'
 
 const PreviewButton = ({
   resource
-}: {
+}: Readonly<{
   resource: ResourceTypes
   // the column's heading, read by the datagrid
   label: string
-}): React.ReactElement => {
+}>): React.ReactElement => {
   const id = useRecordContext()?.id
   const redirect = useRedirect()
   const createPath = useCreatePath()
@@ -50,7 +50,7 @@ interface Props {
 }
 
 export default function DatagridConfigurableWithShow(
-  props: DatagridConfigurableProps & Props
+  props: Readonly<DatagridConfigurableProps & Props>
 ): React.ReactElement {
   // rows don't navigate (the preview button does), as before react-admin 5
   const { children, resource, storeKey, rowClick = false, ...rest } = props

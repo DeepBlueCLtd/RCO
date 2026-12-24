@@ -40,7 +40,9 @@ const EditToolbar = (): React.ReactElement => {
   )
 }
 
-export default function DispatchForm(props: Props): React.ReactElement {
+export default function DispatchForm(
+  props: Readonly<Props>
+): React.ReactElement {
   const { show, edit } = props
 
   const { id } = useParams()

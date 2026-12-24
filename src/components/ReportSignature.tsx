@@ -28,7 +28,7 @@ const sx = {
   height: 'inherit'
 }
 
-export default function ReportSignature(props: Props): ReactElement {
+export default function ReportSignature(props: Readonly<Props>): ReactElement {
   return (
     <FlexBox
       sx={{

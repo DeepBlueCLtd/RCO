@@ -11,7 +11,9 @@ interface Props {
   batch: Batch['id']
 }
 
-export default function BatchReport(props: Props): React.ReactElement {
+export default function BatchReport(
+  props: Readonly<Props>
+): React.ReactElement {
   const { batch } = props
   const configData = useConfigData()
 

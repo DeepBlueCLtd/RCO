@@ -30,7 +30,7 @@ const cardContentSx = (rarelyUsed: boolean): SxProps<Theme> => ({
 })
 
 const CardWithNavigation = (
-  props: CardWithNavigationProps
+  props: Readonly<CardWithNavigationProps>
 ): React.ReactElement => {
   const { path, title, type = 'list' } = props
   const createPath = useCreatePath()

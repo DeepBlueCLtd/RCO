@@ -42,7 +42,7 @@ interface ActionsProps {
   setOpenRemarks: React.Dispatch<boolean>
 }
 
-const Actions = (props: ActionsProps): React.ReactElement => {
+const Actions = (props: Readonly<ActionsProps>): React.ReactElement => {
   const { onSuccess, setOpenRemarks } = props
 
   const onSuccessWithRemarksClose = (data: any): void => {
@@ -80,7 +80,7 @@ interface Props {
   isEdit: boolean
 }
 
-const ItemFormToolbar = (props: Props): React.ReactElement => {
+const ItemFormToolbar = (props: Readonly<Props>): React.ReactElement => {
   const { onSuccess, onSave, openRemarks, setOpenRemarks, isEdit } = props
   const { notify } = useContext(NotificationContext)
   const { reset, getValues, setValue } = useFormContext()

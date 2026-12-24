@@ -35,7 +35,7 @@ interface ListActionType {
 
 const ListActions = ({
   hasWriteAccess
-}: ListActionType): React.ReactElement => (
+}: Readonly<ListActionType>): React.ReactElement => (
   <TopToolbar>
     {hasWriteAccess && <CreateButton />}
     <FilterButton />

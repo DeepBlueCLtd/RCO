@@ -7,9 +7,9 @@ import SourceField from './SourceField'
 /** A record's details in little height: a label and a value on each line. */
 export default function DetailsTable({
   rows
-}: {
+}: Readonly<{
   rows: Array<[label: string, value: ReactNode]>
-}): ReactElement {
+}>): ReactElement {
   return (
     <Table size='small' sx={{ marginBottom: 1 }}>
       <TableBody>

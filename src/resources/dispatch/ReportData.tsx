@@ -179,7 +179,7 @@ interface ReportDataType {
 
 export default function ReportData({
   title
-}: ReportDataType): React.ReactElement {
+}: Readonly<ReportDataType>): React.ReactElement {
   return (
     <Box
       sx={{

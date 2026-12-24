@@ -78,7 +78,7 @@ const DepartOrganisation = ({
   record,
   setShowReturn,
   audit
-}: Props): React.ReactElement => {
+}: Readonly<Props>): React.ReactElement => {
   const dataProvider = useDataProvider()
 
   const handleDepartUser = (): void => {
@@ -125,7 +125,10 @@ const DepartOrganisation = ({
   )
 }
 
-const EditPassword = ({ handleClose, audit }: Props): React.ReactElement => {
+const EditPassword = ({
+  handleClose,
+  audit
+}: Readonly<Props>): React.ReactElement => {
   const [showPassword, setShowPassword] = React.useState(false)
   const [password, setPassword] = React.useState<string>('')
   const [passwordError, setPasswordError] = useState('')
@@ -275,7 +278,7 @@ const UserShowComp = ({
   audit,
   handleEditPasswordClose,
   editPasswordOpen
-}: UserShowCompType): React.ReactElement => {
+}: Readonly<UserShowCompType>): React.ReactElement => {
   const { record, isPending } = useShowContext<_Users>()
   const [departOpen, setDepartOpen] = useState(false)
   const [showReturn, setShowReturn] = useState<boolean>(false)

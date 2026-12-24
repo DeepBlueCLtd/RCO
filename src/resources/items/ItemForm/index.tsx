@@ -60,7 +60,9 @@ const schema = yup.object({
     .typeError('Protective Marking must be a number'),
   editRemarks: yup.string()
 })
-export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
+export default function ItemForm({
+  isEdit
+}: Readonly<FormProps>): React.ReactElement {
   const [batch, setBatch] = useState<Batch>()
   const location = useLocation()
   const redirect = useRedirect()

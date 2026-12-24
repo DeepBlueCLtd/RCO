@@ -33,7 +33,7 @@ interface DestructionFormToolbarProps {
 }
 
 const DestructionFormToolbar = (
-  props: DestructionFormToolbarProps
+  props: Readonly<DestructionFormToolbarProps>
 ): React.ReactElement => {
   const { isEdit } = props
 
@@ -44,7 +44,9 @@ const DestructionFormToolbar = (
   )
 }
 
-export default function DestructionForm(props: Props): React.ReactElement {
+export default function DestructionForm(
+  props: Readonly<Props>
+): React.ReactElement {
   const { isEdit = false, disabledFields = [] } = props
   const [create] = useCreate<Destruction>()
   const createPath = useCreatePath()

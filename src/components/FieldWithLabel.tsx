@@ -19,7 +19,7 @@ export interface FieldWithLabelProps<T> {
 }
 
 const FieldWithLabel = <T extends Dispatch>(
-  props: FieldWithLabelProps<T>
+  props: Readonly<FieldWithLabelProps<T>>
 ): React.ReactElement => {
   const {
     label,

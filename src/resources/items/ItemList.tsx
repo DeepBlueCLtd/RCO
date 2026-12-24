@@ -69,9 +69,9 @@ import NullUndefinedFilter from '../../components/NullUndefinedFilter'
 /** Shown in place of the table, when a record holds no items. */
 export const NoItems = ({
   children
-}: {
+}: Readonly<{
   children: React.ReactNode
-}): React.ReactElement => (
+}>): React.ReactElement => (
   <Typography sx={{ padding: '16px 0' }}>{children}</Typography>
 )
 
@@ -236,7 +236,7 @@ interface ItemActionsProps {
   filter?: FilterPayload
 }
 
-const ItemActions = (props: ItemActionsProps): React.ReactElement => {
+const ItemActions = (props: Readonly<ItemActionsProps>): React.ReactElement => {
   const { filter, preferenceKey } = props
   return (
     <StyledTopToolbar>
@@ -269,7 +269,9 @@ interface BulkActionsProps {
   preferenceKey?: string
 }
 
-export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
+export const BulkActions = (
+  props: Readonly<BulkActionsProps>
+): React.ReactElement => {
   const { buttons } = props
 
   const {
@@ -468,7 +470,7 @@ interface ItemListType extends Omit<ListProps, 'children'> {
 }
 
 export default function ItemList(
-  props?: ItemListType & SelectColumnsButtonProps
+  props?: Readonly<ItemListType & SelectColumnsButtonProps>
 ): React.ReactElement {
   const { options } = useResourceDefinition()
   const { resource } = options ?? {}
@@ -577,7 +579,7 @@ const ItemListData = ({
   projectName,
   hiddenColumns = [],
   filtersInView
-}: Props): React.ReactElement => {
+}: Readonly<Props>): React.ReactElement => {
   const { onUnselectItems } = useListContext<RichItem>()
 
   // react-admin keeps ticked rows per storeKey. Lists start and end with none,

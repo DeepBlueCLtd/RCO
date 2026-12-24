@@ -44,7 +44,7 @@ const NO_RECORDS: never[] = []
 export default function ProtectionRefInput<
   T extends RaRecord,
   RefTable extends RaRecord
->(props: SelectProps & Props<T, RefTable>): React.ReactElement {
+>(props: Readonly<SelectProps & Props<T, RefTable>>): React.ReactElement {
   const {
     reference,
     source,
@@ -193,9 +193,9 @@ export default function ProtectionRefInput<
 
   const RenderValue = ({
     selected
-  }: {
+  }: Readonly<{
     selected: SelectedIdType
-  }): React.ReactElement => {
+  }>): React.ReactElement => {
     return (
       <Box
         sx={{

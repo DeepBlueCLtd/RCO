@@ -5,7 +5,9 @@ interface Props extends ToolbarProps {
   children: React.ReactElement | React.ReactElement[]
 }
 
-export default function StyledTopToolbar(props: Props): React.ReactElement {
+export default function StyledTopToolbar(
+  props: Readonly<Props>
+): React.ReactElement {
   const sx = {
     display: 'flex'
   }

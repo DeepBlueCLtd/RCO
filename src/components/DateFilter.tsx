@@ -128,12 +128,12 @@ const getValue = (from?: string, to?: string): Values => {
   return 'past_year'
 }
 
-export function ResetDateFilter(props: Props): ReactElement {
+export function ResetDateFilter(props: Readonly<Props>): ReactElement {
   useResetFilter(props.source)
   return <></>
 }
 
-export default function DateFilter(props: Props): ReactElement {
+export default function DateFilter(props: Readonly<Props>): ReactElement {
   const { label, source, format = 'yyyy-LL-dd' } = props
   const { setFilters, filterValues, displayedFilters } = useListContext()
   const value = getValue(

@@ -27,7 +27,7 @@ interface DemoLoginsBoxProps {
 const DemoLoginsBox = ({
   logins,
   onPick
-}: DemoLoginsBoxProps): React.ReactElement => (
+}: Readonly<DemoLoginsBoxProps>): React.ReactElement => (
   <Alert
     severity='info'
     sx={{ mt: 2, width: '100%' }}

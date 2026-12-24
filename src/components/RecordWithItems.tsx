@@ -7,7 +7,7 @@ interface PanelProps {
   children: ReactNode
 }
 
-const Legend = ({ title }: { title: string }): ReactElement => (
+const Legend = ({ title }: Readonly<{ title: string }>): ReactElement => (
   <legend>
     <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
       {title}
@@ -20,7 +20,7 @@ export const DetailsPanel = ({
   title,
   children,
   width = 300
-}: PanelProps & { width?: number }): ReactElement => (
+}: Readonly<PanelProps & { width?: number }>): ReactElement => (
   <Box
     component='fieldset'
     sx={{ flex: `0 0 ${width}px`, minWidth: 0, margin: 0, padding: '0 10px' }}>
@@ -34,7 +34,10 @@ export const DetailsPanel = ({
  * ways, so the column headers, the buttons for ticked items and the details
  * all stay in view.
  */
-export const ItemsPanel = ({ title, children }: PanelProps): ReactElement => (
+export const ItemsPanel = ({
+  title,
+  children
+}: Readonly<PanelProps>): ReactElement => (
   <Box
     component='fieldset'
     sx={{
@@ -72,8 +75,8 @@ export const ItemsPanel = ({ title, children }: PanelProps): ReactElement => (
 
 export default function RecordWithItems({
   children
-}: {
+}: Readonly<{
   children: ReactNode
-}): ReactElement {
+}>): ReactElement {
   return <FlexBox sx={{ alignItems: 'flex-start' }}>{children}</FlexBox>
 }

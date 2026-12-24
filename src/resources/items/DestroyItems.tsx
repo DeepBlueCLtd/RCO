@@ -40,7 +40,9 @@ const style = {
   p: 4
 }
 
-export default function DestroyItems(props: Props): React.ReactElement {
+export default function DestroyItems(
+  props: Readonly<Props>
+): React.ReactElement {
   const { onClose, successCallback, ids, data } = props
 
   const dataProvider = useDataProvider()

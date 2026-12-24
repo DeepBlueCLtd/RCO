@@ -23,7 +23,9 @@ type Props<T> = PartialBy<ShowProps, 'children'> & {
   source: keyof T
 }
 
-export default function TopToolbarField<T>(props: Props<T>): ReactElement {
+export default function TopToolbarField<T>(
+  props: Readonly<Props<T>>
+): ReactElement {
   const { source, children, ...rest } = props
   return (
     <Show sx={{ marginRight: 'auto' }} actions={false} {...rest}>

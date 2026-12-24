@@ -50,7 +50,8 @@ git restore db/RCO2.sqlite db/Security.sqlite
 Tests have [a page of their own](testing.md).
 
 No git hook runs these for you. Run `yarn lint` and `yarn format` before you
-push.
+push. `yarn lint` also checks that component props are read-only: write them as
+`Readonly<Props>`.
 
 ## Making a change
 

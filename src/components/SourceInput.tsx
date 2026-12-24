@@ -13,7 +13,7 @@ interface Props<T> {
 }
 
 export default function SourceInput<T extends Record<string, any>>(
-  props: Props<T> & ReferenceInputProps
+  props: Readonly<Props<T> & ReferenceInputProps>
 ): ReactElement {
   const { optionField = 'name', inputProps = {}, ...rest } = props
 

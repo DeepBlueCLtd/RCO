@@ -30,7 +30,7 @@ import StyledTopToolbar from '../../components/StyledTopToolbar'
 
 const ListActions = ({
   preferenceKey
-}: SelectColumnsButtonProps): React.ReactElement => {
+}: Readonly<SelectColumnsButtonProps>): React.ReactElement => {
   const { hasAccess } = useCanAccess()
 
   return (
@@ -63,7 +63,9 @@ interface PlatformFilterType {
   source: string
 }
 
-const PlatformFilter = (props: PlatformFilterType): React.ReactElement => {
+const PlatformFilter = (
+  props: Readonly<PlatformFilterType>
+): React.ReactElement => {
   const { label, reference } = props
   const { setFilters, displayedFilters, filterValues } = useListContext()
   const { data } = useGetList<Platform>(reference, {
