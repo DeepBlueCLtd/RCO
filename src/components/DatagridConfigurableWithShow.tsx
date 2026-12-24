@@ -16,6 +16,8 @@ const PreviewButton = ({
   resource
 }: {
   resource: ResourceTypes
+  // the column's heading, read by the datagrid
+  label: string
 }): React.ReactElement => {
   const id = useRecordContext()?.id
   const redirect = useRedirect()
@@ -32,7 +34,10 @@ const PreviewButton = ({
   }
 
   return (
-    <ButtonBase onClick={handleClick}>
+    <ButtonBase
+      onClick={handleClick}
+      aria-label='View'
+      title={resource === 'richItem' ? 'View in a new tab' : 'View'}>
       <Preview />
     </ButtonBase>
   )
@@ -87,7 +92,7 @@ export default function DatagridConfigurableWithShow(
   return (
     <BelowAppBar>
       <DatagridConfigurable sx={styles} rowClick={rowClick} {...rest}>
-        <PreviewButton resource={resource} />
+        <PreviewButton resource={resource} label='View' />
         {children}
       </DatagridConfigurable>
     </BelowAppBar>

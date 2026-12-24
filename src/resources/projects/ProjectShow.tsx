@@ -1,51 +1,33 @@
 import type React from 'react'
 import {
-  Box,
-  Card,
-  CardContent,
-  type SxProps,
-  type Theme,
-  Typography
-} from '@mui/material'
-import {
   BooleanField,
   CreateButton,
+  Datagrid,
   DateField,
   EditButton,
+  FunctionField,
+  List,
   Show,
   TextField,
   TopToolbar,
+  useRecordContext,
   useShowContext
 } from 'react-admin'
 import { useNavigate, useParams } from 'react-router-dom'
+import DetailsTable, { CreatedField } from '../../components/DetailsTable'
+import HistoryButton from '../../components/HistoryButton'
+import { RecordTitle } from '../../components/PageHeading'
+import PlatformField from '../../components/PlatformField'
+import RecordWithItems, {
+  DetailsPanel,
+  ItemsPanel
+} from '../../components/RecordWithItems'
 import SourceField from '../../components/SourceField'
 import * as constants from '../../constants'
 import useCanAccess from '../../hooks/useCanAccess'
+import { batchReference } from '../../utils/reference'
 import { useConfigData } from '../../utils/useConfigData'
-import FlexBox from '../../components/FlexBox'
-import HistoryButton from '../../components/HistoryButton'
-
-export const ValueField = ({
-  label,
-  children,
-  sx = {}
-}: {
-  label: string
-  children: any
-  sx?: SxProps<Theme>
-}): React.ReactElement => {
-  return (
-    <Typography
-      sx={[
-        {
-          fontWeight: 'bold'
-        },
-        ...(Array.isArray(sx) ? sx : [sx])
-      ]}>
-      {label}: {children}
-    </Typography>
-  )
-}
+import { NoItems } from '../items/ItemList'
 
 const Actions = (): React.ReactElement => {
   const { id = '' } = useParams()
@@ -55,7 +37,7 @@ const Actions = (): React.ReactElement => {
   const navigate = useNavigate()
 
   return (
-    <TopToolbar sx={{ alignItems: 'center' }}>
+    <TopToolbar sx={{ alignItems: 'center', paddingTop: 0, flexWrap: 'wrap' }}>
       {hasAccess(constants.R_PROJECTS, { write: true }) ? (
         <>
           <EditButton />
@@ -81,118 +63,103 @@ const Actions = (): React.ReactElement => {
   )
 }
 
+const Batches = (): React.ReactElement | null => {
+  const id = useRecordContext<Project>()?.id
+  const configData = useConfigData()
+  if (id === undefined) return null
+
+  return (
+    <ItemsPanel title='Batches'>
+      <List
+        resource={constants.R_BATCHES}
+        filter={{ project: id }}
+        sort={{ field: 'id', order: 'DESC' }}
+        perPage={25}
+        storeKey={`${constants.R_PROJECTS}-${id}-batches`}
+        disableSyncWithLocation
+        exporter={false}
+        actions={false}
+        empty={
+          <NoItems>
+            There are no batches for this {configData?.projectName}.
+          </NoItems>
+        }>
+        <Datagrid rowClick='show' bulkActionButtons={false}>
+          <FunctionField<Batch>
+            label='Reference'
+            sortBy='batchNumber'
+            render={batchReference}
+          />
+          <PlatformField label='Platform' sortBy='platform.name' />
+          <SourceField<Batch>
+            source='department'
+            sortBy='department.name'
+            reference={constants.R_DEPARTMENT}
+            link={false}
+          />
+          <SourceField<Batch>
+            source='organisation'
+            sortBy='organisation.name'
+            reference={constants.R_ORGANISATION}
+            link={false}
+          />
+          <DateField<Batch> source='createdAt' label='Created at' />
+          <TextField<Batch> source='remarks' />
+        </Datagrid>
+      </List>
+    </ItemsPanel>
+  )
+}
+
 export default function ProjectShow(): React.ReactElement {
   const configData = useConfigData()
-  const pageTitle = `${configData?.projectName} Show`
+  const { hasAccess } = useCanAccess()
+  const projectName = configData?.projectName ?? ''
 
   return (
-    <Show actions={<Actions />}>
-      <Typography
-        variant='h5'
-        sx={{
-          fontWeight: 'bold',
-          padding: '15px'
-        }}>
-        <constants.ICON_PROJECT /> {pageTitle}
-      </Typography>
-      <Card>
-        <CardContent sx={{ display: 'flex', flexDirection: 'column' }}>
-          <Details />
-          <Remarks />
-          <Created />
-        </CardContent>
-      </Card>
-    </Show>
-  )
-}
-
-const Details = (): React.ReactElement => {
-  const sx = { width: '100%' }
-  return (
-    <Box
-      component='fieldset'
-      style={{
-        width: '100%',
-        padding: '0 15px',
-        borderRadius: 16,
-        margin: '20px 0'
-      }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          Details
-        </Typography>
-      </legend>
-      <FlexBox sx={{ padding: '10px 0' }}>
-        <ValueField label='Name' sx={sx}>
-          <TextField<Project> variant='h6' source='name' />
-        </ValueField>
-        <ValueField label='Start' sx={sx}>
-          <DateField<Project> source='startDate' />
-        </ValueField>
-        <ValueField label='End' sx={sx}>
-          <DateField<Project> source='endDate' />
-        </ValueField>
-        <ValueField label='Enduring' sx={sx}>
-          <BooleanField source='enduring' looseValue />
-        </ValueField>
-      </FlexBox>
-    </Box>
-  )
-}
-
-const Remarks = (): React.ReactElement => {
-  const sx = { width: '100%', padding: '10px 0' }
-
-  return (
-    <Box
-      component='fieldset'
-      style={{
-        width: '100%',
-        padding: '0 25px',
-        borderRadius: 16,
-        margin: '20px 0'
-      }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          Remarks
-        </Typography>
-      </legend>
-      <FlexBox sx={sx}>
-        <TextField<Project> source='remarks' />
-      </FlexBox>
-    </Box>
-  )
-}
-
-const Created = (): React.ReactElement => {
-  const sx = {
-    width: '100%'
-  }
-  return (
-    <Box
-      component='fieldset'
-      style={{
-        width: '100%',
-        padding: '0 15px',
-        borderRadius: 16,
-        margin: '20px 0'
-      }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          Created
-        </Typography>
-      </legend>
-      <FlexBox sx={{ padding: '10px 0' }}>
-        <ValueField label='Created at' sx={sx}>
-          <DateField<Project> source='createdAt' />
-        </ValueField>
-        <ValueField label='Created by' sx={sx}>
-          <SourceField<Project>
-            source='createdBy'
-            reference={constants.R_USERS}
+    <Show component='div' actions={false}>
+      <RecordTitle<Project> render={({ name }) => `${projectName} ${name}`} />
+      <RecordWithItems>
+        <DetailsPanel title={projectName} width={340}>
+          <Actions />
+          <DetailsTable
+            rows={[
+              [
+                'Name',
+                <TextField<Project>
+                  key='name'
+                  source='name'
+                  sx={{ fontWeight: 'bold' }}
+                />
+              ],
+              ['Start', <DateField<Project> key='start' source='startDate' />],
+              ['End', <DateField<Project> key='end' source='endDate' />],
+              [
+                'Enduring',
+                <BooleanField<Project>
+                  key='enduring'
+                  source='enduring'
+                  looseValue
+                />
+              ],
+              [
+                'Active',
+                <BooleanField<Project>
+                  key='active'
+                  source='active'
+                  looseValue
+                />
+              ],
+              [
+                'Remarks',
+                <TextField<Project> key='remarks' source='remarks' />
+              ],
+              ['Created', <CreatedField key='created' />]
+            ]}
           />
-        </ValueField>
-      </FlexBox>
-    </Box>
+        </DetailsPanel>
+        {hasAccess(constants.R_BATCHES, { read: true }) && <Batches />}
+      </RecordWithItems>
+    </Show>
   )
 }

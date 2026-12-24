@@ -35,7 +35,6 @@ interface Props<T, RefTable> {
   onValueChange: (value: string[] | undefined) => void
   isRemarksOpen?: boolean
   isEdit?: boolean
-  show?: boolean
 }
 
 // One empty list for every render: a new [] each time re-ran the effects
@@ -59,7 +58,6 @@ export default function ProtectionRefInput<
     onValueChange,
     isRemarksOpen,
     isEdit,
-    show,
     ...rest
   } = props
   const [data, setData] = useState<Array<T['id']> | T['id']>([])
@@ -85,7 +83,7 @@ export default function ProtectionRefInput<
   const { data: options = NO_RECORDS } = useGetList<T>(reference, {
     pagination: ALL_ROWS,
     sort: { field: 'id', order: 'ASC' },
-    ...(!isEdit && !show ? { filter: { active: true } } : null)
+    ...(!isEdit ? { filter: { active: true } } : null)
   })
 
   const labelById = useMemo(() => {

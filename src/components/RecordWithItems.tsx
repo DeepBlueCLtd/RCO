@@ -16,10 +16,14 @@ const Legend = ({ title }: { title: string }): ReactElement => (
 )
 
 /** A narrow panel for the details of a record that holds items. */
-export const DetailsPanel = ({ title, children }: PanelProps): ReactElement => (
+export const DetailsPanel = ({
+  title,
+  children,
+  width = 300
+}: PanelProps & { width?: number }): ReactElement => (
   <Box
     component='fieldset'
-    sx={{ flex: '0 0 300px', minWidth: 0, margin: 0, padding: '0 10px' }}>
+    sx={{ flex: `0 0 ${width}px`, minWidth: 0, margin: 0, padding: '0 10px' }}>
     <Legend title={title} />
     {children}
   </Box>

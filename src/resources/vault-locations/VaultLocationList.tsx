@@ -20,6 +20,8 @@ import { Article } from '@mui/icons-material'
 import DatagridConfigurableWithShow from '../../components/DatagridConfigurableWithShow'
 import HistoryButton from '../../components/HistoryButton'
 import { ActiveFilter } from '../platforms/PlatformList'
+import PageHeading from '../../components/PageHeading'
+import Reason from '../../components/Reason'
 import useCanAccess from '../../hooks/useCanAccess'
 
 const filters = [
@@ -57,14 +59,17 @@ export default function VaultLocationList(): React.ReactElement {
     return (
       <>
         <FlexBox>
-          <Button
-            disabled={selectedIds.length === 0}
-            startIcon={<Article />}
-            sx={{ lineHeight: '1.5' }}
-            size='small'
-            onClick={handleOpen(true)}>
-            Location Muster List
-          </Button>
+          <Reason
+            why={selectedIds.length === 0 ? 'Tick some rows first' : undefined}>
+            <Button
+              disabled={selectedIds.length === 0}
+              startIcon={<Article />}
+              sx={{ lineHeight: '1.5' }}
+              size='small'
+              onClick={handleOpen(true)}>
+              Location Muster List
+            </Button>
+          </Reason>
         </FlexBox>
       </>
     )
@@ -75,6 +80,7 @@ export default function VaultLocationList(): React.ReactElement {
       actions={<ListActions hasWriteAccess={hasWriteAccess} />}
       filters={filters}
       filterDefaultValues={{ active: true }}>
+      <PageHeading title='Vault Locations' />
       <DatagridConfigurableWithShow
         resource={constants.R_VAULT_LOCATION}
         bulkActionButtons={<BulkActions />}>

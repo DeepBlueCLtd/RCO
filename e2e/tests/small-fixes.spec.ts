@@ -162,6 +162,8 @@ test("items ticked on a batch's page are not still ticked on the next visit", as
   await selectItems(page, itemNumbers)
   await expect(checkbox).toBeChecked()
   await page.getByRole('menuitem', { name: 'Batches' }).click()
+  // the first page stays, hidden, until the code of the second has loaded
+  await expect(page.getByRole('heading', { name: 'Batches' })).toBeVisible()
   await expect(checkbox).toHaveCount(0)
   await page.goBack()
   await expect(checkbox).toBeVisible()

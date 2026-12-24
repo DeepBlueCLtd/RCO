@@ -1,241 +1,191 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
 import {
-  DateInput,
-  DateTimeInput,
+  DateField,
   EditButton,
-  Form,
   FunctionField,
   Link,
-  Loading,
   Show,
-  TextInput,
+  TextField,
   TopToolbar,
   useGetList,
-  useRedirect,
-  useShowContext
+  useRecordContext,
+  useRedirect
 } from 'react-admin'
 import * as constants from '../../constants'
 import TopToolbarField, { sx as SX } from '../../components/TopToolbarField'
-import { Box, Typography, type Theme } from '@mui/material'
+import { Typography, type Theme } from '@mui/material'
 import useCanAccess from '../../hooks/useCanAccess'
 import SourceField from '../../components/SourceField'
+import ReferenceField from '../../components/ReferenceField'
 import type { SystemStyleObject } from '@mui/system'
-import ProtectionBlockInputs from '../../components/ProtectionBlockInputs'
-import FlexBox from '../../components/FlexBox'
-import SourceInput from '../../components/SourceInput'
+import DetailsTable, { CreatedField } from '../../components/DetailsTable'
+import PlatformField from '../../components/PlatformField'
+import RecordWithItems, { DetailsPanel } from '../../components/RecordWithItems'
 import HistoryButton from '../../components/HistoryButton'
+import ItemReference, { ItemTitle } from '../../components/ItemReference'
 import ItemHistory from './ItemHistory'
-import { itemReference } from '../../utils/reference'
+import { batchReference } from '../../utils/reference'
 import { formatDate } from '../../utils/date'
+import { useConfigData } from '../../utils/useConfigData'
 import { isDestroyed } from './item-status'
 
-interface ShowFormProps {
-  setRecord: React.Dispatch<React.SetStateAction<Item | undefined>>
-}
+const TO_THE_MINUTE = { dateStyle: 'short', timeStyle: 'short' } as const
 
-const ShowForm = ({ setRecord }: ShowFormProps): React.ReactElement => {
-  const { record, isPending } = useShowContext<Item>()
-
-  useEffect(() => {
-    if (!isPending) setRecord(record)
-  }, [isPending])
-
-  if (isPending !== undefined && isPending) return <Loading />
-
-  const pageTitle = 'View Item'
-
-  return (
-    <Box sx={{ padding: '10px', flex: 2 }}>
-      <Typography
-        variant='h5'
-        sx={{
-          fontWeight: 'bold',
-          padding: '15px'
-        }}>
-        <constants.ICON_ITEM /> {pageTitle}
-      </Typography>
-      <Form>
-        <Details />
-        <Location />
-        <ProtectionBlockInputs
-          disabled={true}
-          markingSource='protectiveMarking'
-          refTables={{
-            catCave: constants.R_ITEMS_CAVE,
-            catCode: constants.R_ITEMS_CODE,
-            catHandle: constants.R_ITEMS_HANDLE
-          }}
-          resource={constants.R_ITEMS}
-          show
-        />
-        <FlexBox>
-          <Remarks />
-          <Media />
-        </FlexBox>
-        <Created />
-      </Form>
-    </Box>
+/** The codes, handles or caves of an item: one row for each in `refTable`. */
+const ProtectionValues = ({
+  refTable,
+  source
+}: {
+  refTable: string
+  source: 'catCode' | 'catHandle' | 'catCave'
+}): React.ReactElement => {
+  const record = useRecordContext<Item>()
+  const { data = [] } = useGetList(
+    refTable,
+    { pagination: constants.ALL_ROWS, filter: { item: record?.id } },
+    { enabled: record !== undefined }
   )
+  return <>{data.map((row) => row[source]).join(', ')}</>
 }
 
 const Details = (): React.ReactElement => {
-  const sx = {
-    width: '100%'
-  }
+  const configData = useConfigData()
+
   return (
-    <Box
-      component='fieldset'
-      style={{
-        width: '100%',
-        padding: '0 15px',
-        borderRadius: 16,
-        margin: '20px 0'
-      }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          Details
-        </Typography>
-      </legend>
-      <FlexBox>
-        <TextInput
-          label='Consec/Sheets'
-          source='consecSheets'
-          sx={sx}
-          disabled
-        />
-        <DateTimeInput source='startDate' label='Start' sx={sx} disabled />
-        <DateTimeInput source='endDate' label='End' sx={sx} disabled />
-      </FlexBox>
-    </Box>
+    <DetailsTable
+      rows={[
+        [
+          'Batch',
+          <ReferenceField<Item>
+            key='batch'
+            source='batch'
+            reference={constants.R_BATCHES}
+            link='show'>
+            <FunctionField<Batch> render={batchReference} />
+          </ReferenceField>
+        ],
+        [
+          configData?.projectName ?? '',
+          <OfBatch key='project'>
+            <SourceField<Batch>
+              source='project'
+              reference={constants.R_PROJECTS}
+              link='show'
+            />
+          </OfBatch>
+        ],
+        [
+          'Platform',
+          <OfBatch key='platform'>
+            <PlatformField />
+          </OfBatch>
+        ],
+        [
+          'Media type',
+          <SourceField<Item>
+            key='mediaType'
+            source='mediaType'
+            reference={constants.R_MEDIA_TYPE}
+            link={false}
+          />
+        ],
+        [
+          'Legacy media type',
+          <SourceField<Item>
+            key='legacyMediaType'
+            source='legacyMediaType'
+            reference={constants.R_MEDIA_TYPE}
+            link={false}
+          />
+        ],
+        [
+          'Consec/Sheets',
+          <TextField<Item> key='consecSheets' source='consecSheets' />
+        ],
+        [
+          'Start',
+          <DateField<Item>
+            key='start'
+            source='startDate'
+            showTime
+            options={TO_THE_MINUTE}
+          />
+        ],
+        [
+          'End',
+          <DateField<Item>
+            key='end'
+            source='endDate'
+            showTime
+            options={TO_THE_MINUTE}
+          />
+        ],
+        [
+          'Vault location',
+          <SourceField<Item>
+            key='vaultLocation'
+            source='vaultLocation'
+            reference={constants.R_VAULT_LOCATION}
+            link='show'
+          />
+        ],
+        [
+          'Muster remarks',
+          <TextField<Item> key='musterRemarks' source='musterRemarks' />
+        ],
+        [
+          'Protective marking',
+          <SourceField<Item>
+            key='marking'
+            source='protectiveMarking'
+            reference={constants.R_PROTECTIVE_MARKING}
+            link={false}
+          />
+        ],
+        [
+          configData?.catCode ?? 'Cat code',
+          <ProtectionValues
+            key='code'
+            refTable={constants.R_ITEMS_CODE}
+            source='catCode'
+          />
+        ],
+        [
+          configData?.catHandle ?? 'Cat handle',
+          <ProtectionValues
+            key='handle'
+            refTable={constants.R_ITEMS_HANDLE}
+            source='catHandle'
+          />
+        ],
+        [
+          configData?.catCave ?? 'Cat cave',
+          <ProtectionValues
+            key='cave'
+            refTable={constants.R_ITEMS_CAVE}
+            source='catCave'
+          />
+        ],
+        ['Remarks', <TextField<Item> key='remarks' source='remarks' />],
+        ['Created', <CreatedField key='created' />]
+      ]}
+    />
   )
 }
 
-const Location = (): React.ReactElement => {
-  const sx = {
-    width: '100%'
-  }
-  return (
-    <Box
-      component='fieldset'
-      style={{
-        width: '100%',
-        padding: '0 15px',
-        borderRadius: 16,
-        margin: '20px 0'
-      }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          Location
-        </Typography>
-      </legend>
-      <FlexBox>
-        <SourceInput
-          source='vaultLocation'
-          reference={constants.R_VAULT_LOCATION}
-          label='Vault location'
-          inputProps={{ sx, disabled: true }}
-        />
-        <TextInput
-          label='Muster remarks'
-          source='musterRemarks'
-          sx={sx}
-          disabled
-        />
-      </FlexBox>
-    </Box>
-  )
-}
-
-const Media = (): React.ReactElement => {
-  const sx = {
-    width: '100%'
-  }
-  return (
-    <Box
-      component='fieldset'
-      style={{
-        width: '100%',
-        padding: '0 15px',
-        borderRadius: 16,
-        margin: '20px 0'
-      }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          Media
-        </Typography>
-      </legend>
-      <FlexBox>
-        <SourceInput
-          source='mediaType'
-          reference={constants.R_MEDIA_TYPE}
-          inputProps={{ sx, disabled: true }}
-        />
-        <SourceInput
-          source='legacyMediaType'
-          label='Legacy Media Type'
-          reference={constants.R_MEDIA_TYPE}
-          inputProps={{ sx, disabled: true }}
-        />
-      </FlexBox>
-    </Box>
-  )
-}
-
-const Remarks = (): React.ReactElement => {
-  const sx = {
-    width: '100%'
-  }
-  return (
-    <Box
-      component='fieldset'
-      style={{
-        width: '100%',
-        padding: '0 15px',
-        borderRadius: 16,
-        margin: '20px 0'
-      }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          Remarks
-        </Typography>
-      </legend>
-      <FlexBox>
-        <TextInput multiline source='remarks' sx={sx} disabled />
-      </FlexBox>
-    </Box>
-  )
-}
-
-const Created = (): React.ReactElement => {
-  const sx = {
-    width: '100%'
-  }
-  return (
-    <Box
-      component='fieldset'
-      style={{
-        width: '100%',
-        padding: '0 15px',
-        borderRadius: 16,
-        margin: '20px 0'
-      }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          Created
-        </Typography>
-      </legend>
-      <FlexBox>
-        <DateInput source='createdAt' sx={sx} disabled />
-        <SourceInput
-          source='createdBy'
-          reference={constants.R_USERS}
-          inputProps={{ sx, disabled: true }}
-        />
-      </FlexBox>
-    </Box>
-  )
-}
+/** Shows its field for the batch of the item. */
+const OfBatch = ({
+  children
+}: {
+  children: React.ReactElement
+}): React.ReactElement => (
+  <ReferenceField<Item>
+    source='batch'
+    reference={constants.R_BATCHES}
+    link={false}>
+    {children}
+  </ReferenceField>
+)
 
 const sx = (theme: Theme): SystemStyleObject<Theme> => {
   const color = theme.palette.primary.main
@@ -352,27 +302,18 @@ const StatusText = ({ record }: StatusTextProps): React.ReactElement | null => {
   )
 }
 
-interface ItemShowProps {
-  record: Item
-}
-
-const ItemShowActions = ({ record }: ItemShowProps): React.ReactElement => {
+const ItemShowActions = (): React.ReactElement | null => {
   const redirect = useRedirect()
   const { hasAccess } = useCanAccess()
-  const { data: richItemRecord } = useGetList<RichItem>(
-    constants.R_RICH_ITEMS,
-    {
-      filter: { id: record.id },
-      pagination: { perPage: 1, page: 1 }
-    }
-  )
+  const record = useRecordContext<Item>()
+  if (record === undefined) return null
 
   return (
     <TopToolbar sx={{ alignItems: 'center' }}>
       <TopToolbarField<Item> source='itemNumber'>
-        <FunctionField<RichItem>
+        <FunctionField<Item>
           sx={SX}
-          render={() => itemReference(richItemRecord?.[0])}
+          render={(item) => <ItemReference item={item} />}
         />
       </TopToolbarField>
       <StatusText record={record} />
@@ -395,21 +336,18 @@ const ItemShowActions = ({ record }: ItemShowProps): React.ReactElement => {
 }
 
 export default function ItemShow(): React.ReactElement {
-  const [record, setRecord] = useState<Item | undefined>()
-
   return (
     <Show
       resource={constants.R_ITEMS}
-      actions={record !== undefined && <ItemShowActions record={record} />}>
-      <FlexBox
-        sx={{
-          columnGap: 0,
-          padding: '10px',
-          alignItems: 'start'
-        }}>
-        <ShowForm setRecord={setRecord} />
+      component='div'
+      actions={<ItemShowActions />}>
+      <ItemTitle />
+      <RecordWithItems>
+        <DetailsPanel title='Item' width={400}>
+          <Details />
+        </DetailsPanel>
         <ItemHistory />
-      </FlexBox>
+      </RecordWithItems>
     </Show>
   )
 }

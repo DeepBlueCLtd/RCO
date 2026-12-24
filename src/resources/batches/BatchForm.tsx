@@ -13,6 +13,8 @@ import {
 } from 'react-admin'
 import * as yup from 'yup'
 import DatePicker from '../../components/DatePicker'
+import { RecordTitle } from '../../components/PageHeading'
+import { batchReference } from '../../utils/reference'
 import FlexBox from '../../components/FlexBox'
 import EditToolBar from '../../components/EditToolBar'
 import * as constants from '../../constants'
@@ -94,12 +96,10 @@ export const ConditionalReferenceInput = <T extends IntegerReferenceItem>(
   )
 }
 
-const BatchForm = (
-  props: FormProps & { isShow?: boolean }
-): React.ReactElement | null => {
+const BatchForm = (props: FormProps): React.ReactElement | null => {
   const [projectId, setProjectId] = useState<number>()
   const location = useLocation()
-  const { isEdit, isShow } = props
+  const { isEdit } = props
   const configData = useConfigData()
 
   // check that date is in the last two years
@@ -140,11 +140,7 @@ const BatchForm = (
     }
   }, [])
 
-  const pageTitle = isShow
-    ? 'Details'
-    : isEdit !== undefined
-    ? 'Edit Batch'
-    : 'Add new Batch'
+  const pageTitle = isEdit !== undefined ? 'Edit Batch' : 'Add new Batch'
 
   if (enduringProjects === undefined || nonEnduringProjects === undefined)
     return null
@@ -172,9 +168,12 @@ const BatchForm = (
   return (
     <>
       <SimpleForm
-        toolbar={!isShow && <ToolBar />}
+        toolbar={<ToolBar />}
         defaultValues={defaultValues}
         resolver={yupResolver(schema)}>
+        <RecordTitle<Batch>
+          render={(batch) => `Batch ${batchReference(batch)}`}
+        />
         <Typography
           variant='h5'
           sx={{
@@ -187,7 +186,6 @@ const BatchForm = (
             source='platform'
             reference={constants.R_PLATFORMS}
             isEdit={isEdit}
-            show={isShow}
             sort={{ field: 'name', order: 'ASC' }}
           />
 
@@ -195,7 +193,6 @@ const BatchForm = (
             source='project'
             reference={constants.R_PROJECTS}
             isEdit={isEdit}
-            show={isShow}
             label={configData?.projectName}
             defaultValue={projectId !== undefined ? projectId : null}
             sort={{ field: 'enduring', order: 'DESC' }}
@@ -212,11 +209,10 @@ const BatchForm = (
             source='yearOfReceipt'
             variant='outlined'
             format='YYYY'
-            dataPickerProps={{ views: ['year'], disabled: isShow }}
+            dataPickerProps={{ views: ['year'] }}
             sx={sx}
           />
-          {(isEdit === undefined || !isEdit) &&
-          (!isShow || isShow === undefined) ? (
+          {!isEdit ? (
             <ConditionalReferenceInput
               source='vault'
               reference={constants.R_VAULT}
@@ -234,7 +230,6 @@ const BatchForm = (
                 optionText='name'
                 sx={sx}
                 defaultValue={1}
-                disabled={isShow}
               />
             </ReferenceInput>
           )}
@@ -244,30 +239,16 @@ const BatchForm = (
             source='organisation'
             reference={constants.R_ORGANISATION}
             isEdit={isEdit}
-            show={isShow}
           />
           <ConditionalReferenceInput
             source='department'
             reference={constants.R_DEPARTMENT}
             isEdit={isEdit}
-            show={isShow}
           />
         </FlexBox>
         <Created />
-        <TextInput
-          multiline
-          source='remarks'
-          variant='outlined'
-          sx={sx}
-          disabled={isShow}
-        />
-        <TextInput
-          multiline
-          source='receiptNotes'
-          variant='outlined'
-          sx={sx}
-          disabled={isShow}
-        />
+        <TextInput multiline source='remarks' variant='outlined' sx={sx} />
+        <TextInput multiline source='receiptNotes' variant='outlined' sx={sx} />
       </SimpleForm>
     </>
   )

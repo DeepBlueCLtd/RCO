@@ -29,10 +29,12 @@ import SourceInput from '../../components/SourceInput'
 import * as constants from '../../constants'
 import CreatedByMeFilter from '../../components/CreatedByMeFilter'
 import { ItemAssetReport } from './ItemsReport'
-import { Box, Button, Modal, Typography } from '@mui/material'
+import { Box, Modal, Typography } from '@mui/material'
+import ActionButton from './ActionButton'
+import { whyBlocked, type ItemAction } from './action-blocks'
+import PageHeading from '../../components/PageHeading'
 import type React from 'react'
-import { useEffect, useMemo, useState } from 'react'
-import FlexBox from '../../components/FlexBox'
+import { useEffect, useState } from 'react'
 import ChangeLocation from './ItemForm/ChangeLocation'
 import DateFilter, { ResetDateFilter } from '../../components/DateFilter'
 import LoanItemsListBulkActionButtons from './LoanItemsListBulkActionButtons'
@@ -248,49 +250,6 @@ const ItemActions = (props: ItemActionsProps): React.ReactElement => {
   )
 }
 
-const getItemStates = (
-  selectedIds: number[],
-  data: Item[]
-): Record<string, any> => {
-  if (selectedIds.length === 0) {
-    return [false, false, false]
-  } else {
-    const filteredData = data.filter((item) => selectedIds.includes(item.id))
-    return {
-      noneLoanedVal: filteredData.every(
-        (f) => f.loanedTo === undefined || f.loanedTo === null
-      ),
-      allLoanedVal: filteredData.every(
-        (f) => f.loanedTo !== undefined && f.loanedTo !== null
-      ),
-      anyDestructed: filteredData.some(
-        (f) => f.destruction !== undefined && f.destruction !== null
-      ),
-      anyPendingDestruction: filteredData.some(
-        (f) =>
-          f.destruction !== undefined &&
-          f.destruction !== null &&
-          (f.destructionDate === undefined || f.destructionDate === null)
-      ),
-      anyLoaned: filteredData.some(
-        (f) => f.loanedTo !== undefined && f.loanedTo !== null
-      ),
-      anyDispatched: filteredData.some(
-        (f) => f.dispatchedDate !== undefined && f.dispatchedDate !== null
-      ),
-      anyPendingDispatch: filteredData.some(
-        (f) =>
-          f.dispatchJob !== undefined &&
-          f.dispatchJob !== null &&
-          (f.dispatchedDate === undefined || f.dispatchedDate === null)
-      ),
-      allDispatched: filteredData.every(
-        (f) => f.dispatchedDate !== undefined && f.dispatchedDate !== null
-      )
-    }
-  }
-}
-
 type ModalOpenType =
   | 'destroy'
   | 'location'
@@ -325,20 +284,11 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
   } = buttons ?? {}
 
   const { selectedIds } = useListContext<RichItem>()
-  const isSelected = selectedIds.length > 0
-  const { data = [] } = useGetMany<Item>(constants.R_ITEMS, {
+  const { data } = useGetMany<Item>(constants.R_ITEMS, {
     ids: selectedIds
   })
   const [open, setOpen] = useState<ModalOpenType>('')
   const refresh = useRefresh()
-  const [noneLoaned, setNoneLoaned] = useState(false)
-  const [allLoaned, setAllLoaned] = useState(false)
-  const [isDestruction, setIsDestruction] = useState(false)
-  const [isAnyLoaned, setIsAnyLoaned] = useState(false)
-  const [isAnyPendingDispatch, setIsAnyPendingDispatch] = useState(false)
-  const [isAnyPendingDestruction, setIsAnyPendingDestruction] = useState(false)
-  const [isAnyDispatched, setIsAnyDispatched] = useState(false)
-  const [isAllDispatched, setIsAllDispatched] = useState(false)
 
   const audit = useAudit()
   const dataProvider = useDataProvider()
@@ -348,26 +298,8 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
   const canWrite = hasAccess(constants.R_ITEMS, { write: true })
   const oneAtATime = useOneAtATime()
 
-  useEffect(() => {
-    const {
-      noneLoanedVal,
-      allLoanedVal,
-      anyDestructed,
-      anyPendingDestruction,
-      anyLoaned,
-      anyDispatched,
-      anyPendingDispatch,
-      allDispatched
-    } = getItemStates(selectedIds, data)
-    setNoneLoaned(noneLoanedVal)
-    setAllLoaned(allLoanedVal)
-    setIsAnyPendingDestruction(anyPendingDestruction)
-    setIsDestruction(anyDestructed)
-    setIsAnyLoaned(anyLoaned)
-    setIsAnyPendingDispatch(anyPendingDispatch)
-    setIsAnyDispatched(anyDispatched)
-    setIsAllDispatched(allDispatched)
-  }, [selectedIds, data])
+  const why = (action: ItemAction): string | undefined =>
+    whyBlocked(action, selectedIds.length, data, canWrite)
 
   const handleClose = (): void => {
     setOpen('')
@@ -415,63 +347,10 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
     refresh()
   }
 
-  const ReturnButton = (): React.ReactElement => {
-    const { canReturn, canRemove } = {
-      canReturn: isAllDispatched && isSelected && canWrite,
-      canRemove: dispatchRemove
-    }
-    return (
-      <>
-        {itemReturn && (
-          <Button
-            disabled={!canReturn}
-            onClick={() => {
-              void oneAtATime(returnDispatchedItems)
-            }}
-            size='small'
-            variant='outlined'>
-            Return
-          </Button>
-        )}
-        {canRemove && (
-          <Button
-            disabled={!isSelected}
-            onClick={() => {
-              void oneAtATime(removeFromDispatch)
-            }}
-            size='small'
-            variant='outlined'>
-            Remove
-          </Button>
-        )}
-      </>
-    )
-  }
-
-  const isItemNormal =
-    !isDestruction &&
-    !isAnyLoaned &&
-    !isAnyDispatched &&
-    !isAnyPendingDispatch &&
-    !isAnyPendingDestruction
   const bulkActionsStyle = {
     display: 'flex',
     marginLeft: 2
   }
-
-  const canBeLoaned =
-    !isDestruction && !isAnyDispatched && !isAnyPendingDispatch
-  const disableLoanItemsBulkActions = !(canBeLoaned && canWrite && isSelected)
-
-  const normalWithWriteAccess = isItemNormal && canWrite && isSelected
-  const { disableDispatch, disableDestroy, disableChangeLocation } = useMemo(
-    () => ({
-      disableDispatch: !normalWithWriteAccess,
-      disableDestroy: !normalWithWriteAccess,
-      disableChangeLocation: !normalWithWriteAccess
-    }),
-    [normalWithWriteAccess]
-  )
 
   return (
     <Box sx={[bulkActionsStyle, { width: '100vw' }]}>
@@ -481,61 +360,60 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
           gap: 1
         }}>
         {dispatch && (
-          <FlexBox>
-            <Button
-              disabled={disableDispatch}
-              onClick={handleOpen('dispatch')}
-              size='small'
-              variant='outlined'>
-              Dispatch
-            </Button>
-          </FlexBox>
+          <ActionButton
+            label='Dispatch'
+            why={why('dispatch')}
+            onClick={handleOpen('dispatch')}
+          />
         )}
         {destroy && (
-          <FlexBox>
-            <Button
-              disabled={disableDestroy}
-              startIcon={<DeleteSweepIcon />}
-              onClick={handleOpen('destroy')}
-              size='small'
-              variant='outlined'>
-              Destroy
-            </Button>
-          </FlexBox>
+          <ActionButton
+            label='Destroy'
+            why={why('destroy')}
+            startIcon={<DeleteSweepIcon />}
+            onClick={handleOpen('destroy')}
+          />
         )}
         {location && (
-          <FlexBox>
-            <Button
-              disabled={disableChangeLocation}
-              size='small'
-              variant='outlined'
-              onClick={handleOpen('location')}>
-              Change Location
-            </Button>
-          </FlexBox>
+          <ActionButton
+            label='Change Location'
+            why={why('location')}
+            onClick={handleOpen('location')}
+          />
         )}
         <LoanItemsListBulkActionButtons
           buttons={[
             ...(loan ? (['loan'] as const) : []),
             ...(loanReturn ? (['loanReturn'] as const) : [])
           ]}
-          disabled={disableLoanItemsBulkActions}
-          noneLoaned={noneLoaned}
-          allLoaned={allLoaned}
+          why={why}
         />
         {destroyRemove && canWrite && (
-          <FlexBox>
-            <Button
-              disabled={!isSelected}
-              startIcon={<RestoreFromTrash />}
-              onClick={handleOpen('destroyRemove')}
-              size='small'
-              variant='outlined'>
-              Remove
-            </Button>
-          </FlexBox>
+          <ActionButton
+            label='Remove'
+            why={why('remove')}
+            startIcon={<RestoreFromTrash />}
+            onClick={handleOpen('destroyRemove')}
+          />
         )}
-        <ReturnButton />
+        {itemReturn && (
+          <ActionButton
+            label='Return'
+            why={why('itemReturn')}
+            onClick={() => {
+              void oneAtATime(returnDispatchedItems)
+            }}
+          />
+        )}
+        {dispatchRemove && (
+          <ActionButton
+            label='Remove'
+            why={why('remove')}
+            onClick={() => {
+              void oneAtATime(removeFromDispatch)
+            }}
+          />
+        )}
 
         <Modal open={Boolean(open)} onClose={handleClose}>
           {/* a DOM element, not a fragment: the modal's focus trap needs
@@ -551,7 +429,7 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
             {open === 'destroy' && (
               <DestroyItems
                 ids={selectedIds}
-                data={data}
+                data={data ?? []}
                 onClose={handleClose}
                 successCallback={handleSuccess}
               />
@@ -559,7 +437,7 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
             {open === 'destroyRemove' && (
               <DestroyRestoreItems
                 ids={selectedIds}
-                data={data}
+                data={data ?? []}
                 onClose={handleClose}
                 successCallback={handleSuccess}
               />
@@ -567,7 +445,7 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
             {open === 'dispatch' && (
               <DispatchItems
                 ids={selectedIds}
-                data={data}
+                data={data ?? []}
                 onClose={handleClose}
                 successCallback={handleSuccess}
               />
@@ -668,6 +546,7 @@ export default function ItemList(
         preferenceKey={preferenceKey}
         resource={resource}
         storeKey={storeKey}
+        heading={filter === undefined ? options?.label : undefined}
         projectName={projectName}
         hiddenColumns={hiddenColumns}
         filtersInView={isWholePage}
@@ -682,6 +561,8 @@ interface Props {
   bulkActionButtons: false | React.ReactElement | undefined
   resource: string
   storeKey: string | false
+  // for the lists in the menu; other pages have their own
+  heading?: string
   projectName?: string
   hiddenColumns?: string[]
   filtersInView: boolean
@@ -692,6 +573,7 @@ const ItemListData = ({
   bulkActionButtons,
   resource,
   storeKey,
+  heading,
   projectName,
   hiddenColumns = [],
   filtersInView
@@ -719,6 +601,7 @@ const ItemListData = ({
   ]
   return (
     <>
+      {heading !== undefined && <PageHeading title={heading} />}
       <ResetDateFilter source='createdAt' />
       <ResetDateRangeFilter
         source='date_range'

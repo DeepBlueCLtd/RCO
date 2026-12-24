@@ -34,6 +34,7 @@ import RecordWithItems, {
   DetailsPanel,
   ItemsPanel
 } from '../../components/RecordWithItems'
+import { RecordTitle } from '../../components/PageHeading'
 import SourceField from '../../components/SourceField'
 import HistoryButton from '../../components/HistoryButton'
 import { getUser } from '../../providers/authProvider'
@@ -320,6 +321,7 @@ export default function DispatchShow(): React.ReactElement {
             />
           }
           component={'div'}>
+          <RecordTitle<Dispatch> render={({ name }) => `Dispatch ${name}`} />
           <Details />
           <Footer
             handleOpen={handleOpen}

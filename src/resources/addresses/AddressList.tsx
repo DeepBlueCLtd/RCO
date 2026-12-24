@@ -6,22 +6,15 @@ import {
   SearchInput,
   TextField
 } from 'react-admin'
+import PageHeading from '../../components/PageHeading'
 import { R_ADDRESSES } from '../../constants'
-import { Typography } from '@mui/material'
 
 const filters = [<SearchInput source='q' key='q' alwaysOn />]
 
 export default function AddressList(): React.ReactElement {
   return (
     <List resource={R_ADDRESSES} filters={filters} exporter={false}>
-      <Typography
-        variant='h5'
-        style={{ padding: ' 15px' }}
-        sx={{
-          fontWeight: 'bold'
-        }}>
-        Addresses
-      </Typography>
+      <PageHeading title='Addresses' />
       <Datagrid rowClick='show' bulkActionButtons={false}>
         <TextField<Address> source='fullAddress' />
         <BooleanField<Address> source='active' looseValue />

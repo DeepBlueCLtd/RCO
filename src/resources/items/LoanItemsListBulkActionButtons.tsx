@@ -18,6 +18,8 @@ import * as constants from '../../constants'
 import useOneAtATime from '../../hooks/useOneAtATime'
 import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
+import ActionButton from './ActionButton'
+import type { ItemAction } from './action-blocks'
 import SourceInput from '../../components/SourceInput'
 import { DateTime } from 'luxon'
 
@@ -215,22 +217,14 @@ function LoanItemsReturn(props: LoanItemsModalProps): React.ReactElement {
 
 interface Props {
   buttons?: Array<'loan' | 'loanReturn'>
-  // none of the items have been loaned (so provide the Loan button)
-  noneLoaned: boolean
-  // all of the items have been loaned (so provide the Return button)
-  allLoaned: boolean
-  disabled?: boolean
+  // why an action can't be used on the ticked items, if it can't
+  why: (action: ItemAction) => string | undefined
 }
 
 export default function LoanItemsListBulkActionButtons(
   props: Props
 ): React.ReactElement {
-  const {
-    buttons = ['loan', 'loanReturn'],
-    noneLoaned,
-    allLoaned,
-    disabled = false
-  } = props
+  const { buttons = ['loan', 'loanReturn'], why } = props
   const [buttonType, setButtonType] = useState<ButtonType>('')
   const { selectedIds } = useListContext<Item>()
   const { data = [] } = useGetMany<Item>(constants.R_ITEMS, {
@@ -247,37 +241,23 @@ export default function LoanItemsListBulkActionButtons(
     return data.filter((item) => selectedIds.includes(item.id))
   }, [selectedIds, data])
 
-  const { disableLoanItem, disableReturnItem } = useMemo(
-    () => ({
-      disableLoanItem: disabled || !noneLoaned,
-      disableReturnItem: disabled || !allLoaned
-    }),
-    [noneLoaned, disabled, allLoaned]
-  )
-
   if (buttons.length === 0) return <></>
 
   return (
     <FlexBox sx={{ width: 'auto' }}>
       {buttons.includes('loan') && (
-        <Button
-          disabled={disableLoanItem}
-          variant='outlined'
-          size='small'
-          color='primary'
-          onClick={handleClick('loan')}>
-          Loan
-        </Button>
+        <ActionButton
+          label='Loan'
+          why={why('loan')}
+          onClick={handleClick('loan')}
+        />
       )}
       {buttons.includes('loanReturn') && (
-        <Button
-          disabled={disableReturnItem}
-          variant='outlined'
-          size='small'
-          color='primary'
-          onClick={handleClick('loanReturn')}>
-          Loan return
-        </Button>
+        <ActionButton
+          label='Loan return'
+          why={why('loanReturn')}
+          onClick={handleClick('loanReturn')}
+        />
       )}
       <Modal open={Boolean(buttonType)} onClose={handleClick('')}>
         <Box sx={style}>

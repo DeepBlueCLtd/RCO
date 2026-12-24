@@ -19,6 +19,12 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
   and filters accept commas (#1214, #1215).
 - The audit log can be filtered to changes to addresses (#1241).
 - This page, in the user menu (#1243).
+- The page of a vault location or platform lists its live items, and the page of
+  a project lists its batches (#1253).
+- An item's page links to its batch, project, platform and vault location
+  (#1253).
+- A grey button for ticked items says why it can't be used, when you hold the
+  mouse over it (#1253).
 - Pending Receipt Notes and Items on Loan, on the welcome page, say when there
   are more than the 10 shown, with a button to show them all (#1232).
 
@@ -33,7 +39,7 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
 - A new password can't be the same as the one in use (#1240).
 - In Live Items and All Items, the actions and the column headers stay in view
   as you scroll, so you can act on items ticked lower down (#1248).
-- On the user page, the View User panel is narrower, which gives the Loaned
+- On the user page, the details panel is narrower, which gives the Loaned
   Items table more room (#1247).
 - The form for adding or editing an item is more compact, and its save buttons
   stay in view. The Consec/Sheets notes are now on the right (#1250).
@@ -50,9 +56,16 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
   only one is open. The button is now called Add (#1251).
 - Pages no longer show columns that are always empty or the same on every row,
   or buttons that can't be used there. Columns brings a column back (#1251).
+- The pages for an item, batch, user, project and vault location show their
+  details as compact text, so they fit the window (#1253).
+- Batches, projects, dispatches and destructions are listed newest first
+  (#1253).
+- Lists have headings, browser tabs are named after the page or record they
+  show, and a History page says whose history it is (#1253).
 
 ### Fixed
 
+- The Location of an item is no longer sometimes blank in a list (#1253).
 - The Asset Report on Live Items leaves out items that have been destroyed or
   dispatched, as the list does (#1251).
 - Overdue receipt notes no longer drop off the welcome page when there are many

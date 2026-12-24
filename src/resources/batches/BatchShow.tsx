@@ -10,6 +10,7 @@ import {
   useShowContext,
   type SelectColumnsButtonProps,
   FunctionField,
+  TextField,
   useRedirect
 } from 'react-admin'
 import { useParams } from 'react-router-dom'
@@ -18,9 +19,13 @@ import { ICON_ITEM, ICON_DETAILS } from '../../constants'
 import ItemList, { BulkActions } from '../items/ItemList'
 import TopToolbarField, { sx } from '../../components/TopToolbarField'
 import { ItemAssetReport } from '../items/ItemsReport'
-import { Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import useCanAccess from '../../hooks/useCanAccess'
-import BatchForm from './BatchForm'
+import DetailsTable, { CreatedField } from '../../components/DetailsTable'
+import { RecordTitle } from '../../components/PageHeading'
+import PlatformField from '../../components/PlatformField'
+import SourceField from '../../components/SourceField'
+import { useConfigData } from '../../utils/useConfigData'
 import StyledTopToolbar from '../../components/StyledTopToolbar'
 import { batchReference } from '../../utils/reference'
 import HistoryButton from '../../components/HistoryButton'
@@ -88,9 +93,67 @@ export interface HistoryProps {
   open: boolean
 }
 
+const Details = (): React.ReactElement => {
+  const configData = useConfigData()
+  return (
+    <Box sx={{ maxWidth: '700px' }}>
+      <DetailsTable
+        rows={[
+          [
+            configData?.projectName ?? '',
+            <SourceField<Batch>
+              key='project'
+              source='project'
+              reference={constants.R_PROJECTS}
+              link='show'
+            />
+          ],
+          ['Platform', <PlatformField key='platform' />],
+          [
+            'Year of receipt',
+            <TextField<Batch> key='year' source='yearOfReceipt' />
+          ],
+          [
+            'Vault',
+            <SourceField<Batch>
+              key='vault'
+              source='vault'
+              reference={constants.R_VAULT}
+              link={false}
+            />
+          ],
+          [
+            'Organisation',
+            <SourceField<Batch>
+              key='organisation'
+              source='organisation'
+              reference={constants.R_ORGANISATION}
+              link={false}
+            />
+          ],
+          [
+            'Department',
+            <SourceField<Batch>
+              key='department'
+              source='department'
+              reference={constants.R_DEPARTMENT}
+              link={false}
+            />
+          ],
+          ['Remarks', <TextField<Batch> key='remarks' source='remarks' />],
+          [
+            'Receipt notes',
+            <TextField<Batch> key='receiptNotes' source='receiptNotes' />
+          ],
+          ['Created', <CreatedField key='created' />]
+        ]}
+      />
+    </Box>
+  )
+}
+
 export default function BatchShow(): React.ReactElement {
   const { id } = useParams()
-  const pageTitle = 'View Batch'
   const preferenceKey = `datagrid-${constants.R_BATCHES}-${id}-items-list`
 
   return (
@@ -98,13 +161,16 @@ export default function BatchShow(): React.ReactElement {
       actions={<ShowActions />}
       // clipping would stop the item table's headers staying in view
       sx={{ '& .RaShow-card': { overflow: 'visible' } }}>
+      <RecordTitle<Batch>
+        render={(batch) => `Batch ${batchReference(batch)}`}
+      />
       <Typography
         variant='h5'
         sx={{
           fontWeight: 'bold',
           padding: '15px'
         }}>
-        <constants.ICON_BATCH /> {pageTitle}
+        <constants.ICON_BATCH /> View Batch
       </Typography>
       <TabbedShowLayout sx={{ paddingBottom: '4px' }}>
         <TabbedShowLayout.Tab label='Items' icon={<ICON_ITEM />}>
@@ -120,7 +186,7 @@ export default function BatchShow(): React.ReactElement {
           />
         </TabbedShowLayout.Tab>
         <TabbedShowLayout.Tab label='Details' icon={<ICON_DETAILS />}>
-          <BatchForm isShow />
+          <Details />
         </TabbedShowLayout.Tab>
       </TabbedShowLayout>
     </Show>

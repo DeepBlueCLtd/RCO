@@ -1,100 +1,51 @@
+import { useMemo } from 'react'
+import { type Identifier, useGetMany, useListContext } from 'react-admin'
 import * as constants from '../constants'
-import { type Identifier, useListContext, useDataProvider } from 'react-admin'
-import { useEffect, useState } from 'react'
 
 interface UseItemList {
-  users: Record<Identifier, _Users> | null
-  vaultLocations: Record<Identifier, VaultLocation> | null
+  users: Record<Identifier, _Users>
+  vaultLocations: Record<Identifier, VaultLocation>
 }
 
+const idsOf = (
+  items: Item[] | undefined,
+  source: 'loanedTo' | 'vaultLocation'
+): number[] => [
+  ...new Set(
+    items?.map((item) => item[source]).filter((id): id is number => Boolean(id))
+  )
+]
+
+/** The people and places that the items of the current list name, by id. */
 export default function useItemList(): UseItemList {
-  const [userIds, setUserIds] = useState<number[]>([])
-  const [vLocationsIds, setVLocationsIds] = useState<number[]>([])
-  const [users, setUsers] = useState<Record<Identifier, _Users> | null>(null)
-  const [vaultLocations, setVaultLocations] = useState<Record<
-    Identifier,
-    VaultLocation
-  > | null>(null)
-  const dataProvider = useDataProvider()
+  const { data } = useListContext<Item>()
 
-  const { data } = useListContext()
+  const userIds = useMemo(() => idsOf(data, 'loanedTo'), [data])
+  const locationIds = useMemo(() => idsOf(data, 'vaultLocation'), [data])
 
-  const getData = (): void => {
-    const uids: number[] = []
-    const vlocations: number[] = []
-    data?.forEach((record: Item) => {
-      const { loanedTo, vaultLocation } = record
-      if (typeof loanedTo !== 'undefined' && loanedTo) {
-        uids.push(loanedTo)
-      }
-      if (typeof vaultLocation !== 'undefined' && vaultLocation) {
-        vlocations.push(vaultLocation)
-      }
-    })
-    setUserIds(uids)
-    setVLocationsIds(vlocations)
-  }
-
-  useEffect(() => {
-    getData()
-
-    return () => {
-      setUserIds([])
-      setVLocationsIds([])
-    }
-  }, [data])
-
-  useEffect(() => {
-    const getUserData = async (): Promise<void> => {
-      const { data = [] } = await dataProvider.getMany<_Users>(
-        constants.R_USERS,
-        {
-          ids: userIds
-        }
-      )
-
-      setUsers(() => {
-        const result: Record<Identifier, _Users> = {}
-        data.forEach((record) => {
-          result[record.id] = record
-        })
-        return result
-      })
-    }
-    getUserData().catch(console.log)
-
-    return () => {
-      setUsers(null)
-    }
-  }, [userIds])
-
-  useEffect(() => {
-    const getVLocationData = async (): Promise<void> => {
-      const { data = [] } = await dataProvider.getMany(
-        constants.R_VAULT_LOCATION,
-        {
-          ids: vLocationsIds
-        }
-      )
-
-      setVaultLocations(() => {
-        const result: Record<Identifier, VaultLocation> = {}
-        data.forEach((record) => {
-          result[record.id] = record
-        })
-        return result
-      })
-    }
-
-    getVLocationData().catch(console.log)
-
-    return () => {
-      setVaultLocations(null)
-    }
-  }, [vLocationsIds])
+  // with no ids, the server would send the whole table
+  const { data: users } = useGetMany<_Users>(
+    constants.R_USERS,
+    { ids: userIds },
+    { enabled: userIds.length > 0 }
+  )
+  const { data: vaultLocations } = useGetMany<VaultLocation>(
+    constants.R_VAULT_LOCATION,
+    { ids: locationIds },
+    { enabled: locationIds.length > 0 }
+  )
 
   return {
-    users,
-    vaultLocations
+    users: useMemo(
+      () => Object.fromEntries((users ?? []).map((user) => [user.id, user])),
+      [users]
+    ),
+    vaultLocations: useMemo(
+      () =>
+        Object.fromEntries(
+          (vaultLocations ?? []).map((location) => [location.id, location])
+        ),
+      [vaultLocations]
+    )
   }
 }

@@ -43,6 +43,7 @@ It depends on the role that you were given.
 | RCO Power User | Do everything in this guide                                            |
 
 Buttons that you can't use are grey, or are not shown.
+To see why a button for ticked items is grey, hold the mouse over it.
 
 ## About the words and pictures
 

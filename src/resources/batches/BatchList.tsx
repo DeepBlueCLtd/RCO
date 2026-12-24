@@ -17,6 +17,7 @@ import {
   FunctionField
 } from 'react-admin'
 import CreatedByMeFilter from '../../components/CreatedByMeFilter'
+import PageHeading from '../../components/PageHeading'
 import DateFilter, { ResetDateFilter } from '../../components/DateFilter'
 import DatePicker from '../../components/DatePicker'
 import SourceField from '../../components/SourceField'
@@ -170,8 +171,10 @@ export default function BatchList(): React.ReactElement {
         }
       }}
       perPage={25}
+      sort={{ field: 'id', order: 'DESC' }}
       actions={<ListActions preferenceKey={preferenceKey} />}
       filters={filters}>
+      <PageHeading title='Batches' />
       <ResetDateFilter source='createdAt' />
       <DatagridConfigurable
         omit={omitColumns}
