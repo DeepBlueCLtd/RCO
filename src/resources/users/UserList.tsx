@@ -15,6 +15,8 @@ import { Button, Chip } from '@mui/material'
 import { Article } from '@mui/icons-material'
 import UserMusterList from './UserMusterList'
 import { rolesOptions } from '../../utils/options'
+import PageHeading from '../../components/PageHeading'
+import Reason from '../../components/Reason'
 import useCanAccess from '../../hooks/useCanAccess'
 import * as constants from '../../constants'
 import DatagridConfigurableWithShow from '../../components/DatagridConfigurableWithShow'
@@ -59,14 +61,17 @@ export default function UserList(props: Props): React.ReactElement {
     const { selectedIds } = useListContext()
     return (
       <>
-        <Button
-          disabled={selectedIds.length === 0}
-          startIcon={<Article />}
-          sx={{ lineHeight: '1.5' }}
-          size='small'
-          onClick={handleOpen(true)}>
-          User Muster List
-        </Button>
+        <Reason
+          why={selectedIds.length === 0 ? 'Tick some rows first' : undefined}>
+          <Button
+            disabled={selectedIds.length === 0}
+            startIcon={<Article />}
+            sx={{ lineHeight: '1.5' }}
+            size='small'
+            onClick={handleOpen(true)}>
+            User Muster List
+          </Button>
+        </Reason>
       </>
     )
   }
@@ -77,6 +82,7 @@ export default function UserList(props: Props): React.ReactElement {
       resource={cName}
       filters={filters}
       filterDefaultValues={{ departedDate_gte: true }}>
+      <PageHeading title='Users' />
       <DatagridConfigurableWithShow
         resource={constants.R_USERS}
         bulkActionButtons={<UserActions />}>

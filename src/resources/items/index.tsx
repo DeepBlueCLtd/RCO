@@ -9,7 +9,7 @@ import {
 } from 'react-admin'
 import { Navigate } from 'react-router-dom'
 import ItemForm from './ItemForm'
-import ItemReference from '../../components/ItemReference'
+import ItemReference, { ItemTitle } from '../../components/ItemReference'
 import TopToolbarField, { sx } from '../../components/TopToolbarField'
 import { R_ITEMS, R_RICH_ITEMS } from '../../constants'
 import * as constants from '../../constants'
@@ -31,7 +31,12 @@ const ItemEditForm = (): React.ReactElement => {
   if (record !== undefined && isDestroyed(record)) {
     return <Navigate to={`/${R_RICH_ITEMS}/${record.id}/show`} replace />
   }
-  return <ItemForm isEdit />
+  return (
+    <>
+      <ItemTitle />
+      <ItemForm isEdit />
+    </>
+  )
 }
 
 const ItemEdit = (): React.ReactElement => {

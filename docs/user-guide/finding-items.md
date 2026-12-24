@@ -45,8 +45,15 @@ Choose the eye at the start of its row. The item opens in a new tab.
 
 If the item isn't simply in the vault, the top of the page says so, with a link
 to the person, dispatch or destruction. Below are its details, and its moves,
-loans and other events. For every change, including who made it, choose
-**History**.
+loans and other events. Choose its batch, project, platform or vault location to
+open that page. For every change, including who made it, choose **History**.
+
+## Look at one shelf, project or platform
+
+- A vault location's page lists the live items that belong there. An item on
+  loan is on the list too, with the name of the person who has it.
+- A platform's page lists its live items.
+- A project's page lists its batches. Choose one to see its items.
 
 ## Change the columns, or print the list
 

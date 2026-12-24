@@ -20,7 +20,8 @@ import {
   useShowContext,
   useUpdate,
   useNotify,
-  DateInput,
+  DateField,
+  TextField,
   useDataProvider,
   LoadingIndicator
 } from 'react-admin'
@@ -36,7 +37,9 @@ import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
 import useCanAccess from '../../hooks/useCanAccess'
 import * as constants from '../../constants'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ItemsPanel } from '../../components/RecordWithItems'
+import DetailsTable from '../../components/DetailsTable'
+import { RecordTitle } from '../../components/PageHeading'
+import { DetailsPanel, ItemsPanel } from '../../components/RecordWithItems'
 import HistoryButton from '../../components/HistoryButton'
 import {
   checkIfDateHasPassed,
@@ -279,7 +282,6 @@ const UserShowComp = ({
   const [userRoleId, setUserRoleId] = useState<string>('')
   const [loading, setLoading] = useState(true)
   const loanedHistory = 'Loaned Items'
-  const viewUser = 'View User'
   const loanedItems = useGetList<Item>(R_ITEMS, {
     sort: { field: 'id', order: 'ASC' },
     pagination: { page: 1, perPage: 10 },
@@ -319,6 +321,11 @@ const UserShowComp = ({
         checkIfDateHasPassed(record?.departedDate)
     )
   }, [record?.departedDate])
+
+  const roleName =
+    { 1: 'Default Role', 2: 'RCO User', 3: 'RCO Power User' }[
+      Number(userRoleId)
+    ] ?? 'User has no role'
 
   const handleDepartUser = (): void => {
     setDepartOpen(true)
@@ -378,93 +385,53 @@ const UserShowComp = ({
         sx={{
           alignItems: 'start'
         }}>
-        <Box
-          component='fieldset'
-          sx={{ flex: '0 0 280px', minWidth: 0, margin: 0, padding: 0 }}>
-          <legend style={{ marginLeft: '15px' }}>
-            <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-              {viewUser}
-            </Typography>
-          </legend>
-          <SimpleForm toolbar={false}>
-            <TextInput
-              disabled
-              source='name'
-              variant='outlined'
-              sx={{ width: '100%' }}
-            />
-
-            <TextInput
-              disabled
-              source='username'
-              label='Username'
-              sx={{ flex: 1 }}
-            />
-
-            <FlexBox>
-              <DateInput
-                disabled
-                source='departedDate'
-                label={showReturn ? 'Departed' : 'Due to depart by'}
-                sx={{ flex: 1 }}
-              />
+        <DetailsPanel title='User'>
+          <DetailsTable
+            rows={[
+              [
+                'Name',
+                <TextField<_Users>
+                  key='name'
+                  source='name'
+                  sx={{ fontWeight: 'bold' }}
+                />
+              ],
+              ['Username', <TextField<_Users> key='user' source='username' />],
+              [
+                showReturn ? 'Departed' : 'Due to depart by',
+                <DateField<_Users> key='departed' source='departedDate' />
+              ],
+              ['Role', loading ? <LoadingIndicator key='role' /> : roleName]
+            ]}
+          />
+          <Button
+            fullWidth
+            variant='outlined'
+            sx={{ marginTop: 1 }}
+            disabled={cannotDepart()}
+            title='Mark departure date to now, to prevent login'
+            onClick={handleDepartUser}>
+            Depart Organisation
+          </Button>
+          {loanedItems.data !== undefined && loanedItems.data?.length > 0 && (
+            <FlexBox sx={{ columnGap: 1, marginTop: 1 }}>
+              <Warning fontSize='small' sx={{ color: 'red' }} />
+              <Typography variant='body2' sx={{ color: 'red' }}>
+                User still has items loaned
+              </Typography>
             </FlexBox>
-            <Typography
-              align='center'
-              sx={{
-                fontWeight: '200',
-                border: '1px dotted gray',
-                width: '100%',
-                textAlign: 'left',
-                padding: '10px',
-                borderRadius: '3px',
-                fontSize: '14px',
-                color: 'gray',
-                margin: '5px 0'
-              }}>
-              User Role:{' '}
-              {loading ? (
-                <LoadingIndicator />
-              ) : parseInt(userRoleId) === 1 ? (
-                'Default Role'
-              ) : parseInt(userRoleId) === 2 ? (
-                'RCO User'
-              ) : parseInt(userRoleId) === 3 ? (
-                'RCO Power User'
-              ) : (
-                'User has no role'
-              )}
-            </Typography>
-
-            <Button
-              fullWidth
-              variant='outlined'
-              sx={{ marginTop: 1 }}
-              disabled={cannotDepart()}
-              title='Mark departure date to now, to prevent login'
-              onClick={handleDepartUser}>
-              Depart Organisation
-            </Button>
-            {loanedItems.data !== undefined && loanedItems.data?.length > 0 && (
-              <FlexBox sx={{ columnGap: 1, marginTop: 1 }}>
-                <Warning fontSize='small' sx={{ color: 'red' }} />
-                <Typography variant='body2' sx={{ color: 'red' }}>
-                  User still has items loaned
-                </Typography>
-              </FlexBox>
-            )}
-            <Button
-              fullWidth
-              disabled={!showReturn}
-              variant='outlined'
-              sx={{ marginTop: 1, paddingX: 1, whiteSpace: 'nowrap' }}
-              title='Set their departure date to 10 years in the future'
-              startIcon={<KeyboardReturn />}
-              onClick={handleUserReturn}>
-              Return to Organisation
-            </Button>
-          </SimpleForm>
-        </Box>
+          )}
+          <Button
+            fullWidth
+            disabled={!showReturn}
+            variant='outlined'
+            sx={{ marginTop: 1, paddingX: 1, whiteSpace: 'nowrap' }}
+            title='Set their departure date to 10 years in the future'
+            startIcon={<KeyboardReturn />}
+            onClick={handleUserReturn}>
+            Return to Organisation
+          </Button>
+        </DetailsPanel>
         <ItemsPanel title={loanedHistory}>
           <ItemList
             storeKey={`${constants.R_USERS}-${id}-items-list`}
@@ -564,6 +531,7 @@ export default function UserShow(): React.ReactElement {
           />
         </TopToolbar>
       }>
+      <RecordTitle<_Users> render={({ name }) => `User ${name}`} />
       <UserShowComp
         setRecord={setRecord}
         audit={audit}

@@ -8,6 +8,7 @@ import {
 } from 'react-admin'
 import SourceField from '../../components/SourceField'
 import * as constants from '../../constants'
+import PageHeading from '../../components/PageHeading'
 import HistoryButton from '../../components/HistoryButton'
 import NullUndefinedFilter from '../../components/NullUndefinedFilter'
 import { ConditionalDateField } from '../dispatch/DispatchList'
@@ -34,12 +35,14 @@ export default function DestructionList(): React.ReactElement {
   return (
     <List
       filters={filters}
+      sort={{ field: 'id', order: 'DESC' }}
       exporter={false}
       filterDefaultValues={
         process.env.MOCK
           ? { finalisedAt_eq: false }
           : { finalisedAt__null: true }
       }>
+      <PageHeading title='Destructions' />
       <Datagrid rowClick='show' bulkActionButtons={false}>
         <TextField<Destruction> source='name' label='Reference' />
         <ConditionalDateField<Destruction>

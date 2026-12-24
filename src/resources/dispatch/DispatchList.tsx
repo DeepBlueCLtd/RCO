@@ -13,6 +13,8 @@ import {
   useGetMany
 } from 'react-admin'
 import { Button } from '@mui/material'
+import PageHeading from '../../components/PageHeading'
+import Reason from '../../components/Reason'
 import FlexBox from '../../components/FlexBox'
 import * as constants from '../../constants'
 import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
@@ -20,7 +22,6 @@ import { useLocation } from 'react-router-dom'
 import NullUndefinedFilter from '../../components/NullUndefinedFilter'
 import useAudit from '../../hooks/useAudit'
 import { AuditType } from '../../utils/activity-types'
-import { useEffect, useState } from 'react'
 import { getUser } from '../../providers/authProvider'
 
 const filters = [
@@ -56,15 +57,9 @@ const BulkActions = (): React.ReactElement => {
     ids: selectedIds
   })
 
-  const [showReceiptButton, setShowReceiptButton] = useState<
-    boolean | undefined
-  >(true)
-
-  useEffect(() => {
-    setShowReceiptButton(
-      data?.every((d) => d.dispatchedAt !== null && d.receiptReceived === null)
-    )
-  }, [selectedIds])
+  const awaitingReceipt =
+    data?.every((d) => d.dispatchedAt !== null && d.receiptReceived === null) ??
+    false
 
   const receiptReceived = async (): Promise<void> => {
     await dataProvider.updateMany<Dispatch>(constants.R_DISPATCH, {
@@ -97,15 +92,22 @@ const BulkActions = (): React.ReactElement => {
   return (
     <FlexBox>
       {user && rolesThatCanCreateReceiptNote.includes(user.userRole) ? (
-        <Button
-          disabled={!showReceiptButton}
-          onClick={() => {
-            void receiptReceived()
-          }}
-          size='small'
-          variant='outlined'>
-          Receipt Note Received
-        </Button>
+        <Reason
+          why={
+            awaitingReceipt
+              ? undefined
+              : 'Only for dispatches that have been sent, with no receipt yet'
+          }>
+          <Button
+            disabled={!awaitingReceipt}
+            onClick={() => {
+              void receiptReceived()
+            }}
+            size='small'
+            variant='outlined'>
+            Receipt Note Received
+          </Button>
+        </Reason>
       ) : null}
     </FlexBox>
   )
@@ -122,16 +124,18 @@ export default function DispatchList(props: DatagridProps): React.ReactElement {
     <List
       storeKey={storeKey}
       filters={filters}
+      sort={{ field: 'id', order: 'DESC' }}
       exporter={false}
       filterDefaultValues={
         process.env.MOCK
           ? { dispatchedAt_eq: false }
           : { dispatchedAt__null: true }
       }>
+      <PageHeading title='Dispatches' />
       <Datagrid
         rowClick='show'
         bulkActionButtons={props.bulkActionButtons ?? <BulkActions />}>
-        <TextField<Dispatch> source='name' />
+        <TextField<Dispatch> source='name' label='Reference' />
         <TextField<Dispatch> source='toName' />
         <TextField<Dispatch> source='remarks' />
         <ConditionalDateField<Dispatch>

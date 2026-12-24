@@ -1,4 +1,4 @@
-import { Chip, Typography } from '@mui/material'
+import { Chip } from '@mui/material'
 import type React from 'react'
 import { useEffect } from 'react'
 import {
@@ -15,6 +15,7 @@ import {
   useRedirect
 } from 'react-admin'
 import useCanAccess from '../../hooks/useCanAccess'
+import PageHeading from '../../components/PageHeading'
 import * as constants from '../../constants'
 import HistoryButton from '../../components/HistoryButton'
 
@@ -67,14 +68,7 @@ export default function PlatformList(props: Props): React.ReactElement {
       perPage={25}
       filters={filters}
       resource='platform'>
-      <Typography
-        variant='h5'
-        style={{ padding: ' 15px' }}
-        sx={{
-          fontWeight: 'bold'
-        }}>
-        Platforms
-      </Typography>
+      <PageHeading title='Platforms' />
       <Datagrid rowClick='show' bulkActionButtons={false}>
         <TextField<Platform> source='id' label='ID' />
         <TextField<Platform> source='name' />

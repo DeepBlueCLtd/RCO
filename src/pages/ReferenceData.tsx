@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 import type React from 'react'
 import { type CreatePathParams, useCreatePath, useRedirect } from 'react-admin'
+import PageHeading from '../components/PageHeading'
 import { useConfigData } from '../utils/useConfigData'
 
 interface CardWithNavigationProps {
@@ -74,7 +75,7 @@ export default function ReferenceData(): React.ReactElement {
   ]
   return (
     <div>
-      <h1></h1>
+      <PageHeading title='Reference Data' />
       <Box
         sx={{
           display: 'flex',

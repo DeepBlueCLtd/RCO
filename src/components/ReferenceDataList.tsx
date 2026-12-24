@@ -13,11 +13,11 @@ import {
   useRedirect
 } from 'react-admin'
 import useCanAccess from '../hooks/useCanAccess'
+import PageHeading from './PageHeading'
 import * as constants from '../constants'
 import HistoryButton from './HistoryButton'
 import { ActiveFilter } from '../resources/platforms/PlatformList'
 import { useConfigData } from '../utils/useConfigData'
-import { Typography } from '@mui/material'
 import { getResourceName } from '../resources/reference-data/utils'
 
 interface PropType {
@@ -57,12 +57,7 @@ export default function ReferenceDataList({
       actions={<ListActions />}
       resource={cName}
       filters={getFilters(cName)}>
-      <Typography
-        variant='h5'
-        style={{ padding: ' 0 15px' }}
-        sx={{
-          fontWeight: 'bold'
-        }}>{`${listTitle}s`}</Typography>
+      <PageHeading title={`${listTitle}s`} />
 
       <Datagrid
         bulkActionButtons={false}

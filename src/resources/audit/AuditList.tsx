@@ -13,6 +13,7 @@ import {
   type DatagridConfigurableProps,
   FilterButton,
   useGetList,
+  RecordContextProvider,
   Link,
   BooleanField,
   NumberInput,
@@ -20,6 +21,7 @@ import {
 } from 'react-admin'
 import * as constants from '../../constants'
 import ActivityTypes from '../../utils/activity-types'
+import PageHeading from '../../components/PageHeading'
 import DateFilter, { ResetDateFilter } from '../../components/DateFilter'
 import SourceField from '../../components/SourceField'
 import SourceInput from '../../components/SourceInput'
@@ -167,6 +169,27 @@ const renderLabel = (
   }
 }
 
+interface HeadingProps {
+  resources: Array<{ id: string; name: string | undefined }>
+}
+
+/** Says whose history it is, when the list is only about one record. */
+const Heading = ({ resources }: HeadingProps): React.ReactElement => {
+  const { filterValues } = useListContext<Audit>()
+  const { dataId, resource } = filterValues as FilterType
+  if (!dataId || !resource) return <PageHeading title='Audit Log' />
+
+  const kind = resources.find(({ id }) => id === resource)?.name ?? resource
+  return (
+    <PageHeading title={`History of ${kind.toLowerCase()}`}>
+      History of {kind.toLowerCase()}{' '}
+      <RecordContextProvider value={{ id: 0, dataId, resource }}>
+        {renderLabel(dataId, resource, 'dataId')}
+      </RecordContextProvider>
+    </PageHeading>
+  )
+}
+
 interface AuditListProps extends DatagridConfigurableProps {
   filter?: FilterType
   data?: Audit[]
@@ -258,6 +281,7 @@ export default function AuditList({
       filter={filter}
       storeKey={storeKey}
       actions={actions ?? <ListActions />}>
+      <Heading resources={labelledResources} />
       <ResetDateFilter source='dateTime' />
       <DatagridConfigurable
         omit={omit}

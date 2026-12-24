@@ -46,6 +46,12 @@ user has no permission for (`protectedRoutes`).
   other lists, `DatagridConfigurableWithShow.tsx` makes them stick below the app
   bar as the page scrolls. `hiddenColumns` and the `buttons` of `BulkActions`
   leave out what a page has no use for.
+- **View pages** show text, not greyed-out inputs: a label and a value a line,
+  with `src/components/DetailsTable.tsx`.
+- **Titles**: `PageHeading` puts the heading on a list, and `RecordTitle` names
+  a record's browser tab, both in `src/components/PageHeading.tsx`.
+- **Grey buttons say why**: use `ActionButton` for the ticked items of a list,
+  or `src/components/Reason.tsx` around any other button.
 - **References** are always shown with the letter of the vault in front. Use
   `src/utils/reference.ts`, not `batchNumber` or `itemNumber`.
 - **Welcome**, `src/pages/Welcome.tsx`, is the dashboard: recent batches, items

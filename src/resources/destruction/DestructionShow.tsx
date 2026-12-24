@@ -19,6 +19,7 @@ import {
   useRefresh
 } from 'react-admin'
 import { Tooltip, Typography } from '@mui/material'
+import { RecordTitle } from '../../components/PageHeading'
 import FlexBox from '../../components/FlexBox'
 import * as constants from '../../constants'
 import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
@@ -243,6 +244,9 @@ export default function DestructionShow(): React.ReactElement {
           handleOpen={handleOpen}
         />
         <Show component={'div'} actions={<ShowActions />}>
+          <RecordTitle<Destruction>
+            render={({ name }) => `Destruction ${name}`}
+          />
           <DetailsTable
             rows={[
               [

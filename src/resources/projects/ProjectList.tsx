@@ -16,6 +16,8 @@ import DateFilter, { ResetDateFilter } from '../../components/DateFilter'
 import SourceInput from '../../components/SourceInput'
 import * as constants from '../../constants'
 import useCanAccess from '../../hooks/useCanAccess'
+import PageHeading from '../../components/PageHeading'
+import { useConfigData } from '../../utils/useConfigData'
 import SourceField from '../../components/SourceField'
 import { ActiveFilter } from '../platforms/PlatformList'
 
@@ -45,6 +47,7 @@ const filters = [
 
 export default function ProjectList(): React.ReactElement {
   const { hasAccess } = useCanAccess()
+  const configData = useConfigData()
   const ListActions = (): React.ReactElement => (
     <TopToolbar>
       <FilterButton />
@@ -56,7 +59,12 @@ export default function ProjectList(): React.ReactElement {
   )
 
   return (
-    <List actions={<ListActions />} perPage={25} filters={filters}>
+    <List
+      actions={<ListActions />}
+      perPage={25}
+      sort={{ field: 'id', order: 'DESC' }}
+      filters={filters}>
+      <PageHeading title={configData?.projectsName} />
       <ResetDateFilter source='createdAt' />
       <DatagridConfigurable
         omit={omitColumns}

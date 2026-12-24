@@ -9,16 +9,18 @@ import { useParams } from 'react-router-dom'
 import { ItemName } from '../audit/AuditList'
 import SourceField from '../../components/SourceField'
 import * as constants from '../../constants'
-import FieldSet from '../../components/FieldSet'
+import { ItemsPanel } from '../../components/RecordWithItems'
+import { NoItems } from './ItemList'
 import { AuditType } from '../../utils/activity-types'
 
 export default function ItemHistory(): React.ReactElement {
   const { id } = useParams()
   return (
-    <FieldSet title='History'>
+    <ItemsPanel title='History'>
       <List
         resource={constants.R_AUDIT}
         exporter={false}
+        empty={<NoItems>No history yet.</NoItems>}
         filter={{
           resource: constants.R_ITEMS,
           dataId: id,
@@ -49,6 +51,6 @@ export default function ItemHistory(): React.ReactElement {
           <SourceField<Audit> source='user' reference={constants.R_USERS} />
         </Datagrid>
       </List>
-    </FieldSet>
+    </ItemsPanel>
   )
 }

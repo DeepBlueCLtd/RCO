@@ -34,6 +34,8 @@ import RecordWithItems, {
   DetailsPanel,
   ItemsPanel
 } from '../../components/RecordWithItems'
+import { RecordTitle } from '../../components/PageHeading'
+import SentItems from './SentItems'
 import SourceField from '../../components/SourceField'
 import HistoryButton from '../../components/HistoryButton'
 import { getUser } from '../../providers/authProvider'
@@ -320,6 +322,7 @@ export default function DispatchShow(): React.ReactElement {
             />
           }
           component={'div'}>
+          <RecordTitle<Dispatch> render={({ name }) => `Dispatch ${name}`} />
           <Details />
           <Footer
             handleOpen={handleOpen}
@@ -435,34 +438,26 @@ function DispatchedItemList(
     />
   )
 
-  const title = dispatched ? 'Dispatched items' : 'Items for dispatch'
+  if (dispatched) return <SentItems id={Number(id)} />
 
   return (
-    <ItemsPanel title={title}>
-      {dispatched ? (
-        <Typography variant='caption' align='center' sx={{ fontWeight: '600' }}>
-          Items not shown for completed dispatch.
-          <br />
-          Note: this data can be determined in the backend
-        </Typography>
-      ) : (
-        <ItemList
-          storeKey={`${constants.R_DISPATCH}-${id}-items-list`}
-          filter={{ dispatchJob: id }}
-          preferenceKey={preferenceKey}
-          bulkActionButtons={
-            bulkActionButtons ?? <BulkActions preferenceKey={preferenceKey} />
-          }
-          filtersShown={['q', 'batch', 'mediaType']}
-          hiddenColumns={['location', 'destructionDate', 'dispatchedDate']}
-          empty={
-            <NoItems>
-              There are no items in this dispatch. To add some, tick them in
-              Live Items and choose Dispatch.
-            </NoItems>
-          }
-        />
-      )}
+    <ItemsPanel title='Items for dispatch'>
+      <ItemList
+        storeKey={`${constants.R_DISPATCH}-${id}-items-list`}
+        filter={{ dispatchJob: id }}
+        preferenceKey={preferenceKey}
+        bulkActionButtons={
+          bulkActionButtons ?? <BulkActions preferenceKey={preferenceKey} />
+        }
+        filtersShown={['q', 'batch', 'mediaType']}
+        hiddenColumns={['location', 'destructionDate', 'dispatchedDate']}
+        empty={
+          <NoItems>
+            There are no items in this dispatch. To add some, tick them in Live
+            Items and choose Dispatch.
+          </NoItems>
+        }
+      />
     </ItemsPanel>
   )
 }
