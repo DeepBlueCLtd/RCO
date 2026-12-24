@@ -120,7 +120,10 @@ test('a username that is taken is refused, and its owner keeps their role', asyn
   ).toHaveLength(1)
 })
 
-test('a departed user can no longer log in', async ({ page, browser }) => {
+test('a departed user can no longer log in, until they return', async ({
+  page,
+  browser
+}) => {
   // not departed yet (also when the test is repeated)
   runSql(
     'UPDATE _users SET departedDate = ? WHERE id = ?',
@@ -131,7 +134,12 @@ test('a departed user can no longer log in', async ({ page, browser }) => {
   await expectWelcome(page)
 
   await page.goto(`/#/_users/${userId('leaver')}/show`)
-  await page.getByRole('button', { name: 'Depart organisation' }).click()
+  // only the button that applies is shown
+  const depart = page.getByRole('button', { name: 'Depart organisation' })
+  const comeBack = page.getByRole('button', { name: 'Return to organisation' })
+  await expect(depart).toBeEnabled()
+  await expect(comeBack).toHaveCount(0)
+  await depart.click()
   await page.getByRole('button', { name: 'Confirm' }).click()
   await expect
     .poll(() => userRow(USERS.leaver.username)?.departedDate ?? null)
@@ -140,6 +148,19 @@ test('a departed user can no longer log in', async ({ page, browser }) => {
   const other = await browser.newPage()
   await login(other, USERS.leaver.username)
   await expect(errorMessage(other)).toHaveText(/User has departed organisation/)
+
+  // the page shows today's date, without a reload
+  const today = new Date().toLocaleDateString('en-US')
+  await expect(page.getByRole('row', { name: /^Departed/ })).toContainText(
+    today
+  )
+  await expect(comeBack).toBeEnabled()
+  await expect(depart).toHaveCount(0)
+  await comeBack.click()
+  await expect(depart).toBeEnabled()
+  await expect(comeBack).toHaveCount(0)
+  await login(other, USERS.leaver.username)
+  await expectWelcome(other)
   await other.close()
 })
 

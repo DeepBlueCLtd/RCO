@@ -9,7 +9,8 @@ where an item has been, or who changed something.
 
 - **History** on an item, batch, dispatch, destruction or user opens the
   entries for that record. An item's page also shows its moves, loans,
-  dispatches and destruction.
+  dispatches and destruction, including when it was added to a dispatch or
+  destruction, or removed from one. It leaves out edits to its details.
 - **Reference Data > Audit Log** has everything, with filters for the date,
   user, type of record, activity and whether it is security related. Users with
   no role don't see this page.

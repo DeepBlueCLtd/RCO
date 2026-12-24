@@ -53,7 +53,7 @@ choose **Dispatch** only when the items are leaving.
 | **Dispatch** or **Destroy** is grey on its own page                   | The receipt note or certificate hasn't been printed since the items last changed                 |
 | An item isn't in **Live Items**                                       | It was sent or destroyed: look in **All Items**. Or a filter is hiding it                        |
 | A person isn't in the list of holders                                 | They have no account, or have left                                                               |
-| **Depart Organisation** is grey                                       | They still have items on loan, or have already left                                              |
+| **Depart Organisation** is grey                                       | They still have items on loan                                                                    |
 | An entry isn't in a drop-down                                         | It hasn't been added, or is no longer active                                                     |
 | **Nothing was changed. Now on loan, or in a dispatch or destruction** | A colleague has just lent, sent or destroyed it. Your job has not been done for any of the items |
 

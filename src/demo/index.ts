@@ -1,7 +1,8 @@
 // Hosted demo (GitHub Pages): answer the app's API calls in the browser.
 // Loaded only when the app is built with VITE_DEMO=true (yarn build:demo).
 // The database is the repository's db/RCO2.sqlite plus the demo accounts,
-// held in memory: changes last until the page is reloaded.
+// held in memory: changes last until the page is reloaded. A tab that the demo
+// opens, as for an item, starts with a copy of the data as it was then.
 import axios, {
   AxiosError,
   AxiosHeaders,
@@ -94,6 +95,20 @@ export const demoLogins: DemoLogins = {
   password: DEMO_PASSWORD
 }
 
+interface DemoWindow extends Window {
+  valDemoDatabase?: () => Uint8Array
+}
+
+/** The data of the demo tab that opened this one, if it is still open. */
+const openerDatabase = (): Uint8Array | undefined => {
+  try {
+    return (window.opener as DemoWindow | null)?.valDemoDatabase?.()
+  } catch {
+    // opened from another site
+    return undefined
+  }
+}
+
 export const startDemoBackend = async (): Promise<void> => {
   const [SQL, dbFile] = await Promise.all([
     initSqlJs({ locateFile: () => demoFile('sql-wasm.wasm') }),
@@ -103,9 +118,13 @@ export const startDemoBackend = async (): Promise<void> => {
       return new Uint8Array(await res.arrayBuffer())
     })
   ])
-  const db = new SQL.Database(dbFile)
-  seedDemoUsers(db)
-  markDemoReports(db)
+  const copied = openerDatabase()
+  const db = new SQL.Database(copied ?? dbFile)
+  if (copied === undefined) {
+    seedDemoUsers(db)
+    markDemoReports(db)
+  }
+  ;(window as DemoWindow).valDemoDatabase = () => db.export()
   axios.defaults.adapter = demoAdapter(
     createSoulEmulator(db, tabSessionStore())
   )

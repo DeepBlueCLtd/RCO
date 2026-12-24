@@ -130,23 +130,21 @@ test('a history names its record, and lists have headings', async ({
   }
 })
 
-test('a list shows where its items are, whatever else is slow', async ({
-  page
-}) => {
+test('a list shows where its items are', async ({ page }) => {
   const { batchId, itemIds, itemNumbers } = seedBatch(1)
   const [{ name }] = querySql<VaultLocation>(
     `SELECT name FROM vaultLocation
      WHERE id = (SELECT vaultLocation FROM item WHERE id = ?)`,
     itemIds[0]
   )
-  // the whole table, which was read when the list was still empty
-  await page.route(/vaultLocation\/rows\/?$/, async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    await route.continue()
+  // Reading the whole table while the list is still empty is the fault: its
+  // late answer replaced the right names
+  let wholeTable = 0
+  page.on('request', (request) => {
+    if (/vaultLocation\/rows\/?$/.test(request.url())) wholeTable++
   })
   await page.goto(`/#/batch/${batchId}/show`)
   const row = page.getByRole('row').filter({ hasText: itemNumbers[0] })
-  await expect(row).toBeVisible()
-  await page.waitForTimeout(1500)
   await expect(row).toContainText(name.trim())
+  expect(wholeTable).toBe(0)
 })
