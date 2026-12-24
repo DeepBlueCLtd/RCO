@@ -69,11 +69,37 @@ push.
 
 4. If users will notice it, add a line to `CHANGELOG.md` under "Next release"
    ([how to write it](releases.md#the-changelog)).
-5. Open a pull request. GitHub runs every test, and adds a comment linking a
-   working copy of the app with your change in it.
+5. Open a pull request, and fill in the template. If anything looks different,
+   it needs [screenshots](#screenshots-in-a-pull-request). GitHub runs every
+   test, and adds a comment linking a working copy of the app with your change
+   in it.
 
 Merging to `main` updates the public demo and this site. Clients get nothing
 until there is a [release](releases.md).
+
+### Screenshots in a pull request
+
+Every page, dialog, form, table, button or message that is new or looks
+different needs a picture in the pull request's description, so that it can be
+reviewed without running the app. Show before and after for a change, in windows
+of the same size; after is enough for something new. If the change is about
+fitting the window, say what size the window is.
+
+Take them from the demo (`yarn build:demo && yarn preview`), which has sample
+data only: the repository is public. The [public demo](https://deepbluecltd.github.io/RCO/demo/)
+runs `main`, so it will do for "before".
+
+In a browser, drag the pictures into the description. Without one (GitHub's API
+can't attach pictures):
+
+1. Commit the pictures to your branch, in `pr-screenshots/`, and push.
+2. Link each by that commit's full hash, not by the branch, which goes away:
+   `https://raw.githubusercontent.com/DeepBlueCLtd/RCO/<commit>/pr-screenshots/<name>.png`
+3. Delete the folder in another commit and push. The links keep working, and
+   merging (by squash) leaves no pictures in `main`.
+
+If the pull request also updates pictures in `docs/`, link those in the same way
+instead of adding copies.
 
 ## Adding a kind of record
 

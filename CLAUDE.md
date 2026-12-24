@@ -61,6 +61,11 @@ Node 24 and yarn 1.
     `docs/gh-pages.md`, and retake its pictures if the pages look different;
   - the system documentation: the process page, and the architecture,
     maintaining or runbook page.
+- **Every pull request that adds or changes something users see has screenshots
+  in its description**: before and after for a change, after for something new.
+  Fill in `.github/pull_request_template.md`, which GitHub does not apply to
+  pull requests opened through its API. How to add pictures without a browser:
+  `docs/maintaining/development.md`, "Screenshots in a pull request".
 - **Client databases change only through migrations**: a dated `.sql` file in
   `db/Scripts/migrations/`, safe to run twice, applied to `db/RCO2.sqlite`,
   listed in `db/Scripts/migrations/README.md`, and mentioned in the pull request
