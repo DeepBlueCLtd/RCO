@@ -14,7 +14,12 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 
 const render = (): void => {
   const demo = isDemoInstance()
-  if (demo) document.body.style.paddingBottom = `${DEMO_BANNER_HEIGHT}px`
+  if (demo) {
+    const height = `${DEMO_BANNER_HEIGHT}px`
+    document.body.style.paddingBottom = height
+    // for sticky elements at the foot of the window
+    document.body.style.setProperty('--demo-banner-height', height)
+  }
   root.render(
     <React.StrictMode>
       <NotificationContext>

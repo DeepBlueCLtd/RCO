@@ -15,9 +15,15 @@ import { isDestroyed } from './item-status'
 const ItemList = React.lazy(async () => await import('./ItemList'))
 const ItemShow = React.lazy(async () => await import('./ItemShow'))
 
+// a card hides its overflow, which would stop the form's buttons from sticking
+// to the foot of the window
+const cardSx = {
+  '& .RaCreate-card, & .RaEdit-card': { overflow: 'visible' }
+}
+
 const ItemCreate = (): React.ReactElement => {
   return (
-    <Create resource={R_ITEMS}>
+    <Create resource={R_ITEMS} sx={cardSx}>
       <ItemForm />
     </Create>
   )
@@ -37,6 +43,7 @@ const ItemEdit = (): React.ReactElement => {
     <Edit
       mutationMode={constants.MUTATION_MODE}
       resource={R_ITEMS}
+      sx={cardSx}
       actions={
         <TopToolbar>
           <TopToolbarField<Item> source='itemNumber' />

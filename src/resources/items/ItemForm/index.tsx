@@ -13,6 +13,7 @@ import {
 } from 'react-admin'
 import { useLocation, useParams } from 'react-router-dom'
 import { isNumber } from '../../../utils/number'
+import FlexBox from '../../../components/FlexBox'
 import CoreForm from './CoreForm'
 import ItemFormToolbar from './ItemFormToolbar'
 import { Box, InputAdornment, TextField, Typography } from '@mui/material'
@@ -119,11 +120,19 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
 
   const pageTitle = isEdit !== undefined ? 'Edit Item' : 'Add new Item'
   const heading = (
-    <>
+    <FlexBox sx={{ justifyContent: 'space-between', marginBottom: '8px' }}>
+      <Typography
+        variant='h5'
+        sx={{
+          fontWeight: 'bold',
+          whiteSpace: 'nowrap'
+        }}>
+        <constants.ICON_ITEM /> {pageTitle}
+      </Typography>
       {batch != null && (
         <TextField
           disabled
-          sx={{ display: 'flex', width: 'fit-content', margin: '0 0 16px' }}
+          sx={{ margin: 0 }}
           defaultValue={batch?.batchNumber}
           slotProps={{
             input: {
@@ -143,15 +152,7 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
           }}
         />
       )}
-      <Typography
-        variant='h5'
-        sx={{
-          fontWeight: 'bold',
-          marginBottom: '16px'
-        }}>
-        <constants.ICON_ITEM /> {pageTitle}
-      </Typography>
-    </>
+    </FlexBox>
   )
 
   return (

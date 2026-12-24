@@ -175,7 +175,7 @@ const CoreForm = (props: Props): React.ReactElement => {
         }}
         resource={constants.R_ITEMS}
       />
-      <FlexBox>
+      <FlexBox sx={{ alignItems: 'flex-start' }}>
         <DateTimeInput
           sx={sx}
           disabled={disabled}
@@ -197,8 +197,6 @@ const CoreForm = (props: Props): React.ReactElement => {
             handleKeyUp(e, 'endDate')
           }}
         />
-      </FlexBox>
-      <FlexBox>
         <ConditionalReferenceInput
           source='vaultLocation'
           reference={constants.R_VAULT_LOCATION}

@@ -219,3 +219,20 @@ test('the Consec/Sheets guidance does not push the item form down', async ({
     expect(next.y - (field.y + field.height)).toBeLessThan(150)
   }).toPass()
 })
+
+test('the item form keeps its save buttons in view', async ({ page }) => {
+  const { batchId, itemIds } = seedBatch(1)
+  const save = page.getByRole('button', { name: /^Save/ }).first()
+  const remarks = page.getByLabel('Remarks', { exact: true })
+  for (const path of [`create?batch=${batchId}`, `${itemIds[0]}`]) {
+    // the whole form fits
+    await page.setViewportSize({ width: 1560, height: 784 })
+    await page.goto(`/#/richItem/${path}`)
+    await expect(remarks).toBeInViewport({ ratio: 1 })
+    await expect(save).toBeInViewport({ ratio: 1 })
+    // the form is taller than the window
+    await page.setViewportSize({ width: 1280, height: 500 })
+    await expect(remarks).not.toBeInViewport()
+    await expect(save).toBeInViewport({ ratio: 1 })
+  }
+})
