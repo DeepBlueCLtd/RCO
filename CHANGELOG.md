@@ -62,6 +62,7 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
 
 ### Fixed
 
+- The Location of an item is no longer sometimes blank in a list (#1253).
 - The Asset Report on Live Items leaves out items that have been destroyed or
   dispatched, as the list does (#1251).
 - Overdue receipt notes no longer drop off the welcome page when there are many
