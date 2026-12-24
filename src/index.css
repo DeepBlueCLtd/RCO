@@ -25,3 +25,10 @@
 ::-ms-reveal {
   display: none;
 }
+
+/* The item form's save buttons stay at the foot of the window, where messages
+   would cover them. The one about a saved item stays until it is closed. */
+body:has(.item-form-toolbar) .MuiSnackbar-root {
+  top: 8px;
+  bottom: auto;
+}
