@@ -28,6 +28,19 @@ jobs:
       - run: ./node_modules/.bin/playwright install chromium
       - run: yarn e2e
 
+  # lint:check, because `yarn lint` would fix the errors here and pass
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 24.x
+          cache: 'yarn'
+      - run: yarn --frozen-lockfile --ignore-scripts
+      - run: yarn lint:check
+
   # Fails on a dead link between pages
   docs:
     runs-on: ubuntu-latest

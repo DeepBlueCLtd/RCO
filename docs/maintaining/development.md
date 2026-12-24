@@ -45,6 +45,7 @@ git restore db/RCO2.sqlite db/Security.sqlite
 | `yarn build:test`      | A build with the red theme, for a client's test instance                 |
 | `yarn build:demo`      | The [demo](../gh-pages.md#the-in-browser-backend), which needs no server |
 | `yarn lint`            | ESLint, fixing what it can; warnings fail it                             |
+| `yarn lint:check`      | The same, without fixing. GitHub runs it on every pull request           |
 | `yarn format`          | Prettier                                                                 |
 
 Tests have [a page of their own](testing.md).

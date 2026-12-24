@@ -75,7 +75,8 @@ module.exports = {
         '@typescript-eslint/max-params': 'off',
         '@typescript-eslint/no-unnecessary-type-parameters': 'off',
         'react/react-in-jsx-scope': 'off',
-        quotes: ['error', 'single'],
+        // Prettier uses double quotes where they save an escape
+        quotes: ['error', 'single', { avoidEscape: true }],
         'comma-dangle': ['error', 'never'],
         semi: ['error', 'never']
       }
