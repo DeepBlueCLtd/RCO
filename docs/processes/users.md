@@ -59,7 +59,7 @@ they still have items on loan, so nobody leaves without returning them. The
 
 The account is kept, because the audit trail and the items refer to it. If the
 person comes back, **Return to Organisation** sets the departure date ten years
-ahead again.
+ahead again. The page shows only the button that applies.
 
 ## For maintainers
 

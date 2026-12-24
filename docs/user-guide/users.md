@@ -43,6 +43,7 @@ set the departure date then, but you still have to collect their items.
 
 ## When somebody comes back
 
-Open their page and choose **Return to Organisation**, then give them a
+Open their page and choose **Return to Organisation**, which is there in place of
+**Depart Organisation** once somebody has left. Then give them a
 temporary password. Don't create a second account: their history belongs to the
 first.

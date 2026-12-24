@@ -20,6 +20,7 @@ import {
   useShowContext,
   useUpdate,
   useNotify,
+  useRefresh,
   DateField,
   TextField,
   useDataProvider,
@@ -80,6 +81,7 @@ const DepartOrganisation = ({
   audit
 }: Props): React.ReactElement => {
   const dataProvider = useDataProvider()
+  const refresh = useRefresh()
 
   const handleDepartUser = (): void => {
     audit({
@@ -98,6 +100,8 @@ const DepartOrganisation = ({
         previousData: record,
         data: { departedDate: nowDate() }
       })
+      // the page shows the date
+      .then(refresh)
       .catch(console.log)
 
     if (setShowReturn !== undefined) setShowReturn(true)
@@ -404,15 +408,28 @@ const UserShowComp = ({
               ['Role', loading ? <LoadingIndicator key='role' /> : roleName]
             ]}
           />
-          <Button
-            fullWidth
-            variant='outlined'
-            sx={{ marginTop: 1 }}
-            disabled={cannotDepart()}
-            title='Mark departure date to now, to prevent login'
-            onClick={handleDepartUser}>
-            Depart Organisation
-          </Button>
+          {showReturn ? (
+            <Button
+              fullWidth
+              disabled={!hasWriteAccess}
+              variant='outlined'
+              sx={{ marginTop: 1, paddingX: 1, whiteSpace: 'nowrap' }}
+              title='Set their departure date to 10 years in the future'
+              startIcon={<KeyboardReturn />}
+              onClick={handleUserReturn}>
+              Return to Organisation
+            </Button>
+          ) : (
+            <Button
+              fullWidth
+              variant='outlined'
+              sx={{ marginTop: 1 }}
+              disabled={cannotDepart()}
+              title='Mark departure date to now, to prevent login'
+              onClick={handleDepartUser}>
+              Depart Organisation
+            </Button>
+          )}
           {loanedItems.data !== undefined && loanedItems.data?.length > 0 && (
             <FlexBox sx={{ columnGap: 1, marginTop: 1 }}>
               <Warning fontSize='small' sx={{ color: 'red' }} />
@@ -421,16 +438,6 @@ const UserShowComp = ({
               </Typography>
             </FlexBox>
           )}
-          <Button
-            fullWidth
-            disabled={!showReturn}
-            variant='outlined'
-            sx={{ marginTop: 1, paddingX: 1, whiteSpace: 'nowrap' }}
-            title='Set their departure date to 10 years in the future'
-            startIcon={<KeyboardReturn />}
-            onClick={handleUserReturn}>
-            Return to Organisation
-          </Button>
         </DetailsPanel>
         <ItemsPanel title={loanedHistory}>
           <ItemList

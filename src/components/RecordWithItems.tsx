@@ -23,7 +23,12 @@ export const DetailsPanel = ({
 }: PanelProps & { width?: number }): ReactElement => (
   <Box
     component='fieldset'
-    sx={{ flex: `0 0 ${width}px`, minWidth: 0, margin: 0, padding: '0 10px' }}>
+    sx={{
+      flex: `0 0 ${width}px`,
+      minWidth: 0,
+      margin: 0,
+      padding: '0 10px 10px'
+    }}>
     <Legend title={title} />
     {children}
   </Box>

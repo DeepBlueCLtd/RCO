@@ -127,7 +127,9 @@ logins on the sign-in page (`applyHostedDemo` in
 
 So the demo runs the production code paths: the same data provider, auth
 provider and role permissions (from `_roles_permissions`) as a real server.
-Changes last until the page is reloaded. The emulator follows soul-cli
+Changes last until the page is reloaded. A tab that the demo opens, as for an
+item, starts with a copy of the data, and each tab then keeps its own changes.
+The emulator follows soul-cli
 0.12.2 for what RCO uses (it does not emulate OR/NOT filter groups,
 aggregates or the batch endpoint); if soul is upgraded, check
 `soulEmulator.ts` against it

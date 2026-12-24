@@ -341,6 +341,24 @@ test.describe('dispatch', () => {
         (e) => e.resource === 'dispatch' && e.activityType === 'SENT'
       )
     ).toEqual([entry('SENT', 'Dispatch Sent', dispatch)])
+
+    // both steps are in the history on the item's page, but not an edit
+    runSql(
+      `INSERT INTO audit (user, resource, dataId, activityType, dateTime, label,
+         activityDetail, securityRelated)
+       VALUES (1, 'item', ?, 'EDIT', ?, 'EDIT', 'E2E old remarks', 0)`,
+      itemIds[0],
+      new Date().toISOString()
+    )
+    await page.goto(`/#/richItem/${itemIds[0]}/show`)
+    const history = page.getByRole('group', { name: 'History', exact: true })
+    await expect(
+      history.getByRole('row').filter({ hasText: 'Dispatch Sent' })
+    ).toContainText(`E2E-audit-${batchId}`)
+    await expect(
+      history.getByRole('row').filter({ hasText: 'Item added to dispatch' })
+    ).toContainText(`E2E-audit-${batchId}`)
+    await expect(history.getByText('E2E old remarks')).toHaveCount(0)
   })
 
   test('a dispatched item that comes back is recorded against its dispatch', async ({

@@ -229,8 +229,8 @@ const run = async () => {
   await button('Confirm').click()
   await settle()
 
-  // Where an item has been. The eye opens it in a new tab, where the demo
-  // starts again from the sample data, so open it in this one instead
+  // Where an item has been. The eye opens it in a new tab, which has another
+  // size, so open it in this one instead
   await go(`/batch/${batchId}/show`)
   const popup = page.waitForEvent('popup')
   await page
@@ -241,6 +241,8 @@ const run = async () => {
     .getByRole('button')
     .click()
   const tab = await popup
+  // it can open before it has its address
+  await tab.waitForURL(/#/)
   const itemRoute = new URL(tab.url()).hash.slice(1)
   await tab.close()
   await go(itemRoute)

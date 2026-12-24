@@ -65,9 +65,15 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
   (#1253).
 - Lists have headings, browser tabs are named after the page or record they
   show, and a History page says whose history it is (#1253).
+- A user's page shows Depart Organisation or Return to Organisation,
+  whichever applies, and not both (#PRNUM).
 
 ### Fixed
 
+- The history on an item's page shows when it was added to a dispatch or
+  destruction, or removed from one (#PRNUM).
+- When you mark a user as departed, their page shows the new date at once
+  (#PRNUM).
 - The Location of an item is no longer sometimes blank in a list (#1253).
 - The Asset Report on Live Items leaves out items that have been destroyed or
   dispatched, as the list does (#1251).
