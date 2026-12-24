@@ -1,7 +1,9 @@
 import { History } from '@mui/icons-material'
 import { Button, type ButtonProps } from '@mui/material'
 
-export default function HistoryButton(props: ButtonProps): React.ReactElement {
+export default function HistoryButton(
+  props: Readonly<ButtonProps>
+): React.ReactElement {
   return (
     <Button
       {...props}

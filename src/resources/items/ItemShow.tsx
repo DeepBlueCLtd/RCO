@@ -35,10 +35,10 @@ const TO_THE_MINUTE = { dateStyle: 'short', timeStyle: 'short' } as const
 const ProtectionValues = ({
   refTable,
   source
-}: {
+}: Readonly<{
   refTable: string
   source: 'catCode' | 'catHandle' | 'catCave'
-}): React.ReactElement => {
+}>): React.ReactElement => {
   const record = useRecordContext<Item>()
   const { data = [] } = useGetList(
     refTable,
@@ -176,9 +176,9 @@ const Details = (): React.ReactElement => {
 /** Shows its field for the batch of the item. */
 const OfBatch = ({
   children
-}: {
+}: Readonly<{
   children: React.ReactElement
-}): React.ReactElement => (
+}>): React.ReactElement => (
   <ReferenceField<Item>
     source='batch'
     reference={constants.R_BATCHES}
@@ -214,7 +214,7 @@ const ActionLink = ({
   actionText,
   linkPathname,
   text
-}: ActionLinkProps): React.ReactElement => {
+}: Readonly<ActionLinkProps>): React.ReactElement => {
   return (
     <Typography sx={sx} variant='h5'>
       {actionText}
@@ -227,7 +227,9 @@ const ActionLink = ({
   )
 }
 
-const StatusText = ({ record }: StatusTextProps): React.ReactElement | null => {
+const StatusText = ({
+  record
+}: Readonly<StatusTextProps>): React.ReactElement | null => {
   let linkPathname = ''
   let statusText = ''
   let source: keyof Item

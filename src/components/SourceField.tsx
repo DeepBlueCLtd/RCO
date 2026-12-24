@@ -34,7 +34,7 @@ const SourceField = <
     | MediaType
     | LoanUser
 >(
-  props: SourceFieldProps<T>
+  props: Readonly<SourceFieldProps<T>>
 ): React.ReactElement => {
   const {
     source,

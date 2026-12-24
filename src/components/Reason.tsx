@@ -5,10 +5,10 @@ import { Tooltip } from '@mui/material'
 export default function Reason({
   why,
   children
-}: {
+}: Readonly<{
   why: string | undefined
   children: ReactElement
-}): ReactElement {
+}>): ReactElement {
   return (
     <Tooltip title={why ?? ''}>
       {/* a disabled button has no mouse events of its own */}

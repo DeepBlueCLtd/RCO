@@ -16,9 +16,9 @@ const useItemReference = (item: Item | undefined): string | undefined => {
 /** The reference of an item that doesn't say which vault it is in. */
 export default function ItemReference({
   item
-}: {
+}: Readonly<{
   item: Item
-}): React.ReactElement {
+}>): React.ReactElement {
   return <>{useItemReference(item)}</>
 }
 

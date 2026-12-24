@@ -20,7 +20,7 @@ const style = {
   p: 4
 }
 
-export default function RemarksBox(props: Props): React.ReactElement {
+export default function RemarksBox(props: Readonly<Props>): React.ReactElement {
   const { title, actions, open } = props
 
   return (

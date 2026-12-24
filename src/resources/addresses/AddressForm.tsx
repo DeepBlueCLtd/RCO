@@ -14,7 +14,9 @@ interface Props {
 
 const sx = { width: '100%' }
 
-export default function AddressForm(props: Props): React.ReactElement {
+export default function AddressForm(
+  props: Readonly<Props>
+): React.ReactElement {
   const { show, isEdit, create } = props
 
   // built once: a new object on each render (createdAt changes every time)

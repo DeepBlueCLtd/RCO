@@ -46,7 +46,7 @@ const ChangePassword = ({
   setOpenChangePasswordModal,
   authProvider,
   dataProvider
-}: ChangePasswordModal): React.ReactElement => {
+}: Readonly<ChangePasswordModal>): React.ReactElement => {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [showRetypePassword, setShowRetypePassword] = useState(false)

@@ -42,14 +42,16 @@ const useResetFilter = (
 }
 
 export function ResetDateRangeFilter(
-  props: ResetFilterProps
+  props: Readonly<ResetFilterProps>
 ): React.ReactElement {
   const { source, startSource, endSource } = props
   useResetFilter(source, startSource, endSource)
   return <></>
 }
 
-const DateRangePicker = (props: Props & DateInputProps): React.ReactElement => {
+const DateRangePicker = (
+  props: Readonly<Props & DateInputProps>
+): React.ReactElement => {
   const { startSource, endSource, startLabel, endLabel } = props
   const { setFilters, filterValues, displayedFilters } = useListContext()
 

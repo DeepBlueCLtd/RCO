@@ -16,7 +16,7 @@ export const Context = createContext<{ notify: NotifyFunction }>({
 })
 
 export default function NotificationContext(
-  props: PropsWithChildren
+  props: Readonly<PropsWithChildren>
 ): React.ReactElement {
   const [type, setType] = useState<AlertColor>('info')
   const [message, setMessage] = useState('')

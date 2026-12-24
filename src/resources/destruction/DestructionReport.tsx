@@ -83,7 +83,9 @@ interface ItemsListBoxProps {
   recordId: Identifier
 }
 
-const ItemsListBox = (props: ItemsListBoxProps): React.ReactElement => {
+const ItemsListBox = (
+  props: Readonly<ItemsListBoxProps>
+): React.ReactElement => {
   const { recordId } = props
   return (
     <Box>
@@ -129,7 +131,7 @@ interface SignatureProps {
   cellStyle?: Record<string, any>
 }
 
-const Signature = (props: SignatureProps): React.ReactElement => {
+const Signature = (props: Readonly<SignatureProps>): React.ReactElement => {
   const { cellStyle } = props
 
   return (
@@ -253,9 +255,9 @@ const SignatureForms = (): React.ReactElement => {
 
 const TablesData = ({
   prefix
-}: {
+}: Readonly<{
   prefix: string | undefined
-}): React.ReactElement => {
+}>): React.ReactElement => {
   const record = useRecordContext<Destruction>()
   const { total } = useGetList<Item>(constants.R_ITEMS, {
     filter: {
@@ -286,7 +288,9 @@ interface Props {
   onPrint?: () => void
 }
 
-export default function DestructionReport(props: Props): React.ReactElement {
+export default function DestructionReport(
+  props: Readonly<Props>
+): React.ReactElement {
   const { handleOpen, ...rest } = props
   const configData = useConfigData()
 

@@ -51,7 +51,7 @@ interface Props {
 }
 
 export const ConditionalReferenceInput = <T extends IntegerReferenceItem>(
-  props: Props
+  props: Readonly<Props>
 ): React.ReactElement | null => {
   const {
     source,
@@ -96,7 +96,7 @@ export const ConditionalReferenceInput = <T extends IntegerReferenceItem>(
   )
 }
 
-const BatchForm = (props: FormProps): React.ReactElement | null => {
+const BatchForm = (props: Readonly<FormProps>): React.ReactElement | null => {
   const [projectId, setProjectId] = useState<number>()
   const location = useLocation()
   const { isEdit } = props

@@ -19,7 +19,9 @@ const schema = yup.object({
   active: yup.boolean()
 })
 
-const PlatformForm = ({ isEdit }: { isEdit?: boolean }): React.ReactElement => {
+const PlatformForm = ({
+  isEdit
+}: Readonly<{ isEdit?: boolean }>): React.ReactElement => {
   const defaultValues = {
     name: '',
     active: true

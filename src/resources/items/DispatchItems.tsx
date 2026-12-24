@@ -40,7 +40,9 @@ const style = {
   p: 4
 }
 
-export default function DispatchItems(props: Props): React.ReactElement {
+export default function DispatchItems(
+  props: Readonly<Props>
+): React.ReactElement {
   const { onClose, successCallback, ids, data } = props
 
   const dataProvider = useDataProvider()

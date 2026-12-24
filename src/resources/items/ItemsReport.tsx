@@ -60,7 +60,7 @@ interface FieldValueProps {
   value: string | number
 }
 
-const FieldValue = (props: FieldValueProps): React.ReactElement => {
+const FieldValue = (props: Readonly<FieldValueProps>): React.ReactElement => {
   const {
     field: { label, type },
     value
@@ -87,7 +87,7 @@ const FieldValue = (props: FieldValueProps): React.ReactElement => {
 }
 
 const FieldWithReference = (
-  props: FieldWithReferenceProps
+  props: Readonly<FieldWithReferenceProps>
 ): React.ReactElement => {
   const {
     field: { source, label, resource, name, render }
@@ -125,7 +125,7 @@ const IncompleteWarning = (): React.ReactElement | null => {
 }
 
 export default function ItemsReport(
-  props: Props & SxProps
+  props: Readonly<Props & SxProps>
 ): React.ReactElement {
   const { footer, children, headStyle = {}, sx = {}, ...rest } = props
   return (
@@ -205,7 +205,7 @@ const fields: FieldType[] = [
   }
 ]
 
-export function ItemAssetReport(props: Props): React.ReactElement {
+export function ItemAssetReport(props: Readonly<Props>): React.ReactElement {
   const { filterValues } = useListContext()
   const [open, setOpen] = useState(false)
 

@@ -86,7 +86,7 @@ interface FooterProps {
   canComplete: () => Promise<boolean>
 }
 
-const Footer = (props: FooterProps): React.ReactElement => {
+const Footer = (props: Readonly<FooterProps>): React.ReactElement => {
   const record = useRecordContext<Destruction>()
   const { hasAccess } = useCanAccess()
   const [open, setOpen] = useState(false)
@@ -291,7 +291,7 @@ interface DestructionItemListProps {
 }
 
 function DestructionItemList(
-  props: DestructionItemListProps
+  props: Readonly<DestructionItemListProps>
 ): React.ReactElement {
   const { id } = props
   const { hasAccess } = useCanAccess()

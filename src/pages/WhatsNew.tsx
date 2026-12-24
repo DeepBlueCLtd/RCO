@@ -6,7 +6,9 @@ import { type ChangelogBlock, parseChangelog } from '../utils/changelog'
 
 const blocks = parseChangelog(changelog)
 
-const Block = ({ block }: { block: ChangelogBlock }): React.ReactElement => {
+const Block = ({
+  block
+}: Readonly<{ block: ChangelogBlock }>): React.ReactElement => {
   switch (block.type) {
     case 'title':
       return (

@@ -70,7 +70,7 @@ interface EditValType {
   setPrev: React.Dispatch<React.SetStateAction<_Users | undefined>>
 }
 
-const EditVal = ({ setPrev }: EditValType): React.ReactElement => {
+const EditVal = ({ setPrev }: Readonly<EditValType>): React.ReactElement => {
   const { record } = useEditContext()
 
   useEffect(() => {

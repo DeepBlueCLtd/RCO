@@ -25,7 +25,9 @@ interface Props {
   handleOpen: (name: DestructionModal) => void
   onPrint?: () => void
 }
-export default function HastenerReport(props: Props): React.ReactElement {
+export default function HastenerReport(
+  props: Readonly<Props>
+): React.ReactElement {
   const { open, handleOpen, onPrint } = props
   const title = 'Hastener Receipt Note'
 

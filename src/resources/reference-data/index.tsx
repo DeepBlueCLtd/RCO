@@ -7,7 +7,9 @@ interface PropType {
   name: string
 }
 
-const RerferenceDataCreate = ({ name }: PropType): React.ReactElement => {
+const RerferenceDataCreate = ({
+  name
+}: Readonly<PropType>): React.ReactElement => {
   const cName: string = name
 
   return (
@@ -17,7 +19,9 @@ const RerferenceDataCreate = ({ name }: PropType): React.ReactElement => {
   )
 }
 
-export const ReferenceDataEdit = ({ name }: PropType): React.ReactElement => {
+export const ReferenceDataEdit = ({
+  name
+}: Readonly<PropType>): React.ReactElement => {
   const cName: string = name
   const redirect = useRedirect()
 

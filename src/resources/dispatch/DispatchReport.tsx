@@ -7,7 +7,9 @@ interface Props {
   onPrint?: () => void
 }
 
-export default function DispatchReport(props: Props): React.ReactElement {
+export default function DispatchReport(
+  props: Readonly<Props>
+): React.ReactElement {
   const { handleOpen, ...rest } = props
 
   return (

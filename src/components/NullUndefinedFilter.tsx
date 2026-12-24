@@ -9,7 +9,7 @@ interface Props {
   opposite?: string
 }
 
-const NullUndefinedFilter = (props: Props): React.ReactElement => {
+const NullUndefinedFilter = (props: Readonly<Props>): React.ReactElement => {
   const { label, source, opposite = '' } = props
   const { setFilters, displayedFilters, filterValues } = useListContext()
 

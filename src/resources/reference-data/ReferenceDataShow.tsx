@@ -30,7 +30,9 @@ interface ShowActionProps {
   resource: ResourceTypes
 }
 
-const Actions = ({ resource }: ShowActionProps): React.ReactElement => {
+const Actions = ({
+  resource
+}: Readonly<ShowActionProps>): React.ReactElement => {
   const { hasAccess } = useCanAccess()
   const record = useRecordContext<IntegerReferenceItem>()
   const redirect = useRedirect()
@@ -51,9 +53,9 @@ const Actions = ({ resource }: ShowActionProps): React.ReactElement => {
 /** The live items on a shelf, or for a platform. */
 const LiveItems = ({
   source
-}: {
+}: Readonly<{
   source: typeof R_VAULT_LOCATION | typeof R_PLATFORMS
-}): React.ReactElement | null => {
+}>): React.ReactElement | null => {
   const id = useRecordContext<IntegerReferenceItem>()?.id
   if (id === undefined) return null
   const preferenceKey = `datagrid-${source}-items-list`
@@ -84,7 +86,7 @@ interface PropType {
 
 export default function ReferenceDataShow({
   name
-}: PropType): React.ReactElement {
+}: Readonly<PropType>): React.ReactElement {
   const configData = useConfigData()
   const { hasAccess } = useCanAccess()
   const resourceName = getResourceName(name, configData)

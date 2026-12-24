@@ -16,7 +16,7 @@ interface Data {
 }
 
 export default function SourceNestedFilterInput(
-  props: Props & ReferenceInputProps
+  props: Readonly<Props & ReferenceInputProps>
 ): ReactElement {
   const { label, child } = props
   const [children, setChildren] = useState<Data[]>([])

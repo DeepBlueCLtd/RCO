@@ -16,7 +16,7 @@ export default function ActionButton({
   why,
   startIcon,
   onClick
-}: Props): ReactElement {
+}: Readonly<Props>): ReactElement {
   return (
     <Reason why={why}>
       <Button

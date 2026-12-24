@@ -29,7 +29,9 @@ const style = {
   p: 4
 }
 
-export default function DestroyRestoreItems(props: Props): React.ReactElement {
+export default function DestroyRestoreItems(
+  props: Readonly<Props>
+): React.ReactElement {
   const { onClose, successCallback, ids, data } = props
 
   const dataProvider = useDataProvider()

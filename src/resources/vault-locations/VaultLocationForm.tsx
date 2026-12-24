@@ -14,7 +14,7 @@ interface PropsType {
 }
 export default function VaultLocationForm({
   isEdit
-}: PropsType): React.ReactElement {
+}: Readonly<PropsType>): React.ReactElement {
   const defaultValues = {
     name: ''
   }

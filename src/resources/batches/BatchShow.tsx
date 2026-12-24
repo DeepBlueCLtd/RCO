@@ -63,7 +63,7 @@ const ShowActions = (): React.ReactElement => {
 
 const ItemActions = ({
   preferenceKey
-}: SelectColumnsButtonProps): React.ReactElement => {
+}: Readonly<SelectColumnsButtonProps>): React.ReactElement => {
   const { id = '' } = useParams()
   const { hasAccess } = useCanAccess()
   const batch: string = id

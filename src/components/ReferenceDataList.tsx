@@ -34,7 +34,7 @@ const getFilters = (cName: string): React.ReactElement[] => {
 
 export default function ReferenceDataList({
   name
-}: PropType): React.ReactElement {
+}: Readonly<PropType>): React.ReactElement {
   const cName: string = name
   const redirect = useRedirect()
 

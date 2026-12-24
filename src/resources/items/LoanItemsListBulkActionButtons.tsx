@@ -87,9 +87,9 @@ const schema = yup.object({
 
 const ToolBar = ({
   onCancel
-}: {
+}: Readonly<{
   onCancel: () => void
-}): React.ReactElement => (
+}>): React.ReactElement => (
   <Toolbar sx={{ gap: 2 }}>
     <SaveButton label='Loan' />
     <Button variant='outlined' onClick={onCancel}>
@@ -98,7 +98,9 @@ const ToolBar = ({
   </Toolbar>
 )
 
-function LoanItemsToUser(props: LoanItemsModalProps): React.ReactElement {
+function LoanItemsToUser(
+  props: Readonly<LoanItemsModalProps>
+): React.ReactElement {
   const { items, onClose } = props
   const nowDate = useMemo(() => DateTime.now().toString(), [])
 
@@ -152,7 +154,9 @@ function LoanItemsToUser(props: LoanItemsModalProps): React.ReactElement {
   )
 }
 
-function LoanItemsReturn(props: LoanItemsModalProps): React.ReactElement {
+function LoanItemsReturn(
+  props: Readonly<LoanItemsModalProps>
+): React.ReactElement {
   const { items, onClose } = props
 
   const { usersById } = useUser()
@@ -222,7 +226,7 @@ interface Props {
 }
 
 export default function LoanItemsListBulkActionButtons(
-  props: Props
+  props: Readonly<Props>
 ): React.ReactElement {
   const { buttons = ['loan', 'loanReturn'], why } = props
   const [buttonType, setButtonType] = useState<ButtonType>('')

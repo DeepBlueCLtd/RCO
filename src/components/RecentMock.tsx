@@ -20,7 +20,7 @@ interface Props<T> {
   fields: Array<keyof Data<T>>
 }
 
-function RecentMock<T>(props: Props<T>): React.ReactElement {
+function RecentMock<T>(props: Readonly<Props<T>>): React.ReactElement {
   const { data, fields, label } = props
 
   return (

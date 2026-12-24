@@ -1,6 +1,6 @@
 import { Box, type BoxProps } from '@mui/material'
 
-const FlexBox = (props: BoxProps): React.ReactElement => {
+const FlexBox = (props: Readonly<BoxProps>): React.ReactElement => {
   const { children, ...rest } = props
   return (
     <Box

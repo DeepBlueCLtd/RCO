@@ -7,7 +7,9 @@ interface Props {
   source: string
 }
 
-export default function HastenerSentField(props: Props): React.ReactElement {
+export default function HastenerSentField(
+  props: Readonly<Props>
+): React.ReactElement {
   const { source } = props
   const dispatchedAt = useRecordContext<Dispatch>()?.dispatchedAt
 

@@ -53,7 +53,7 @@ interface Props {
   isEdit?: boolean
 }
 
-const CoreForm = (props: Props): React.ReactElement => {
+const CoreForm = (props: Readonly<Props>): React.ReactElement => {
   const { heading, batch, disabled, itemId, setItemId, isRemarksOpen, isEdit } =
     props
   const formContext = useFormContext()
@@ -106,10 +106,10 @@ const CoreForm = (props: Props): React.ReactElement => {
   const ValueField = ({
     label,
     children
-  }: {
+  }: Readonly<{
     label: string
     children: any
-  }): React.ReactElement => {
+  }>): React.ReactElement => {
     return (
       <Typography
         sx={{

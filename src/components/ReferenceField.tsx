@@ -23,7 +23,7 @@ const ReferenceField = <
   RecordType extends RaRecord = RaRecord,
   ReferenceRecordType extends RaRecord = RaRecord
 >(
-  props: ReferenceFieldProps<RecordType, ReferenceRecordType>
+  props: Readonly<ReferenceFieldProps<RecordType, ReferenceRecordType>>
 ): React.ReactElement => {
   const link = useV4Link<ReferenceRecordType>(props.reference, props.link)
   return <RaReferenceField {...props} link={link} />

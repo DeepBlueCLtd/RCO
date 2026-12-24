@@ -38,9 +38,9 @@ type filterType = Record<string, string | null>
 
 function ProtectiveMarking({
   filter
-}: {
+}: Readonly<{
   filter: filterType
-}): React.ReactElement {
+}>): React.ReactElement {
   const { data = [], isPending } = useGetList<Item>(constants.R_ITEMS, {
     filter,
     pagination: { page: 1, perPage: 1000 }
@@ -122,9 +122,9 @@ type Props = PartialBy<ListProps, 'children'> & {
 
 export const Header = ({
   configData
-}: {
+}: Readonly<{
   configData: ConfigData | undefined
-}): React.ReactElement => {
+}>): React.ReactElement => {
   return (
     <Box
       sx={{
@@ -139,9 +139,9 @@ export const Header = ({
 
 export const Footer = ({
   configData
-}: {
+}: Readonly<{
   configData: ConfigData | undefined
-}): React.ReactElement => {
+}>): React.ReactElement => {
   return (
     <Box
       sx={{
@@ -157,7 +157,9 @@ export const Footer = ({
   )
 }
 
-export default function VaultLocationReport(props: Props): ReactElement {
+export default function VaultLocationReport(
+  props: Readonly<Props>
+): ReactElement {
   const { open, handleOpen } = props
   const { selectedIds } = useListContext()
   const [locations, setLocations] = useState<ReferenceItemById>()

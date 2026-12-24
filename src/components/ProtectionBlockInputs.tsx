@@ -23,7 +23,7 @@ export default function ProtectionBlockInputs<
   TCatCode extends RaRecord,
   TCatCave extends RaRecord,
   TCatHandle extends RaRecord
->(props: Props): React.ReactElement {
+>(props: Readonly<Props>): React.ReactElement {
   const { disabled, markingSource, isEdit, id, refTables, isRemarksOpen } =
     props
   const { setValue } = useFormContext()

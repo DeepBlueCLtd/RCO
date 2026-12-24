@@ -56,7 +56,7 @@ export const availableResources = [
 const SecurityRelatedFilter = ({
   label,
   source
-}: Props): React.ReactElement => {
+}: Readonly<Props>): React.ReactElement => {
   const { setFilters, displayedFilters, filterValues } = useListContext()
 
   useEffect(() => {
@@ -97,7 +97,9 @@ interface ListActionsProps {
   buttons?: React.ReactElement
 }
 
-export const ListActions = (props: ListActionsProps): React.ReactElement => {
+export const ListActions = (
+  props: Readonly<ListActionsProps>
+): React.ReactElement => {
   const { buttons = <></> } = props
   return (
     <StyledTopToolbar>
@@ -111,7 +113,7 @@ interface AuditProps {
   id: number | string | null
 }
 
-export const BatchName = ({ id }: AuditProps): React.ReactElement => {
+export const BatchName = ({ id }: Readonly<AuditProps>): React.ReactElement => {
   const { data: batch } = useGetList<Batch>(constants.R_BATCHES, {
     filter: { id },
     pagination: { page: 1, perPage: 1 }
@@ -123,7 +125,7 @@ export const BatchName = ({ id }: AuditProps): React.ReactElement => {
   )
 }
 
-export const ItemName = ({ id }: AuditProps): React.ReactElement => {
+export const ItemName = ({ id }: Readonly<AuditProps>): React.ReactElement => {
   const { data: richItemRecord } = useGetList<RichItem>(
     constants.R_RICH_ITEMS,
     {
@@ -174,7 +176,7 @@ interface HeadingProps {
 }
 
 /** Says whose history it is, when the list is only about one record. */
-const Heading = ({ resources }: HeadingProps): React.ReactElement => {
+const Heading = ({ resources }: Readonly<HeadingProps>): React.ReactElement => {
   const { filterValues } = useListContext<Audit>()
   const { dataId, resource } = filterValues as FilterType
   if (!dataId || !resource) return <PageHeading title='Audit Log' />
@@ -200,7 +202,7 @@ export default function AuditList({
   data = undefined,
   omit = [],
   actions
-}: AuditListProps): React.ReactElement {
+}: Readonly<AuditListProps>): React.ReactElement {
   const location = useLocation()
   const searchParams = new URLSearchParams(location.search)
   const storeKey = searchParams.get('filter')

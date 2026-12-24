@@ -3,7 +3,7 @@ import type React from 'react'
 import { SaveButton, type SaveButtonProps, Toolbar } from 'react-admin'
 
 const EditToolBar = (
-  props: SaveButtonProps & { isValid?: boolean }
+  props: Readonly<SaveButtonProps & { isValid?: boolean }>
 ): React.ReactElement => {
   const { isValid, ...saveButtonProps } = props
 

@@ -80,7 +80,7 @@ const WhatsNewButton = (): React.ReactElement => {
   )
 }
 
-const MyUserMenu = (props: UserMenuProps): React.ReactElement => {
+const MyUserMenu = (props: Readonly<UserMenuProps>): React.ReactElement => {
   const [authenticated, setAuthenticated] = useState(false)
   const logout = useLogout()
   const redirect = useRedirect()
@@ -255,7 +255,7 @@ const APP_BAR_TITLES: Record<Instance, string> = {
   demo: '[VAL DEMO]'
 }
 
-const MyAppBar = (props: AppBarProps): React.ReactElement => {
+const MyAppBar = (props: Readonly<AppBarProps>): React.ReactElement => {
   const redirect = useRedirect()
   const { instance, label } = getRuntimeConfig()
   const title = APP_BAR_TITLES[instance]
@@ -303,7 +303,7 @@ const MyAppBar = (props: AppBarProps): React.ReactElement => {
   )
 }
 
-const MyLayout = (props: LayoutProps): React.ReactElement => (
+const MyLayout = (props: Readonly<LayoutProps>): React.ReactElement => (
   <Layout {...props} appBar={MyAppBar} menu={SideMenus}>
     {props.children}
     <div style={{ marginTop: '30px' }}>

@@ -36,7 +36,9 @@ const helperTextStyles = {
   maxWidth: '500px'
 }
 
-export default function ProjectForm({ isEdit }: FormProps): React.ReactElement {
+export default function ProjectForm({
+  isEdit
+}: Readonly<FormProps>): React.ReactElement {
   const defaultValues = {
     name: '',
     remarks: ''

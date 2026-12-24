@@ -11,7 +11,10 @@ interface Props {
 }
 
 /** The heading at the top of a list. */
-export default function PageHeading({ title, children }: Props): ReactElement {
+export default function PageHeading({
+  title,
+  children
+}: Readonly<Props>): ReactElement {
   usePageTitle(title)
   return (
     <Typography
@@ -31,9 +34,9 @@ export default function PageHeading({ title, children }: Props): ReactElement {
 /** Names the browser tab after the record shown. Shows nothing itself. */
 export const RecordTitle = <T extends RaRecord>({
   render
-}: {
+}: Readonly<{
   render: (record: T) => string
-}): null => {
+}>): null => {
   const record = useRecordContext<T>()
   usePageTitle(record && render(record))
   return null

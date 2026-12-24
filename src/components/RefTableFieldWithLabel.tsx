@@ -17,7 +17,9 @@ interface RefTableFieldWithLabelProps<
 export default function RefTableFieldWithLabel<
   T extends RaRecord,
   ResourceType extends RaRecord
->(props: RefTableFieldWithLabelProps<T, ResourceType>): React.ReactElement {
+>(
+  props: Readonly<RefTableFieldWithLabelProps<T, ResourceType>>
+): React.ReactElement {
   const {
     label,
     reference,

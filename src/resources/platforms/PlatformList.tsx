@@ -33,7 +33,7 @@ export const ActiveFilter = ({
   label,
   source,
   val = true
-}: ActiveFilterType): React.ReactElement => {
+}: Readonly<ActiveFilterType>): React.ReactElement => {
   const { setFilters, displayedFilters, filterValues } = useListContext()
   useEffect(() => {
     setFilters({ ...filterValues, [source]: val }, displayedFilters)
@@ -46,7 +46,9 @@ const filters = [
   <ActiveFilter source='active' key='platform' label='Active Platforms' />
 ]
 
-export default function PlatformList(props: Props): React.ReactElement {
+export default function PlatformList(
+  props: Readonly<Props>
+): React.ReactElement {
   const { name } = props
   const cName: string = name
   const basePath = `/${cName}`

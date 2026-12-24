@@ -7,7 +7,9 @@ import { Box, useScrollTrigger } from '@mui/material'
  * up. This is the same trigger as react-admin's HideOnScroll. A CSS variable
  * moves sticky elements without rendering a long table again.
  */
-const BelowAppBar = ({ children }: { children: ReactNode }): ReactElement => {
+const BelowAppBar = ({
+  children
+}: Readonly<{ children: ReactNode }>): ReactElement => {
   const appBarHidden = useScrollTrigger()
   return (
     <Box

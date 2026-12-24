@@ -7,11 +7,11 @@ import SourceField from './SourceField'
 /** A batch's platform, linked for those who can open its page. */
 export default function PlatformField({
   label
-}: {
+}: Readonly<{
   // both are for a table's heading
   label?: string
   sortBy?: string
-}): ReactElement {
+}>): ReactElement {
   const id = useRecordContext<Batch>()?.platform
   const { hasAccess } = useCanAccess()
   const canOpen = hasAccess('reference-data', { read: true })

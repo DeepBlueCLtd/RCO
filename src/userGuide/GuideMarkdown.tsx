@@ -18,7 +18,9 @@ interface Props {
  * links use the app's router. It handles what the guide uses; a test fails if
  * the guide uses anything else.
  */
-export default function GuideMarkdown(props: Props): React.ReactElement {
+export default function GuideMarkdown(
+  props: Readonly<Props>
+): React.ReactElement {
   return (
     <>
       {props.tokens.map((token, index) => (
@@ -32,7 +34,7 @@ const GuideToken = ({
   token,
   page,
   images
-}: Omit<Props, 'tokens'> & { token: Token }): React.ReactNode => {
+}: Readonly<Omit<Props, 'tokens'> & { token: Token }>): React.ReactNode => {
   const show = (tokens: Token[] = []): React.ReactElement => (
     <GuideMarkdown tokens={tokens} page={page} images={images} />
   )
