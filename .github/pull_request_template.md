@@ -1,3 +1,5 @@
+<!-- markdownlint-disable-file MD041 -->
+
 ## What changes, and why
 
 ## Screenshots
