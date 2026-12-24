@@ -1,0 +1,1 @@
+import{Bt as e,Kr as t,ni as n,pt as r,q as i}from"./index-ttKgBCR9.js";var a=n();function o({label:n}){let o=t()?.platform,{hasAccess:s}=r(),c=s(`reference-data`,{read:!0});return a.jsx(i,{source:`platform`,label:n,reference:e,link:c&&o?()=>`/${e}/${o}/show`:!1})}export{o as t};

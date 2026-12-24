@@ -1,0 +1,1 @@
+import{in as e,ri as t}from"./index-BufJSNHg.js";var n=t();function r(t){return n.jsx(e,{sx:{display:`flex`},...t})}export{r as t};

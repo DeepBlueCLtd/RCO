@@ -1,0 +1,1 @@
+import{Mr as e,Rn as t,ai as n,ni as r,ti as i}from"./index-C9Th-q6b.js";var a=n(r()),o=i(),s=n=>{let{label:r,source:i}=n,{setFilters:s,displayedFilters:c,filterValues:l}=e();return a.useEffect(()=>{s({...l,[i]:`dummy`},c)},[]),o.jsx(t,{sx:{marginBottom:1},label:r})};export{s as t};

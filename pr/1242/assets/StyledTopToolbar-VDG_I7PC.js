@@ -1,0 +1,1 @@
+import{an as e,ii as t}from"./index-01ct0AbC.js";var n=t();function r(t){return n.jsx(e,{sx:{display:`flex`},...t})}export{r as t};

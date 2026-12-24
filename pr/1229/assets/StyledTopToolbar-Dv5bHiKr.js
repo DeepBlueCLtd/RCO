@@ -1,0 +1,1 @@
+import{ei as e,tn as t}from"./index-BMvr5UjH.js";var n=e();function r(e){return n.jsx(t,{sx:{display:`flex`},...e})}export{r as t};

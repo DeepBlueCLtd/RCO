@@ -1,0 +1,1 @@
+import{Fr as e,Vn as t,ii as n,ri as r,si as i}from"./index-CraU3_V9.js";var a=i(n()),o=r(),s=n=>{let{label:r,source:i,opposite:s=``}=n,{setFilters:c,displayedFilters:l,filterValues:u}=e();return a.useEffect(()=>{let{[s]:e,...t}=u,{[s]:n,...r}=l;c({...t,[i]:`dummy`},r)},[]),o.jsx(t,{sx:{marginBottom:1},label:r})};export{s as t};

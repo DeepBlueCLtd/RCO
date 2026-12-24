@@ -1,0 +1,1 @@
+import{Gr as e,K as t,ft as n,ti as r,zt as i}from"./index-Dg55XacZ.js";var a=r();function o({label:r}){let o=e()?.platform,{hasAccess:s}=n(),c=s(`reference-data`,{read:!0});return a.jsx(t,{source:`platform`,label:r,reference:i,link:c&&o?()=>`/${i}/${o}/show`:!1})}export{o as t};

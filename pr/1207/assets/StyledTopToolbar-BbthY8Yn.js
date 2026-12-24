@@ -1,0 +1,1 @@
+import{_r as e,rn as t}from"./index-DCyagRZC.js";var n=e();function r(e){return n.jsx(t,{sx:{display:`flex`},...e})}export{r as t};

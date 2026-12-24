@@ -1,0 +1,1 @@
+import{Gr as e,Jr as t,Nn as n,Wr as r,xr as i}from"./index-Bog1wtys.js";var a=t(e()),o=r(),s=e=>{let{label:t,source:r}=e,{setFilters:s,displayedFilters:c,filterValues:l}=i();return a.useEffect(()=>{s({...l,[r]:`dummy`},c)},[]),o.jsx(n,{sx:{marginBottom:1},label:t})};export{s as t};

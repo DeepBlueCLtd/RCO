@@ -1,0 +1,1 @@
+import{ci as e,ln as t}from"./index-BR_k5H1z.js";var n=e();function r(e){return n.jsx(t,{sx:{display:`flex`},...e})}export{r as t};

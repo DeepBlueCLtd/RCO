@@ -1,0 +1,1 @@
+import{Jr as e,Rn as t,Si as n,_r as r,yi as i}from"./index-DCyagRZC.js";var a=n(i()),o=r(),s=n=>{let{label:r,source:i}=n,{setFilters:s,displayedFilters:c,filterValues:l}=e();return a.useEffect(()=>{s({...l,[i]:`dummy`},c)},[]),o.jsx(t,{sx:{marginBottom:1},label:r})};export{s as t};
