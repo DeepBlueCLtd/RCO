@@ -61,7 +61,7 @@ test('a power user creates a dispatch, adds items, prints, dispatches and record
   const dialog = page.locator('.MuiModal-root')
   await dialog.locator('.MuiSelect-select').click()
   await page.getByRole('option', { name: new RegExp(recipient) }).click()
-  await dialog.getByRole('button', { name: 'Dispatch' }).click()
+  await dialog.getByRole('button', { name: 'Add' }).click()
   await expect
     .poll(() => itemDispatch(itemIds).map((i) => i.dispatchJob))
     .toEqual([dispatchId, dispatchId])
@@ -75,8 +75,8 @@ test('a power user creates a dispatch, adds items, prints, dispatches and record
   await page.getByRole('button', { name: 'Print Receipt' }).click()
   const receipt = page.locator('.printable')
   await expect(receipt).toContainText('RECEIPT NOTE')
-  await expect(receipt).toContainText(itemNumbers[0])
-  await expect(receipt).toContainText(itemNumbers[1])
+  await expect(receipt).toContainText(`V${itemNumbers[0]}`)
+  await expect(receipt).toContainText(`V${itemNumbers[1]}`)
   await receipt.getByRole('button', { name: 'Print' }).click()
   await expect
     .poll(() => dispatchRow(dispatchId).reportPrintedAt)

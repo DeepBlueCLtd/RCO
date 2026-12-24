@@ -1,5 +1,6 @@
 import type { DataProvider } from 'react-admin'
 import * as constants from '../constants'
+import { getItemReferences } from './reference'
 import { AuditType } from './activity-types'
 import type { AuditData } from './audit'
 
@@ -37,8 +38,10 @@ export const auditMoves = async (
   const nameOf = (id: number | null | undefined): string | undefined =>
     locations.find((location) => location.id === id)?.name
 
+  const references = await getItemReferences(dataProvider, moved)
+
   await Promise.all(
-    moved.map(async ({ id, itemNumber, vaultLocation }) => {
+    moved.map(async ({ id, vaultLocation }) => {
       const auditBothWays = async (
         locationId: number | null,
         itemDetail: string,
@@ -72,13 +75,13 @@ export const auditMoves = async (
         await auditBothWays(
           vaultLocation ?? null,
           `Removed from ${from}${remarks}`,
-          `${itemNumber} removed`
+          `${references[id]} removed`
         )
       }
       await auditBothWays(
         vaultLocationId,
         `Moved to ${nameOf(vaultLocationId)}`,
-        `${itemNumber} added`
+        `${references[id]} added`
       )
     })
   )

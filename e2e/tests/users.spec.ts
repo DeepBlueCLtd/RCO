@@ -321,7 +321,7 @@ test('the user page shows the whole table of loaned items', async ({
   const row = page.getByRole('row').filter({ hasText: itemNumbers[0] })
   await expect(row).toBeVisible()
   await expect(
-    page.getByRole('columnheader', { name: 'Dispatched date' })
+    page.getByRole('columnheader', { name: 'Platform' })
   ).toBeInViewport({ ratio: 1 })
 
   // on a narrower screen the table scrolls, not the page

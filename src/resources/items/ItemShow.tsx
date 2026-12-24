@@ -26,6 +26,8 @@ import FlexBox from '../../components/FlexBox'
 import SourceInput from '../../components/SourceInput'
 import HistoryButton from '../../components/HistoryButton'
 import ItemHistory from './ItemHistory'
+import { itemReference } from '../../utils/reference'
+import { formatDate } from '../../utils/date'
 import { isDestroyed } from './item-status'
 
 interface ShowFormProps {
@@ -289,7 +291,7 @@ const StatusText = ({ record }: StatusTextProps): React.ReactElement | null => {
         : 'Pending'
     const dateText =
       record.destructionDate !== undefined && record.destructionDate !== null
-        ? record.destructionDate
+        ? formatDate(record.destructionDate)
         : 'Destruction'
     component = (
       <ActionLink
@@ -307,7 +309,7 @@ const StatusText = ({ record }: StatusTextProps): React.ReactElement | null => {
         : 'Pending'
     const dateText =
       record.dispatchedDate !== undefined && record.dispatchedDate !== null
-        ? record.dispatchedDate
+        ? formatDate(record.dispatchedDate)
         : 'Dispatch'
     component = (
       <ActionLink
@@ -370,11 +372,7 @@ const ItemShowActions = ({ record }: ItemShowProps): React.ReactElement => {
       <TopToolbarField<Item> source='itemNumber'>
         <FunctionField<RichItem>
           sx={SX}
-          render={() =>
-            `${
-              richItemRecord?.[0]?.vault ? richItemRecord?.[0]?.vault?.[0] : ''
-            }${richItemRecord?.[0]?.itemNumber}`
-          }
+          render={() => itemReference(richItemRecord?.[0])}
         />
       </TopToolbarField>
       <StatusText record={record} />

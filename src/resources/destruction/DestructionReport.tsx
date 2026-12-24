@@ -26,6 +26,7 @@ import ItemsReport from '../items/ItemsReport'
 import SourceField from '../../components/SourceField'
 import type React from 'react'
 import type { DestructionModal } from './DestructionShow'
+import { itemReference } from '../../utils/reference'
 import { useConfigData } from '../../utils/useConfigData'
 
 const ItemsCount = (): React.ReactElement => {
@@ -91,7 +92,11 @@ const ItemsListBox = (props: ItemsListBoxProps): React.ReactElement => {
         filter={{
           destruction: recordId
         }}>
-        <TextField<Item> source='itemNumber' />
+        <FunctionField<RichItem>
+          source='itemNumber'
+          label='Item number'
+          render={itemReference}
+        />
         <SourceField<Item>
           link='show'
           source='mediaType'

@@ -8,7 +8,7 @@
 1. Open **Destructions** and choose **Create**. Write something in **Remarks**
    that you will recognise, because you pick the destruction from a list next.
 2. Find the items in any list and tick them. Choose **Destroy**, pick your
-   destruction, and choose **Destroy** again.
+   destruction, and choose **Add**.
 
 Nothing has been destroyed. The items show `DEST (PENDING)` and are still in the
 vault, but nobody can lend or move them.

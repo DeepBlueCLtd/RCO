@@ -29,7 +29,7 @@ import SourceInput from '../../components/SourceInput'
 import * as constants from '../../constants'
 import CreatedByMeFilter from '../../components/CreatedByMeFilter'
 import { ItemAssetReport } from './ItemsReport'
-import { Box, Button, Modal } from '@mui/material'
+import { Box, Button, Modal, Typography } from '@mui/material'
 import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import FlexBox from '../../components/FlexBox'
@@ -57,7 +57,17 @@ import SourceField from '../../components/SourceField'
 import { useLocation } from 'react-router-dom'
 import useItemList from '../../hooks/useItemList'
 import { useConfigData } from '../../utils/useConfigData'
+import { batchReference, itemReference } from '../../utils/reference'
 import NullUndefinedFilter from '../../components/NullUndefinedFilter'
+
+/** Shown in place of the table, when a record holds no items. */
+export const NoItems = ({
+  children
+}: {
+  children: React.ReactNode
+}): React.ReactElement => (
+  <Typography sx={{ padding: '16px 0' }}>{children}</Typography>
+)
 
 const sort = (field = 'name'): SortPayload => ({ field, order: 'ASC' })
 
@@ -153,7 +163,7 @@ const getFilters = (
       key='batch'
       sort={sort('batchNumber')}
       reference={constants.R_BATCHES}
-      optionField='batchNumber'
+      inputProps={{ optionText: batchReference }}
     />,
     <SourceInput
       reference={constants.R_DEPARTMENT}
@@ -286,10 +296,13 @@ type ModalOpenType =
   | 'dispatch'
   | 'dispatchRemove'
 
+type BulkAction = ModalOpenType | 'loanReturn' | 'itemReturn'
+
 type PartialRecord<K extends keyof any, T> = Partial<Record<K, T>>
 
 interface BulkActionsProps {
-  buttons?: PartialRecord<ModalOpenType, boolean>
+  // false leaves out a button that could never be used on the page
+  buttons?: PartialRecord<BulkAction, boolean>
   preferenceKey?: string
 }
 
@@ -302,15 +315,10 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
     destroyRemove = false,
     dispatchRemove = false,
     destroy = true,
-    dispatch = true
-  } = buttons ?? {
-    destroy: true,
-    location: true,
-    loan: true,
-    destroyRemove: false,
-    dispatchRemove: false,
-    dispatch: true
-  }
+    dispatch = true,
+    loanReturn = true,
+    itemReturn = true
+  } = buttons ?? {}
 
   const { selectedIds } = useListContext<RichItem>()
   const isSelected = selectedIds.length > 0
@@ -410,17 +418,20 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
     }
     return (
       <>
-        <Button
-          disabled={!canReturn}
-          onClick={() => {
-            void oneAtATime(returnDispatchedItems)
-          }}
-          size='small'
-          variant='outlined'>
-          Return
-        </Button>
+        {itemReturn && (
+          <Button
+            disabled={!canReturn}
+            onClick={() => {
+              void oneAtATime(returnDispatchedItems)
+            }}
+            size='small'
+            variant='outlined'>
+            Return
+          </Button>
+        )}
         {canRemove && (
           <Button
+            disabled={!isSelected}
             onClick={() => {
               void oneAtATime(removeFromDispatch)
             }}
@@ -445,15 +456,15 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
   }
 
   const canBeLoaned =
-    !isDestruction && !isAnyDispatched && loan && !isAnyPendingDispatch
+    !isDestruction && !isAnyDispatched && !isAnyPendingDispatch
   const disableLoanItemsBulkActions = !(canBeLoaned && canWrite && isSelected)
 
   const normalWithWriteAccess = isItemNormal && canWrite && isSelected
   const { disableDispatch, disableDestroy, disableChangeLocation } = useMemo(
     () => ({
-      disableDispatch: !(normalWithWriteAccess && dispatch),
-      disableDestroy: !(normalWithWriteAccess && destroy),
-      disableChangeLocation: !(normalWithWriteAccess && location)
+      disableDispatch: !normalWithWriteAccess,
+      disableDestroy: !normalWithWriteAccess,
+      disableChangeLocation: !normalWithWriteAccess
     }),
     [normalWithWriteAccess]
   )
@@ -465,53 +476,60 @@ export const BulkActions = (props: BulkActionsProps): React.ReactElement => {
           display: 'flex',
           gap: 1
         }}>
-        <FlexBox>
-          <Button
-            disabled={disableDispatch}
-            onClick={handleOpen('dispatch')}
-            size='small'
-            variant='outlined'>
-            Dispatch
-          </Button>
-        </FlexBox>
-        <FlexBox>
-          <Button
-            disabled={disableDestroy}
-            startIcon={<DeleteSweepIcon />}
-            onClick={handleOpen('destroy')}
-            size='small'
-            variant='outlined'>
-            Destroy
-          </Button>
-        </FlexBox>
-        <FlexBox>
-          <Button
-            disabled={disableChangeLocation}
-            size='small'
-            variant='outlined'
-            onClick={handleOpen('location')}>
-            Change Location
-          </Button>
-        </FlexBox>
+        {dispatch && (
+          <FlexBox>
+            <Button
+              disabled={disableDispatch}
+              onClick={handleOpen('dispatch')}
+              size='small'
+              variant='outlined'>
+              Dispatch
+            </Button>
+          </FlexBox>
+        )}
+        {destroy && (
+          <FlexBox>
+            <Button
+              disabled={disableDestroy}
+              startIcon={<DeleteSweepIcon />}
+              onClick={handleOpen('destroy')}
+              size='small'
+              variant='outlined'>
+              Destroy
+            </Button>
+          </FlexBox>
+        )}
+        {location && (
+          <FlexBox>
+            <Button
+              disabled={disableChangeLocation}
+              size='small'
+              variant='outlined'
+              onClick={handleOpen('location')}>
+              Change Location
+            </Button>
+          </FlexBox>
+        )}
         <LoanItemsListBulkActionButtons
+          buttons={[
+            ...(loan ? (['loan'] as const) : []),
+            ...(loanReturn ? (['loanReturn'] as const) : [])
+          ]}
           disabled={disableLoanItemsBulkActions}
           noneLoaned={noneLoaned}
           allLoaned={allLoaned}
         />
-        {!isItemNormal && (
-          <>
-            {destroyRemove && canWrite ? (
-              <FlexBox>
-                <Button
-                  startIcon={<RestoreFromTrash />}
-                  onClick={handleOpen('destroyRemove')}
-                  size='small'
-                  variant='outlined'>
-                  Remove
-                </Button>
-              </FlexBox>
-            ) : null}
-          </>
+        {destroyRemove && canWrite && (
+          <FlexBox>
+            <Button
+              disabled={!isSelected}
+              startIcon={<RestoreFromTrash />}
+              onClick={handleOpen('destroyRemove')}
+              size='small'
+              variant='outlined'>
+              Remove
+            </Button>
+          </FlexBox>
         )}
         <ReturnButton />
 
@@ -563,6 +581,8 @@ interface ItemListType extends Omit<ListProps, 'children'> {
   datagridConfigurableProps?: DatagridConfigurableProps
   filtersShown?: string[]
   bulkActionButtons?: false | React.ReactElement
+  // columns that say nothing on this page, hidden until they are chosen
+  hiddenColumns?: string[]
 }
 
 export default function ItemList(
@@ -585,6 +605,7 @@ export default function ItemList(
     preferenceKey = `${constants.R_ITEMS}-items-datagrid-columns`,
     bulkActionButtons,
     filter,
+    hiddenColumns,
     ...rest
   } = props ?? {}
   const configData = useConfigData()
@@ -615,7 +636,12 @@ export default function ItemList(
         ? { disableSyncWithLocation: false }
         : { disableSyncWithLocation: true })}
       sx={sx}
-      actions={<ItemActions preferenceKey={preferenceKey} filter={filter} />}
+      actions={
+        <ItemActions
+          preferenceKey={preferenceKey}
+          filter={filter ?? options?.filter}
+        />
+      }
       resource={constants.R_RICH_ITEMS}
       filter={props?.filter ?? options?.filter}
       sort={options?.sort}
@@ -636,6 +662,7 @@ export default function ItemList(
         resource={resource}
         storeKey={storeKey}
         projectName={projectName}
+        hiddenColumns={hiddenColumns}
       />
     </List>
   )
@@ -647,6 +674,7 @@ interface Props {
   resource: string
   storeKey: string | false
   projectName?: string
+  hiddenColumns?: string[]
 }
 
 const ItemListData = ({
@@ -654,7 +682,8 @@ const ItemListData = ({
   bulkActionButtons,
   resource,
   storeKey,
-  projectName
+  projectName,
+  hiddenColumns = []
 }: Props): React.ReactElement => {
   const { onUnselectItems } = useListContext<RichItem>()
 
@@ -692,13 +721,14 @@ const ItemListData = ({
           bulkActionButtons ?? <BulkActions preferenceKey={preferenceKey} />
         }
         preferenceKey={preferenceKey}
-        omit={omitColumns}>
+        omit={[...omitColumns, ...hiddenColumns]}>
         <FunctionField<RichItem>
           label='Reference'
-          render={(record) => `${record.vault?.[0]}${record.itemNumber}`}
+          source='itemNumber'
+          render={itemReference}
         />
         <TextField<RichItem> source='id' />
-        <TextField<RichItem> source='createdAt' label='Created At' />
+        <DateField<RichItem> showTime source='createdAt' label='Created At' />
         <SourceField<RichItem>
           source='createdBy'
           sortBy='createdByName'
@@ -706,6 +736,9 @@ const ItemListData = ({
         />
         <FunctionField<RichItem>
           label='Location'
+          // a name for hiding it; it is made of several fields
+          source='location'
+          sortable={false}
           render={(record) => {
             if (record.loanedTo) {
               return users?.[record.loanedTo]?.name
@@ -763,9 +796,7 @@ const ItemListData = ({
           reference={constants.R_BATCHES}
           source='batch'
           sortBy='batchNumber'>
-          <FunctionField<Batch>
-            render={(record) => `${record.vault?.[0]}-${record.batchNumber}`}
-          />
+          <FunctionField<Batch> render={batchReference} />
         </ReferenceField>
         <SourceField<RichItem>
           link='show'

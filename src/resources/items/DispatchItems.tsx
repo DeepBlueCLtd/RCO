@@ -67,7 +67,8 @@ export default function DispatchItems(props: Props): React.ReactElement {
         }
       })
       .then(({ data }) => {
-        setDispatchId(String(data[0]?.id))
+        // staff choose, unless there is only one: the first may be wrong
+        if (data.length === 1) setDispatchId(String(data[0].id))
         setItems(data)
       })
       .catch(console.log)
@@ -99,26 +100,28 @@ export default function DispatchItems(props: Props): React.ReactElement {
       successCallback()
     }
   }
-  const label = 'Dispatches'
+  const label = 'Dispatch'
 
   if (typeof loading === 'boolean' && loading) return <></>
 
   return (
     <Box sx={style}>
-      <Typography variant='h6'>{ids.length} items added to Dispatch</Typography>
+      <Typography variant='h6'>
+        Add {ids.length} {ids.length === 1 ? 'item' : 'items'} to a dispatch
+      </Typography>
       <Box>
         {items.length === 0 ? (
           <Typography
             sx={{
               marginY: 3
             }}>
-            Please create the dispatch before dispatching items
+            There is no open dispatch. Create one first.
           </Typography>
         ) : (
           <FormControl sx={{ width: '100%', margin: '25px 0' }}>
             <InputLabel>{label}</InputLabel>
             <Select
-              value={String(dispatchId)}
+              value={String(dispatchId ?? '')}
               onChange={(event) => {
                 setDispatchId(event.target.value)
               }}
@@ -134,12 +137,12 @@ export default function DispatchItems(props: Props): React.ReactElement {
       </Box>
       <FlexBox>
         <Button
-          disabled={items.length === 0}
+          disabled={dispatchId === undefined}
           onClick={() => {
             void oneAtATime(onAddToDispatch)
           }}
           variant='contained'>
-          Dispatch
+          Add
         </Button>
         <Button onClick={onClose} variant='outlined'>
           Cancel

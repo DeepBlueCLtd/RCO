@@ -107,13 +107,21 @@ test.describe('text filters', () => {
   })
 
   test('Reference matches part of the reference', async ({ page }) => {
-    const { batchId, itemNumbers } = seedBatch(COUNT)
+    const { batchId, itemIds, itemNumbers } = seedBatch(COUNT)
     await openItems(page)
     await addFilter(page, 'Reference')
     await input(page, 'itemNumber__contains').fill(`-${batchId}/`)
     await expectCount(page, COUNT)
     await input(page, 'itemNumber__contains').fill(itemNumbers[2])
     await expectCount(page, 1)
+
+    // typed as the list shows it, with the letter of the vault
+    const itemNumber = `9${batchId}/2022/1`
+    setItem(itemIds[0], 'itemNumber', itemNumber)
+    await input(page, 'itemNumber__contains').fill(`V${itemNumber}`)
+    await expect(page.locator('tbody .RaDatagrid-row')).toContainText(
+      `V${itemNumber}`
+    )
   })
 })
 

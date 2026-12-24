@@ -85,7 +85,7 @@ export default function ProjectForm({ isEdit }: FormProps): React.ReactElement {
         <p style={helperTextStyles}>
           This is enduring if it is a placeholder for a task that is conducted
           repeatedly, and will not be re-created each time. If it is enduring it
-          should be give start/end dates covering a long period (such as
+          should be given start/end dates covering a long period (such as
           2020-2040).
         </p>
       </FlexBox>

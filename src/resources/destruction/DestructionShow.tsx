@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 import {
   Button,
   Show,
-  SimpleShowLayout,
   TextField,
   useRecordContext,
   useUpdate,
@@ -19,16 +18,21 @@ import {
   useRedirect,
   useRefresh
 } from 'react-admin'
-import { Box, Typography } from '@mui/material'
+import { Tooltip, Typography } from '@mui/material'
 import FlexBox from '../../components/FlexBox'
 import * as constants from '../../constants'
 import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
 import DestructionReport from './DestructionReport'
-import ItemList, { BulkActions } from '../items/ItemList'
+import ItemList, { BulkActions, NoItems } from '../items/ItemList'
 import { useParams } from 'react-router-dom'
 import useCanAccess from '../../hooks/useCanAccess'
 import Confirm from '../../components/Confirm'
 import useAudit from '../../hooks/useAudit'
+import DetailsTable from '../../components/DetailsTable'
+import RecordWithItems, {
+  DetailsPanel,
+  ItemsPanel
+} from '../../components/RecordWithItems'
 import HistoryButton from '../../components/HistoryButton'
 import { ConditionalDateField } from '../dispatch/DispatchList'
 import { getUser } from '../../providers/authProvider'
@@ -120,8 +124,9 @@ const Footer = (props: FooterProps): React.ReactElement => {
       DestructionCetificateAndDestoryCanAccessBy.includes(user.userRole) ? (
         <FlexBox
           sx={{
-            justifyContent: 'end',
-            padding: 2
+            flexWrap: 'wrap',
+            gap: '6px',
+            marginBottom: '20px'
           }}>
           <Button
             variant='outlined'
@@ -130,14 +135,23 @@ const Footer = (props: FooterProps): React.ReactElement => {
               handleOpen('report')
             }}
           />
-          <Button
-            variant='contained'
-            label='Destroy'
-            disabled={destroyed || !record.reportPrintedAt}
-            onClick={() => {
-              void handleDestroy()
-            }}
-          />
+          <Tooltip
+            title={
+              destroyed || record.reportPrintedAt
+                ? ''
+                : 'Print the destruction certificate first'
+            }>
+            <span>
+              <Button
+                variant='contained'
+                label='Destroy'
+                disabled={destroyed || !record.reportPrintedAt}
+                onClick={() => {
+                  void handleDestroy()
+                }}
+              />
+            </span>
+          </Tooltip>
         </FlexBox>
       ) : null}
       <Confirm
@@ -221,44 +235,50 @@ export default function DestructionShow(): React.ReactElement {
   }
 
   return (
-    <FlexBox
-      sx={{
-        maxWidth: '100vw'
-      }}>
-      <Box component='fieldset' style={{ width: '500px', padding: '0 15px' }}>
-        <legend>
-          <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-            Destruction
-          </Typography>
-        </legend>
-        <Box>
-          <DestructionReport
-            onPrint={saveReportPrinted}
-            open={open === 'report'}
-            handleOpen={handleOpen}
+    <RecordWithItems>
+      <DetailsPanel title='Destruction'>
+        <DestructionReport
+          onPrint={saveReportPrinted}
+          open={open === 'report'}
+          handleOpen={handleOpen}
+        />
+        <Show component={'div'} actions={<ShowActions />}>
+          <DetailsTable
+            rows={[
+              [
+                'Reference',
+                <TextField<Destruction>
+                  key='name'
+                  source='name'
+                  sx={{ fontWeight: 'bold' }}
+                />
+              ],
+              ['Status', <Finalised key='status' />],
+              [
+                'Finalised at',
+                <ConditionalDateField<Destruction>
+                  key='finalisedAt'
+                  label='Finalised at'
+                  source='finalisedAt'
+                  resource={constants.R_DESTRUCTION}
+                />
+              ],
+              ['Vault', <TextField<Destruction> key='vault' source='vault' />],
+              [
+                'Remarks',
+                <TextField<Destruction> key='remarks' source='remarks' />
+              ]
+            ]}
           />
-          <Show component={'div'} actions={<ShowActions />}>
-            <SimpleShowLayout>
-              <TextField<Destruction> source='name' label='Reference' />
-              <ConditionalDateField<Destruction>
-                label='Finalised at'
-                source='finalisedAt'
-                resource={constants.R_DESTRUCTION}
-              />
-              <Finalised />
-              <TextField<Destruction> source='remarks' />
-              <TextField<Destruction> source='vault' />
-            </SimpleShowLayout>
-            <Footer
-              handleOpen={handleOpen}
-              destroy={destroy}
-              canComplete={canComplete}
-            />
-          </Show>
-        </Box>
-      </Box>
+          <Footer
+            handleOpen={handleOpen}
+            destroy={destroy}
+            canComplete={canComplete}
+          />
+        </Show>
+      </DetailsPanel>
       {typeof id !== 'undefined' && <DestructionItemList id={id} />}
-    </FlexBox>
+    </RecordWithItems>
   )
 }
 
@@ -290,6 +310,8 @@ function DestructionItemList(
         dispatch: false,
         location: false,
         loan: false,
+        loanReturn: false,
+        itemReturn: false,
         destroyRemove: true
       }}
       preferenceKey={preferenceKey}
@@ -297,12 +319,7 @@ function DestructionItemList(
   )
 
   return (
-    <Box component='fieldset' style={{ padding: '0 15px', overflowX: 'auto' }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          {destroyed ? 'Items destroyed' : 'Items to be destroyed'}
-        </Typography>
-      </legend>
+    <ItemsPanel title={destroyed ? 'Items destroyed' : 'Items to be destroyed'}>
       <ItemList
         storeKey={`${constants.R_DESTRUCTION}-${id}-items-list`}
         filter={{ destruction: id }}
@@ -310,7 +327,14 @@ function DestructionItemList(
         bulkActionButtons={
           bulkActionButtons ?? <BulkActions preferenceKey={preferenceKey} />
         }
+        hiddenColumns={['location', 'destructionDate', 'dispatchedDate']}
+        empty={
+          <NoItems>
+            There are no items in this destruction. To add some, tick them in
+            Live Items and choose Destroy.
+          </NoItems>
+        }
       />
-    </Box>
+    </ItemsPanel>
   )
 }

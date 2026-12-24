@@ -11,6 +11,7 @@ import {
 import { type ReactElement, useEffect, useState } from 'react'
 import {
   type ListProps,
+  FunctionField,
   TextField,
   useDataProvider,
   useListContext,
@@ -24,6 +25,7 @@ import SourceField from './SourceField'
 import { DateTime } from 'luxon'
 import ReportSignature from './ReportSignature'
 import React from 'react'
+import { itemReference } from '../utils/reference'
 import { useConfigData } from '../utils/useConfigData'
 
 type ReferenceItemById = Record<number, IntegerReferenceItem>
@@ -230,7 +232,11 @@ export default function VaultLocationReport(props: Props): ReactElement {
                         items
                       </Typography>
                       <ItemsReport filter={filter} {...props}>
-                        <TextField<Item> source='itemNumber' />
+                        <FunctionField<RichItem>
+                          source='itemNumber'
+                          label='Item number'
+                          render={itemReference}
+                        />
                         <SourceField<Item>
                           link='show'
                           source='mediaType'

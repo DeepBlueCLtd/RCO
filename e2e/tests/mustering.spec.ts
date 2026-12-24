@@ -112,7 +112,7 @@ test('the location muster list has the items on each ticked shelf', async ({
 
   const list = section(page, `100% Muster List for ${prefix}-A`)
   await expect(list.locator('.RaDatagrid-tbody .column-itemNumber')).toHaveText(
-    itemNumbers.slice(0, 4)
+    itemNumbers.slice(0, 4).map((number) => `V${number}`)
   )
   await expect(list).toContainText(/, ?4 items/)
   await expect(list).toContainText(
@@ -137,7 +137,7 @@ test('the location muster list has the items on each ticked shelf', async ({
   const otherList = section(page, `100% Muster List for ${prefix}-B`)
   await expect(
     otherList.locator('.RaDatagrid-tbody .column-itemNumber')
-  ).toHaveText([itemNumbers[7]])
+  ).toHaveText([`V${itemNumbers[7]}`])
   await expect(otherList).toContainText('The 1 items listed above')
 
   await page.getByRole('button', { name: 'Print', exact: true }).click()

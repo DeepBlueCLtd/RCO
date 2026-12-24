@@ -35,9 +35,21 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
   as you scroll, so you can act on items ticked lower down (#1248).
 - On the user page, the View User panel is narrower, which gives the Loaned
   Items table more room (#1247).
+- The dispatch and destruction pages fit the window. Their details are in a
+  narrow panel at the top, with the buttons that finish the job (#1251).
+- The column headers and actions also stay in view on the dispatch, destruction,
+  user and batch pages, and in the lists of users and vault locations (#1251).
+- Batch and item references have the letter of the vault in front everywhere,
+  including on printed documents, such as V35/2026/1 (#1251).
+- When you add items to a dispatch or destruction, you choose which one, unless
+  only one is open. The button is now called Add (#1251).
+- Pages no longer show columns that are always empty or the same on every row,
+  or buttons that can't be used there. Columns brings a column back (#1251).
 
 ### Fixed
 
+- The Asset Report on Live Items leaves out items that have been destroyed or
+  dispatched, as the list does (#1251).
 - Overdue receipt notes no longer drop off the welcome page when there are many
   newer dispatches (#1232).
 - Items that a colleague has just loaned, dispatched or destroyed can't be taken

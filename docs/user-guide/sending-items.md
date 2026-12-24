@@ -10,7 +10,7 @@ and comes back signed. If it doesn't, you send a reminder, called a
    choose the address, and save. If the address isn't there,
    [add it](lists.md#addresses).
 2. Find the items in any list and tick them. Choose **Dispatch**, pick your
-   dispatch, and choose **Dispatch** again.
+   dispatch, and choose **Add**.
 
 The items are now reserved: they show `SENT (PENDING)`, and nobody can lend or
 move them. They have not been sent.

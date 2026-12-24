@@ -1,8 +1,9 @@
 import { Box, Typography } from '@mui/material'
 import type React from 'react'
-import { TextField, Show, SimpleShowLayout, DateField } from 'react-admin'
+import { Show, SimpleShowLayout, DateField, FunctionField } from 'react-admin'
 import SourceField from '../../components/SourceField'
 import * as constants from '../../constants'
+import { batchReference } from '../../utils/reference'
 import ItemsReport from '../items/ItemsReport'
 import { useConfigData } from '../../utils/useConfigData'
 
@@ -37,7 +38,11 @@ export default function BatchReport(props: Props): React.ReactElement {
           Batch details:
         </Typography>
         <SimpleShowLayout>
-          <TextField<Batch> source='batchNumber' />
+          <FunctionField<Batch>
+            source='batchNumber'
+            label='Batch number'
+            render={batchReference}
+          />
           <DateField<Batch> source='createdAt' />
           <SourceField<Batch>
             source='project'

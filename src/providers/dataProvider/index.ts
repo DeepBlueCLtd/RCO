@@ -154,9 +154,15 @@ export const dataProvider = (apiUrl: string): DataProvider => ({
           acc[modifiedKey] = value
         } else if (key === SEARCH_OPERATOR) {
           query._search =
-            resource === constants.R_RICH_ITEMS && typeof value === 'string'
+            [constants.R_RICH_ITEMS, constants.R_BATCHES].includes(resource) &&
+            typeof value === 'string'
               ? toItemSearch(value)
               : value
+        } else if (
+          key === 'itemNumber__contains' &&
+          typeof value === 'string'
+        ) {
+          acc[key] = toItemSearch(value)
         } else {
           acc[key] = value
         }

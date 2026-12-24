@@ -111,7 +111,7 @@ test.describe('adding and editing', () => {
     await expectAudit(page, item, [
       entry('CREATE', null, item),
       entry('MOVED', `Moved to ${location}`, item, shelf),
-      entry('MOVED', `E2E-${batchId}/1 added`, shelf, item)
+      entry('MOVED', `VE2E-${batchId}/1 added`, shelf, item)
     ])
   })
 
@@ -229,8 +229,8 @@ test.describe('adding and editing', () => {
           item,
           from
         ),
-        entry('MOVED', `${itemNumbers[0]} removed`, from, item),
-        entry('MOVED', `${itemNumbers[0]} added`, to, item)
+        entry('MOVED', `V${itemNumbers[0]} removed`, from, item),
+        entry('MOVED', `V${itemNumbers[0]} added`, to, item)
       ])
   })
 })
@@ -304,7 +304,7 @@ test.describe('dispatch', () => {
     await page
       .getByRole('option', { name: `E2E-audit-${batchId}-E2E`, exact: true })
       .click()
-    await doubleClick(dialogOf(page), 'Dispatch')
+    await doubleClick(dialogOf(page), 'Add')
 
     const detail = 'Item added to dispatch'
     const added = (item: Ref): AuditEntry[] => [
@@ -382,7 +382,7 @@ test.describe('destruction', () => {
     await press(page, 'Destroy')
     await dialogOf(page).locator('.MuiSelect-select').click()
     await page.getByRole('option', { name: new RegExp(`${name} `) }).click()
-    await doubleClick(dialogOf(page), 'Destroy')
+    await doubleClick(dialogOf(page), 'Add')
 
     const detail = 'Item added to destruction'
     const added = (item: Ref): AuditEntry[] => [

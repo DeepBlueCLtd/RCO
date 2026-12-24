@@ -1,4 +1,4 @@
-import { Box, Button } from '@mui/material'
+import { Box, Button, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import * as constants from '../../../constants'
@@ -99,6 +99,10 @@ export default function ChangeLocation(
 
   return (
     <Box sx={style}>
+      <Typography variant='h6'>
+        Change the location of {ids.length}{' '}
+        {ids.length === 1 ? 'item' : 'items'}
+      </Typography>
       <Form>
         <Controller
           control={control}

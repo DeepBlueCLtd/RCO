@@ -2,13 +2,15 @@ import React from 'react'
 import {
   Create,
   Edit,
+  FunctionField,
   ShowButton,
   TopToolbar,
   useRecordContext
 } from 'react-admin'
 import { Navigate } from 'react-router-dom'
 import ItemForm from './ItemForm'
-import TopToolbarField from '../../components/TopToolbarField'
+import ItemReference from '../../components/ItemReference'
+import TopToolbarField, { sx } from '../../components/TopToolbarField'
 import { R_ITEMS, R_RICH_ITEMS } from '../../constants'
 import * as constants from '../../constants'
 import { isDestroyed } from './item-status'
@@ -39,7 +41,12 @@ const ItemEdit = (): React.ReactElement => {
       resource={R_ITEMS}
       actions={
         <TopToolbar>
-          <TopToolbarField<Item> source='itemNumber' />
+          <TopToolbarField<Item> source='itemNumber'>
+            <FunctionField<Item>
+              sx={sx}
+              render={(record) => <ItemReference item={record} />}
+            />
+          </TopToolbarField>
           <ShowButton resource={R_RICH_ITEMS} />
         </TopToolbar>
       }>

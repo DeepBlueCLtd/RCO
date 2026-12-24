@@ -2,9 +2,11 @@ import type React from 'react'
 import { useState } from 'react'
 import {
   CreateButton,
+  DateField,
   List,
   TextField,
   TopToolbar,
+  useListContext,
   useRecordContext,
   SearchInput,
   FilterButton
@@ -54,9 +56,11 @@ export default function UserList(props: Props): React.ReactElement {
     setOpen(open)
   }
   const UserActions = (): React.ReactElement => {
+    const { selectedIds } = useListContext()
     return (
       <>
         <Button
+          disabled={selectedIds.length === 0}
           startIcon={<Article />}
           sx={{ lineHeight: '1.5' }}
           size='small'
@@ -78,7 +82,7 @@ export default function UserList(props: Props): React.ReactElement {
         bulkActionButtons={<UserActions />}>
         <TextField<_Users> source='username' label='Username' />
         <TextField<_Users> source='name' />
-        <TextField label='Departure' source='departedDate' />
+        <DateField label='Departure' source='departedDate' />
         <ChipField />
       </DatagridConfigurableWithShow>
       <UserMusterList<_Users> open={open} onClose={handleOpen(false)} />

@@ -7,6 +7,7 @@ import { CreateButton, FunctionField, useRedirect } from 'react-admin'
 import AppIcon from '../assets/rco_transparent.png'
 import { Box } from '@mui/material'
 import useCanAccess from '../hooks/useCanAccess'
+import { batchReference } from '../utils/reference'
 import { useConfigData } from '../utils/useConfigData'
 import PendingReceiptNotes from '../components/PendingReceiptNotes'
 import { getUser } from '../providers/authProvider'
@@ -41,12 +42,7 @@ const styles = {
 } as const
 
 const BatchComponent = (): React.ReactElement => {
-  return (
-    <FunctionField<Batch>
-      sortable={false}
-      render={(record) => `${record.vault?.[0]}${record.batchNumber}`}
-    />
-  )
+  return <FunctionField<Batch> sortable={false} render={batchReference} />
 }
 
 export default function Welcome(): React.ReactElement {
