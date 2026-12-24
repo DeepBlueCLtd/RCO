@@ -8,15 +8,12 @@ import {
 import React, { useEffect, useState } from 'react'
 import FlexBox from '../../components/FlexBox'
 import { Box } from '@mui/system'
-import ItemList, { BulkActions } from '../items/ItemList'
+import ItemList, { BulkActions, NoItems } from '../items/ItemList'
 import {
-  DatagridConfigurable,
-  type DatagridConfigurableProps,
   EditButton,
   Loading,
   Show,
   SimpleForm,
-  TextField,
   TextInput,
   TopToolbar,
   useGetList,
@@ -25,7 +22,6 @@ import {
   useNotify,
   DateInput,
   useDataProvider,
-  FunctionField,
   LoadingIndicator
 } from 'react-admin'
 import {
@@ -40,7 +36,7 @@ import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
 import useCanAccess from '../../hooks/useCanAccess'
 import * as constants from '../../constants'
 import { useNavigate, useParams } from 'react-router-dom'
-import SourceField from '../../components/SourceField'
+import { ItemsPanel } from '../../components/RecordWithItems'
 import HistoryButton from '../../components/HistoryButton'
 import {
   checkIfDateHasPassed,
@@ -436,7 +432,7 @@ const UserShowComp = ({
               ) : parseInt(userRoleId) === 3 ? (
                 'RCO Power User'
               ) : (
-                'User have no role'
+                'User has no role'
               )}
             </Typography>
 
@@ -469,45 +465,26 @@ const UserShowComp = ({
             </Button>
           </SimpleForm>
         </Box>
-        {/* takes the rest of the width; a table too wide for it scrolls here,
-            not the whole page */}
-        <Box
-          component='fieldset'
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            margin: 0,
-            padding: '0 15px',
-            // width 0: the table's own width must not widen the page
-            '& .RaDatagrid-tableWrapper': {
-              overflowX: 'auto',
-              width: 0,
-              minWidth: '100%'
-            },
-            // the buttons for ticked items scroll too, if they don't fit
-            '& .RaBulkActionsToolbar-toolbar': {
-              overflowX: 'auto',
-              justifyContent: 'flex-start'
-            },
-            '& .RaBulkActionsToolbar-topToolbar': {
-              flex: '0 0 auto',
-              '& .MuiBox-root': { width: 'auto' },
-              '& .MuiButton-root': { whiteSpace: 'nowrap' }
-            }
-          }}>
-          <legend>
-            <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-              {loanedHistory}
-            </Typography>
-          </legend>
+        <ItemsPanel title={loanedHistory}>
           <ItemList
             storeKey={`${constants.R_USERS}-${id}-items-list`}
-            filter={{ loanedTo: record?.id }}>
-            <ItemListDataTable
-              preferenceKey={`datagrid-${constants.R_USERS}-${id}-items-list`}
-            />
-          </ItemList>
-        </Box>
+            preferenceKey={`datagrid-${constants.R_USERS}-${id}-items-list`}
+            filter={{ loanedTo: record?.id }}
+            hiddenColumns={['location', 'destructionDate', 'dispatchedDate']}
+            bulkActionButtons={
+              <BulkActions
+                buttons={{
+                  dispatch: false,
+                  destroy: false,
+                  location: false,
+                  loan: false,
+                  itemReturn: false
+                }}
+              />
+            }
+            empty={<NoItems>This user has no items on loan.</NoItems>}
+          />
+        </ItemsPanel>
       </FlexBox>
 
       <Modal open={departOpen} onClose={handleDepartClose}>
@@ -594,34 +571,5 @@ export default function UserShow(): React.ReactElement {
         handleEditPasswordClose={handleEditPasswordClose}
       />
     </Show>
-  )
-}
-
-function ItemListDataTable(
-  props: DatagridConfigurableProps
-): React.ReactElement {
-  return (
-    <DatagridConfigurable
-      bulkActionButtons={<BulkActions />}
-      rowClick='show'
-      omit={props?.omit}
-      preferenceKey={props.preferenceKey}
-      {...props}>
-      <FunctionField<RichItem>
-        label='Reference'
-        render={(record) => `${record.vault?.[0]}${record.itemNumber}`}
-      />
-      <SourceField<Item>
-        link='show'
-        source='mediaType'
-        reference={constants.R_MEDIA_TYPE}
-        label='Media type'
-      />
-      <SourceField<Item>
-        source='protectiveMarking'
-        reference='protectiveMarking'
-      />
-      <TextField<Item> source='remarks' />
-    </DatagridConfigurable>
   )
 }

@@ -25,6 +25,7 @@ import SourceField from '../../components/SourceField'
 import SourceInput from '../../components/SourceInput'
 import StyledTopToolbar from '../../components/StyledTopToolbar'
 import { useLocation } from 'react-router-dom'
+import { batchReference, itemReference } from '../../utils/reference'
 import { useConfigData } from '../../utils/useConfigData'
 
 interface Props {
@@ -115,8 +116,7 @@ export const BatchName = ({ id }: AuditProps): React.ReactElement => {
   })
   return (
     <Link to={`/${constants.R_BATCHES}/${id}/show`}>
-      {batch?.[0]?.vault ? batch?.[0]?.vault?.[0] : ''}
-      {batch?.[0]?.batchNumber}
+      {batchReference(batch?.[0])}
     </Link>
   )
 }
@@ -131,8 +131,7 @@ export const ItemName = ({ id }: AuditProps): React.ReactElement => {
   )
   return (
     <Link to={`/${constants.R_RICH_ITEMS}/${id}/show`}>
-      {richItemRecord?.[0]?.vault ? richItemRecord?.[0]?.vault?.[0] : ''}
-      {richItemRecord?.[0]?.itemNumber}
+      {itemReference(richItemRecord?.[0])}
     </Link>
   )
 }

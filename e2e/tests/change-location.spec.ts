@@ -125,14 +125,14 @@ test('a user moves the ticked items to another location, and the move is audited
           user,
           resource: 'vaultLocation',
           dataId: to.id,
-          activityDetail: `${itemNumbers[i]} added`,
+          activityDetail: `V${itemNumbers[i]} added`,
           ...subject
         },
         {
           user,
           resource: 'vaultLocation',
           dataId: from.id,
-          activityDetail: `${itemNumbers[i]} removed`,
+          activityDetail: `V${itemNumbers[i]} removed`,
           ...subject
         }
       ])
@@ -193,8 +193,8 @@ test('items ticked on different pages of the list are all audited', async ({
       .toEqual([
         `Moved to ${to.name}`,
         `Removed from ${from.name}`,
-        `${itemNumbers[i]} added`,
-        `${itemNumbers[i]} removed`
+        `V${itemNumbers[i]} added`,
+        `V${itemNumbers[i]} removed`
       ])
   }
 })

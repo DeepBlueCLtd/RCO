@@ -69,7 +69,8 @@ export default function DestroyItems(props: Props): React.ReactElement {
         }
       })
       .then(({ data }) => {
-        setDestructionId(String(data[0]?.id))
+        // staff choose, unless there is only one: the first may be wrong
+        if (data.length === 1) setDestructionId(String(data[0].id))
         setItems(data)
       })
       .catch(console.log)
@@ -101,14 +102,14 @@ export default function DestroyItems(props: Props): React.ReactElement {
       }
     }
   }
-  const label = 'Destructions'
+  const label = 'Destruction'
 
   if (typeof loading === 'boolean' && loading) return <></>
 
   return (
     <Box sx={style}>
       <Typography variant='h6'>
-        {ids.length} items added to Destruction
+        Add {ids.length} {ids.length === 1 ? 'item' : 'items'} to a destruction
       </Typography>
       <Box>
         {items.length === 0 ? (
@@ -116,13 +117,13 @@ export default function DestroyItems(props: Props): React.ReactElement {
             sx={{
               marginY: 3
             }}>
-            Please create the destruction before destroying items
+            There is no open destruction. Create one first.
           </Typography>
         ) : (
           <FormControl sx={{ width: '100%', margin: '25px 0' }}>
             <InputLabel>{label}</InputLabel>
             <Select
-              value={String(destructionId)}
+              value={String(destructionId ?? '')}
               onChange={(event) => {
                 setDestructionId(event.target.value)
               }}
@@ -138,12 +139,12 @@ export default function DestroyItems(props: Props): React.ReactElement {
       </Box>
       <FlexBox>
         <Button
-          disabled={items.length === 0}
+          disabled={destructionId === undefined}
           onClick={() => {
             void oneAtATime(onAddToDestroy)
           }}
           variant='contained'>
-          Destroy
+          Add
         </Button>
         <Button onClick={onClose} variant='outlined'>
           Cancel

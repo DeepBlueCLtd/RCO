@@ -9,6 +9,7 @@ import {
   SearchInput,
   TextField,
   TopToolbar,
+  useListContext,
   useRedirect
 } from 'react-admin'
 import FlexBox from '../../components/FlexBox'
@@ -52,10 +53,12 @@ export default function VaultLocationList(): React.ReactElement {
   }
 
   const BulkActions = (): React.ReactElement => {
+    const { selectedIds } = useListContext()
     return (
       <>
         <FlexBox>
           <Button
+            disabled={selectedIds.length === 0}
             startIcon={<Article />}
             sx={{ lineHeight: '1.5' }}
             size='small'
@@ -68,6 +71,7 @@ export default function VaultLocationList(): React.ReactElement {
   }
   return (
     <List
+      perPage={25}
       actions={<ListActions hasWriteAccess={hasWriteAccess} />}
       filters={filters}
       filterDefaultValues={{ active: true }}>

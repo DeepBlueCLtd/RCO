@@ -99,15 +99,21 @@ test('an item that a colleague has just loaned cannot be taken', async ({
     if (action === 'Loan') {
       await dialog.getByLabel('Holder').fill(USERS.other.username)
       await page.getByRole('option', { name: USERS.other.username }).click()
+    } else {
+      await dialog.locator('.MuiSelect-select').click()
+      await page.getByRole('option').first().click()
     }
-    const confirm = dialog.getByRole('button', { name: action, exact: true })
+    const confirm = dialog.getByRole('button', {
+      name: action === 'Loan' ? 'Loan' : 'Add',
+      exact: true
+    })
     await expect(confirm).toBeEnabled()
 
     // a colleague loans one of them to somebody else
     loan(userId('user'))
     await confirm.click()
     await expect(errorMessage(page)).toHaveText(
-      `Nothing was changed. Now on loan, or in a dispatch or destruction: ${itemNumbers[1]}`
+      `Nothing was changed. Now on loan, or in a dispatch or destruction: V${itemNumbers[1]}`
     )
     await expect(dialog).toHaveCount(0)
     expect(items(), action).toEqual([

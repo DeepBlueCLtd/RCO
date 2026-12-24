@@ -62,7 +62,7 @@ test('a power user creates a destruction, adds items, prints the certificate and
   const dialog = page.locator('.MuiModal-root')
   await dialog.locator('.MuiSelect-select').click()
   await page.getByRole('option', { name: new RegExp(remarks) }).click()
-  await dialog.getByRole('button', { name: 'Destroy' }).click()
+  await dialog.getByRole('button', { name: 'Add' }).click()
   await expect
     .poll(() => itemDestruction(itemIds).map((i) => i.destruction))
     .toEqual([destructionId, destructionId])
@@ -71,8 +71,8 @@ test('a power user creates a destruction, adds items, prints the certificate and
   await page.goto(destructionUrl)
   await page.getByRole('button', { name: 'Destruction Certificate' }).click()
   const certificate = page.locator('.printable')
-  await expect(certificate).toContainText(itemNumbers[0])
-  await expect(certificate).toContainText(itemNumbers[1])
+  await expect(certificate).toContainText(`V${itemNumbers[0]}`)
+  await expect(certificate).toContainText(`V${itemNumbers[1]}`)
   await certificate.getByRole('button', { name: 'Print' }).click()
   await expect
     .poll(() => destructionRow(destructionId).reportPrintedAt)

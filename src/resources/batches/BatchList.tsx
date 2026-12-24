@@ -13,6 +13,7 @@ import {
   useGetList,
   type SortPayload,
   type SelectColumnsButtonProps,
+  DateField,
   FunctionField
 } from 'react-admin'
 import CreatedByMeFilter from '../../components/CreatedByMeFilter'
@@ -22,6 +23,7 @@ import SourceField from '../../components/SourceField'
 import SourceInput from '../../components/SourceInput'
 import * as constants from '../../constants'
 import useCanAccess from '../../hooks/useCanAccess'
+import { batchReference } from '../../utils/reference'
 import { useConfigData } from '../../utils/useConfigData'
 import StyledTopToolbar from '../../components/StyledTopToolbar'
 
@@ -179,7 +181,7 @@ export default function BatchList(): React.ReactElement {
         <TextField<Batch> source='id' />
         <FunctionField<Batch>
           label='Reference'
-          render={(record) => `${record.vault?.[0]}${record?.batchNumber}`}
+          render={batchReference}
           sortBy='batchNumber'
         />
         <SourceField<Batch>
@@ -218,7 +220,7 @@ export default function BatchList(): React.ReactElement {
         />
         <TextField<Batch> source='remarks' />
         <TextField<Batch> source='receiptNotes' />
-        <TextField<Batch> source='createdAt' label='Created At' />
+        <DateField<Batch> showTime source='createdAt' label='Created At' />
         <SourceField<Batch>
           source='createdBy'
           sortBy='createdBy.name'

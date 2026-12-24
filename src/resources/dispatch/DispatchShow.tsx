@@ -1,9 +1,12 @@
 import {
   Button,
   Count,
+  DateField,
   EditButton,
+  FunctionField,
   Show,
   TopToolbar,
+  TextField,
   type UpdateParams,
   useGetOne,
   useNotify,
@@ -16,19 +19,22 @@ import {
 } from 'react-admin'
 import useCanAccess from '../../hooks/useCanAccess'
 import * as constants from '../../constants'
-import TopToolbarField from '../../components/TopToolbarField'
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import FlexBox from '../../components/FlexBox'
-import { Box } from '@mui/system'
 import { Typography, Tooltip } from '@mui/material'
-import DispatchForm from './DispatchForm'
 import { nowDate } from '../../providers/dataProvider/dataprovider-utils'
 import Confirm from '../../components/Confirm'
-import ItemList, { BulkActions } from '../items/ItemList'
+import ItemList, { BulkActions, NoItems } from '../items/ItemList'
 import useAudit from '../../hooks/useAudit'
 import DispatchReport from './DispatchReport'
 import HastenerReport from './HastenerReport'
+import DetailsTable from '../../components/DetailsTable'
+import RecordWithItems, {
+  DetailsPanel,
+  ItemsPanel
+} from '../../components/RecordWithItems'
+import SourceField from '../../components/SourceField'
 import HistoryButton from '../../components/HistoryButton'
 import { getUser } from '../../providers/authProvider'
 import { executeDispatch, type UpdateManyFunction } from './dispatch-operations'
@@ -52,9 +58,8 @@ const ShowActions = (props: ShowActionsProps): React.ReactElement => {
 
   return (
     <>
-      <TopToolbar>
-        <FlexBox>
-          <TopToolbarField<Dispatch> source='name' />
+      <TopToolbar sx={{ paddingTop: 0 }}>
+        <FlexBox sx={{ columnGap: 0 }}>
           {hasAccess(constants.R_DISPATCH, { write: true }) && !dispatched && (
             <EditButton />
           )}
@@ -139,7 +144,8 @@ const Footer = (props: FooterProps): React.ReactElement => {
           }}>
           <FlexBox
             sx={{
-              justifyContent: 'space-around'
+              flexWrap: 'wrap',
+              gap: '6px'
             }}>
             <Button
               variant='outlined'
@@ -160,20 +166,26 @@ const Footer = (props: FooterProps): React.ReactElement => {
                 />
               )
             ) : (
-              <Button
-                variant='contained'
-                label='Dispatch'
-                disabled={!record.reportPrintedAt}
-                onClick={() => {
-                  void handleDispatch()
-                }}
-              />
+              <Tooltip
+                title={record.reportPrintedAt ? '' : 'Print the receipt first'}>
+                <span>
+                  <Button
+                    variant='contained'
+                    label='Dispatch'
+                    disabled={!record.reportPrintedAt}
+                    onClick={() => {
+                      void handleDispatch()
+                    }}
+                  />
+                </span>
+              </Tooltip>
             )}
           </FlexBox>
           {dispatched && !receiptReceived && (
             <FlexBox
               sx={{
-                justifyContent: 'space-around'
+                flexWrap: 'wrap',
+                gap: '6px'
               }}>
               <Tooltip title='Last Hastener Sent Date is updated automatically when hastener is printed'>
                 <span>
@@ -283,53 +295,106 @@ export default function DispatchShow(): React.ReactElement {
   }
 
   return (
-    <FlexBox
-      sx={{
-        alignItems: 'flex-start'
-      }}>
-      <Box component='fieldset' style={{ width: '500px', padding: '0 15px' }}>
-        <legend>
-          <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-            Dispatch
-          </Typography>
-        </legend>
-        <Box>
-          <DispatchReport
-            onPrint={saveReportPrinted}
-            open={open === 'dispatch'}
-            handleOpen={handleOpen}
-          />
-          <HastenerReport
-            open={open === 'hastener'}
-            handleOpen={handleOpen}
-            onPrint={() => {
-              saveHastenerPrintedCallback().catch(console.error)
-            }}
-          />
-          <Show
-            actions={
-              <ShowActions
-                showEdit={
-                  record?.dispatchedAt === null ||
-                  record?.dispatchedAt === undefined ||
-                  record?.dispatchedAt === 'null'
-                }
-              />
-            }
-            component={'div'}>
-            <DispatchForm show />
-            <Footer
-              handleOpen={handleOpen}
-              dispatch={dispatch}
-              canComplete={canComplete}
+    <RecordWithItems>
+      <DetailsPanel title='Dispatch'>
+        <DispatchReport
+          onPrint={saveReportPrinted}
+          open={open === 'dispatch'}
+          handleOpen={handleOpen}
+        />
+        <HastenerReport
+          open={open === 'hastener'}
+          handleOpen={handleOpen}
+          onPrint={() => {
+            saveHastenerPrintedCallback().catch(console.error)
+          }}
+        />
+        <Show
+          actions={
+            <ShowActions
+              showEdit={
+                record?.dispatchedAt === null ||
+                record?.dispatchedAt === undefined ||
+                record?.dispatchedAt === 'null'
+              }
             />
-          </Show>
-        </Box>
-      </Box>
+          }
+          component={'div'}>
+          <Details />
+          <Footer
+            handleOpen={handleOpen}
+            dispatch={dispatch}
+            canComplete={canComplete}
+          />
+        </Show>
+      </DetailsPanel>
       {typeof id !== 'undefined' && <DispatchedItemList id={id} />}
-    </FlexBox>
+    </RecordWithItems>
   )
 }
+
+const DispatchDate = ({
+  source
+}: {
+  source: keyof Dispatch
+}): React.ReactElement => (
+  <FunctionField<Dispatch>
+    render={(record) =>
+      record[source] && record[source] !== 'null' ? (
+        <DateField<Dispatch> source={source} />
+      ) : (
+        ''
+      )
+    }
+  />
+)
+
+const Details = (): React.ReactElement => (
+  <DetailsTable
+    rows={[
+      [
+        'Reference',
+        <TextField<Dispatch>
+          key='name'
+          source='name'
+          sx={{ fontWeight: 'bold' }}
+        />
+      ],
+      ['To name', <TextField<Dispatch> key='toName' source='toName' />],
+      [
+        'To address',
+        <SourceField<Dispatch>
+          key='toAddress'
+          source='toAddress'
+          reference={constants.R_ADDRESSES}
+          sourceField='fullAddress'
+          link='show'
+        />
+      ],
+      ['Vault', <TextField<Dispatch> key='vault' source='vault' />],
+      ['Created at', <DispatchDate key='createdAt' source='createdAt' />],
+      [
+        'Created by',
+        <SourceField<Dispatch>
+          key='createdBy'
+          source='createdBy'
+          reference={constants.R_USERS}
+          link={false}
+        />
+      ],
+      ['Dispatched at', <DispatchDate key='sent' source='dispatchedAt' />],
+      [
+        'Last hastener',
+        <DispatchDate key='hastener' source='lastHastenerSent' />
+      ],
+      [
+        'Receipt received',
+        <DispatchDate key='receipt' source='receiptReceived' />
+      ],
+      ['Remarks', <TextField<Dispatch> key='remarks' source='remarks' />]
+    ]}
+  />
+)
 
 interface DispatchedItemListProps {
   id: string
@@ -361,6 +426,8 @@ function DispatchedItemList(
         destroy: false,
         location: false,
         loan: false,
+        loanReturn: false,
+        itemReturn: false,
         dispatchRemove: true,
         dispatch: false
       }}
@@ -371,12 +438,7 @@ function DispatchedItemList(
   const title = dispatched ? 'Dispatched items' : 'Items for dispatch'
 
   return (
-    <Box component='fieldset' style={{ padding: '0 15px', overflowX: 'auto' }}>
-      <legend>
-        <Typography variant='h5' align='center' sx={{ fontWeight: '600' }}>
-          {title}
-        </Typography>
-      </legend>
+    <ItemsPanel title={title}>
       {dispatched ? (
         <Typography variant='caption' align='center' sx={{ fontWeight: '600' }}>
           Items not shown for completed dispatch.
@@ -392,8 +454,15 @@ function DispatchedItemList(
             bulkActionButtons ?? <BulkActions preferenceKey={preferenceKey} />
           }
           filtersShown={['q', 'batch', 'mediaType']}
+          hiddenColumns={['location', 'destructionDate', 'dispatchedDate']}
+          empty={
+            <NoItems>
+              There are no items in this dispatch. To add some, tick them in
+              Live Items and choose Dispatch.
+            </NoItems>
+          }
         />
       )}
-    </Box>
+    </ItemsPanel>
   )
 }

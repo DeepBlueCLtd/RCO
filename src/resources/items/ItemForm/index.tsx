@@ -1,4 +1,3 @@
-import { Save } from '@mui/icons-material'
 import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import * as yup from 'yup'
@@ -12,10 +11,11 @@ import {
   useRedirect
 } from 'react-admin'
 import { useLocation, useParams } from 'react-router-dom'
+import { batchReference } from '../../../utils/reference'
 import { isNumber } from '../../../utils/number'
 import CoreForm from './CoreForm'
 import ItemFormToolbar from './ItemFormToolbar'
-import { Box, InputAdornment, TextField, Typography } from '@mui/material'
+import { Box, TextField, Typography } from '@mui/material'
 import dayjs from 'dayjs'
 import { DateTime } from 'luxon'
 
@@ -122,25 +122,11 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
     <Box>
       {batch != null && (
         <TextField
-          disabled
+          size='small'
           sx={{ margin: '16px' }}
-          defaultValue={batch?.batchNumber}
-          slotProps={{
-            input: {
-              sx: {
-                padding: '13px',
-                '& input': {
-                  padding: 0,
-                  lineHeight: 1
-                }
-              },
-              endAdornment: (
-                <InputAdornment position='end'>
-                  <Save />
-                </InputAdornment>
-              )
-            }
-          }}
+          label='Batch'
+          defaultValue={batchReference(batch)}
+          slotProps={{ htmlInput: { readOnly: true } }}
         />
       )}
       <Typography

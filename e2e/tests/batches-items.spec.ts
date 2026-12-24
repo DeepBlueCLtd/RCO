@@ -45,7 +45,7 @@ test('a power user creates a batch and adds items to it', async ({ page }) => {
     await page.getByLabel('Consec/Sheets').fill(sheets)
     await page.getByRole('button', { name: /Save \/ New/ }).click()
     await expect(
-      page.getByText(`Item ${batch.batchNumber}/${index + 1} has been saved`)
+      page.getByText(`Item V${batch.batchNumber}/${index + 1} has been saved`)
     ).toBeVisible()
     await expect.poll(itemNumbers).toHaveLength(index + 1)
   }

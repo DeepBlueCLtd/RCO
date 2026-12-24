@@ -127,6 +127,6 @@ test('two people adding items to a batch get different numbers', async ({
   })
   await page.getByRole('button', { name: /Save \/ New/ }).click()
   await expect(
-    page.getByText(`Item E2E-${batchId}/2 has been saved`)
+    page.getByText(`Item VE2E-${batchId}/2 has been saved`)
   ).toBeVisible()
 })

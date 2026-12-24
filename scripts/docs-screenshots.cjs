@@ -81,7 +81,7 @@ const run = async () => {
   const dialog = page.locator('.MuiModal-root')
   await dialog.locator('.MuiSelect-select').click()
   await page.getByRole('option', { name: /Example Recipient/ }).click()
-  await button('Dispatch', dialog).click()
+  await button('Add', dialog).click()
   await settle()
   await go(`/dispatch/${dispatchId}/show`)
   await shoot('dispatch')

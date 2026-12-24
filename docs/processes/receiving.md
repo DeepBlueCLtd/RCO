@@ -34,8 +34,9 @@ adding a batch, with the enduring ones in a group of their own.
 ## Batches
 
 A batch needs a year of receipt and a vault. When it is saved, VAL gives it the
-next number for that year, such as `35/2026`. Lists show the first letter of
-the vault in front: `V35/2026`.
+next number for that year, such as `35/2026`. Users see it with the first
+letter of the vault in front, on every page and document: `V35/2026`. Only the
+number is stored; `src/utils/reference.ts` adds the letter.
 
 A batch keeps its number if its year is corrected later, because its items and
 their labels carry it. That number is not given to another batch.
