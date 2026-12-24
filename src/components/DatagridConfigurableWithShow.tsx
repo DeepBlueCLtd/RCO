@@ -58,13 +58,14 @@ export default function DatagridConfigurableWithShow(
     // the actions and the column headers stay in view while the rows scroll
     '& div:has(> .RaBulkActionsToolbar-toolbar)': {
       position: 'sticky',
-      top: 'var(--app-bar-height)',
+      // below the filters, on a list that keeps them in view (FiltersInView)
+      top: 'calc(var(--app-bar-height) + var(--filters-height, 0px))',
       zIndex: 3,
       backgroundColor: 'background.paper'
     },
     '& .RaDatagrid-headerCell': {
       // or as set by a panel that scrolls the table itself
-      top: `var(--items-header-top, calc(var(--app-bar-height) + ${
+      top: `var(--items-header-top, calc(var(--app-bar-height) + var(--filters-height, 0px) + ${
         hasBulkActions ? '48px' : '0px'
       }))`
     },

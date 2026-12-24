@@ -174,3 +174,69 @@ test('the report on Live Items leaves out items that have been destroyed', async
   await expect(report).toContainText(`V${itemNumbers[1]}`)
   await expect(report).not.toContainText(itemNumbers[0])
 })
+
+for (const { name, url } of [
+  { name: 'Live Items', url: '/#/richItem' },
+  { name: 'All Items', url: '/#/allItems' }
+]) {
+  test(`${name} keeps the search and filters in view`, async ({ page }) => {
+    const { batchId, itemNumbers } = seedBatch(COUNT)
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto(url)
+    const search = page.getByPlaceholder('Search')
+    const lastRow = page.locator('tbody .RaDatagrid-row').last()
+    const reference = page.getByRole('columnheader', { name: 'Reference' })
+    const scrollY = async (): Promise<number> =>
+      await page.evaluate(() => window.scrollY)
+    const bottomOf = async (locator: Locator): Promise<number> => {
+      const box = await locator.boundingBox()
+      return (box?.y ?? 0) + (box?.height ?? 0)
+    }
+
+    await search.fill(`E2E-${batchId}/`)
+    await expect(page.getByText(`1-${COUNT} of ${COUNT}`)).toBeVisible()
+    await lastRow.scrollIntoViewIfNeeded()
+    await expect.poll(scrollY).toBeGreaterThan(0)
+    await inView(search)
+    await inView(button(page, 'Add filter'))
+    await inView(reference)
+    // in order down the page, not on top of each other
+    const searchBottom = await bottomOf(search)
+    const loan = button(page, 'Loan')
+    expect(await bottomOf(loan)).toBeGreaterThan(searchBottom)
+    expect(await bottomOf(reference)).toBeGreaterThan(await bottomOf(loan))
+
+    // a new filter is shown, though it may be on a line that would be hidden
+    const addFilter = async (key: string): Promise<void> => {
+      await button(page, 'Add filter').click()
+      await page.locator(`[role="menu"] [data-key="${key}"]`).click()
+      await page.keyboard.press('Escape')
+    }
+    await addFilter('date_range')
+    await expect.poll(scrollY).toBe(0)
+    await addFilter('remarks__contains')
+    const remarks = page.getByRole('textbox', { name: 'Remarks' })
+    await inView(remarks)
+
+    // only the first line of filters stays, and the table covers the others
+    await lastRow.scrollIntoViewIfNeeded()
+    await expect.poll(scrollY).toBeGreaterThan(0)
+    await inView(search)
+    await inView(reference)
+    await expect(remarks).not.toBeInViewport()
+    // until one of them is reached with the keyboard
+    await search.focus()
+    await remarks.focus()
+    await expect.poll(scrollY).toBe(0)
+    await inView(remarks)
+
+    // changing the search goes back to the top of the results
+    await lastRow.scrollIntoViewIfNeeded()
+    await expect.poll(scrollY).toBeGreaterThan(0)
+    await search.fill(`E2E-${batchId}/1`)
+    await expect.poll(scrollY).toBe(0)
+    await expect(
+      page.getByRole('row').filter({ hasText: itemNumbers[0] }).first()
+    ).toBeVisible()
+  })
+}
