@@ -22,6 +22,7 @@ import { Typography } from '@mui/material'
 import useCanAccess from '../../hooks/useCanAccess'
 import BatchForm from './BatchForm'
 import StyledTopToolbar from '../../components/StyledTopToolbar'
+import { batchReference } from '../../utils/reference'
 import HistoryButton from '../../components/HistoryButton'
 
 export interface ShowActionProps {
@@ -36,10 +37,7 @@ const ShowActions = (): React.ReactElement => {
   return (
     <TopToolbar sx={{ alignItems: 'center' }}>
       <TopToolbarField<Batch> source='batchNumber'>
-        <FunctionField<Batch>
-          sx={sx}
-          render={(record) => `${record.vault?.[0]}${record.batchNumber}`}
-        />
+        <FunctionField<Batch> sx={sx} render={batchReference} />
       </TopToolbarField>
       {hasAccess(constants.R_BATCHES, { write: true }) && <EditButton />}
       <HistoryButton
@@ -92,11 +90,14 @@ export interface HistoryProps {
 
 export default function BatchShow(): React.ReactElement {
   const { id } = useParams()
-  const pageTitle = 'Batch Show'
+  const pageTitle = 'View Batch'
   const preferenceKey = `datagrid-${constants.R_BATCHES}-${id}-items-list`
 
   return (
-    <Show actions={<ShowActions />}>
+    <Show
+      actions={<ShowActions />}
+      // clipping would stop the item table's headers staying in view
+      sx={{ '& .RaShow-card': { overflow: 'visible' } }}>
       <Typography
         variant='h5'
         sx={{
@@ -114,6 +115,7 @@ export default function BatchShow(): React.ReactElement {
             actions={<ItemActions preferenceKey={preferenceKey} />}
             bulkActionButtons={<BulkActions preferenceKey={preferenceKey} />}
             preferenceKey={preferenceKey}
+            hiddenColumns={['platform', 'project']}
             disableSyncWithLocation
           />
         </TabbedShowLayout.Tab>

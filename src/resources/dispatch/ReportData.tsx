@@ -7,6 +7,7 @@ import * as constants from '../../constants'
 import { useParams } from 'react-router-dom'
 import { Box } from '@mui/system'
 import FlexBox from '../../components/FlexBox'
+import { itemReference } from '../../utils/reference'
 import { useConfigData } from '../../utils/useConfigData'
 
 const DispatchDetail = (): React.ReactElement => {
@@ -116,7 +117,11 @@ const ItemListBox = (): React.ReactElement => {
         filter={{
           dispatchJob: id
         }}>
-        <TextField<Item> source='itemNumber' />
+        <FunctionField<RichItem>
+          source='itemNumber'
+          label='Item number'
+          render={itemReference}
+        />
         <SourceField<Item>
           link='show'
           source='mediaType'

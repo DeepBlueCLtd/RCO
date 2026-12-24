@@ -209,6 +209,16 @@ for (const list of ['richItem', 'allItems']) {
     await expect.poll(async () => await top(actions)).toBe(0)
     await expect.poll(async () => await top(headers)).toBe(48)
 
+    // let the scrolling finish: the one below would merge with the rest of it
+    let last = -1
+    await expect
+      .poll(async () => {
+        const before = last
+        last = await page.evaluate(() => window.scrollY)
+        return last - before
+      })
+      .toBe(0)
+
     // scrolling up brings it back, and they move below it
     await page.mouse.wheel(0, -150)
     await expect.poll(async () => await top(actions)).toBe(48)

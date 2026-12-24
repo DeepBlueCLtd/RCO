@@ -6,6 +6,7 @@ import {
   TextField
 } from 'react-admin'
 import { useParams } from 'react-router-dom'
+import { ItemName } from '../audit/AuditList'
 import SourceField from '../../components/SourceField'
 import * as constants from '../../constants'
 import FieldSet from '../../components/FieldSet'
@@ -34,12 +35,11 @@ export default function ItemHistory(): React.ReactElement {
           <FunctionField<Audit>
             label='Subject'
             render={(record) => {
-              return (
+              return record.subjectResource === constants.R_ITEMS ? (
+                <ItemName id={record.subjectId} />
+              ) : (
                 <SourceField<Audit>
                   source='subjectId'
-                  {...(record.subjectResource === constants.R_ITEMS
-                    ? { sourceField: 'itemNumber' }
-                    : null)}
                   reference={record.subjectResource ?? null}
                   link='show'
                 />

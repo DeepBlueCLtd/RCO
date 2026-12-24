@@ -63,7 +63,7 @@ export default function DispatchForm(props: Props): React.ReactElement {
 
   const showForm = typeof show !== 'undefined' && show
   const pageTitle = edit
-    ? 'Edit Distpatch'
+    ? 'Edit Dispatch'
     : show
     ? 'View Dispatch'
     : 'Add new Dispatch'

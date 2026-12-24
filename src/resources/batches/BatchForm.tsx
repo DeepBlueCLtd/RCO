@@ -140,7 +140,11 @@ const BatchForm = (
     }
   }, [])
 
-  const pageTitle = isEdit !== undefined ? 'Edit Batch' : 'Add new Batch'
+  const pageTitle = isShow
+    ? 'Details'
+    : isEdit !== undefined
+    ? 'Edit Batch'
+    : 'Add new Batch'
 
   if (enduringProjects === undefined || nonEnduringProjects === undefined)
     return null

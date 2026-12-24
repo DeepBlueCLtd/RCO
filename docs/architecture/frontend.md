@@ -40,6 +40,14 @@ user has no permission for (`protectedRoutes`).
   destroyed. Changes are saved to the `item` table.
 - **Reference data**, such as media types and departments, shares one set of
   generic pages, `src/resources/reference-data/`.
+- **Pages with a table of items**: dispatches, destructions and users put a
+  narrow panel beside the table, with `src/components/RecordWithItems.tsx`. The
+  table scrolls in its own box, so its headers and buttons stay in view. On the
+  other lists, `DatagridConfigurableWithShow.tsx` makes them stick below the app
+  bar as the page scrolls. `hiddenColumns` and the `buttons` of `BulkActions`
+  leave out what a page has no use for.
+- **References** are always shown with the letter of the vault in front. Use
+  `src/utils/reference.ts`, not `batchNumber` or `itemNumber`.
 - **Welcome**, `src/pages/Welcome.tsx`, is the dashboard: recent batches, items
   on loan and pending receipt notes, in three columns. The columns wrap when the
   window is narrower than about 1,280 pixels with the menu open.

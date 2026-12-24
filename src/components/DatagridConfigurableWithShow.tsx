@@ -40,6 +40,7 @@ const PreviewButton = ({
 
 interface Props {
   resource: ResourceTypes
+  // taken off the props that react-admin's datagrid gets
   storeKey?: string | false
 }
 
@@ -47,13 +48,11 @@ export default function DatagridConfigurableWithShow(
   props: DatagridConfigurableProps & Props
 ): React.ReactElement {
   // rows don't navigate (the preview button does), as before react-admin 5
-  const { children, resource, storeKey = '', rowClick = false, ...rest } = props
+  const { children, resource, storeKey, rowClick = false, ...rest } = props
 
   const { selectedIds } = useListContext()
 
   const hasBulkActions = rest.bulkActionButtons !== false
-
-  const itemsStoreKeys = ['filtered-item-list', 'items-items-list']
 
   const styles = {
     // the actions and the column headers stay in view while the rows scroll
@@ -64,7 +63,10 @@ export default function DatagridConfigurableWithShow(
       backgroundColor: 'background.paper'
     },
     '& .RaDatagrid-headerCell': {
-      top: `calc(var(--app-bar-height) + ${hasBulkActions ? '48px' : '0px'})`
+      // or as set by a panel that scrolls the table itself
+      top: `var(--items-header-top, calc(var(--app-bar-height) + ${
+        hasBulkActions ? '48px' : '0px'
+      }))`
     },
     '& div .RaBulkActionsToolbar-toolbar,.RaBulkActionsToolbar-collapsed': {
       minHeight: '48px',
@@ -80,16 +82,13 @@ export default function DatagridConfigurableWithShow(
       }
     }
   }
-  const isItemsList = itemsStoreKeys.includes(storeKey as string)
 
-  const datagrid = (
-    <DatagridConfigurable
-      sx={isItemsList ? styles : null}
-      rowClick={rowClick}
-      {...rest}>
-      <PreviewButton resource={resource} />
-      {children}
-    </DatagridConfigurable>
+  return (
+    <BelowAppBar>
+      <DatagridConfigurable sx={styles} rowClick={rowClick} {...rest}>
+        <PreviewButton resource={resource} />
+        {children}
+      </DatagridConfigurable>
+    </BelowAppBar>
   )
-  return isItemsList ? <BelowAppBar>{datagrid}</BelowAppBar> : datagrid
 }

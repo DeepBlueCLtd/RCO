@@ -1,4 +1,5 @@
 import { useDataProvider, useNotify, useRefresh } from 'react-admin'
+import { getItemReferences } from '../utils/reference'
 import * as constants from '../constants'
 
 /** On loan, or in a dispatch or destruction (pending or completed) */
@@ -28,7 +29,8 @@ export default function useCheckAvailable(): (
     const taken = data.filter(isTaken)
     if (taken.length === 0) return true
 
-    const names = taken.slice(0, 5).map(({ itemNumber }) => itemNumber)
+    const named = taken.slice(0, 5)
+    const names = Object.values(await getItemReferences(dataProvider, named))
     if (taken.length > names.length) names.push('others')
     notify(
       `Nothing was changed. Now on loan, or in a dispatch or destruction: ${names.join(

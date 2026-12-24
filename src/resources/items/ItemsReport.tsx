@@ -10,6 +10,7 @@ import {
 import React, { Fragment, useEffect, useMemo, useState } from 'react'
 import {
   Datagrid,
+  FunctionField,
   List,
   TextField,
   useDataProvider,
@@ -23,6 +24,7 @@ import { DateTime } from 'luxon'
 import { Download } from '@mui/icons-material'
 import Printable from '../../components/Printable'
 import FlexBox from '../../components/FlexBox'
+import { batchReference, itemReference } from '../../utils/reference'
 import { useConfigData } from '../../utils/useConfigData'
 // More would take the browser too long to draw
 const MAX_ITEMS = 1000
@@ -44,6 +46,8 @@ type FieldType = Field & {
 type RefFieldType = Field & {
   source: string
   resource: string
+  // for a value made of more than one field
+  render?: (record: any) => string
 }
 
 interface FieldWithReferenceProps {
@@ -86,7 +90,7 @@ const FieldWithReference = (
   props: FieldWithReferenceProps
 ): React.ReactElement => {
   const {
-    field: { source, label, resource, name }
+    field: { source, label, resource, name, render }
   } = props
 
   const dataProvider = useDataProvider()
@@ -97,7 +101,7 @@ const FieldWithReference = (
     dataProvider
       .getOne(resource, { id })
       .then(({ data }) => {
-        setValue(data[source])
+        setValue(render?.(data) ?? data[source])
       })
       .catch(console.log)
   }, [id])
@@ -151,7 +155,11 @@ export default function ItemsReport(
           children
         ) : (
           <>
-            <TextField<Item> source='itemNumber' label='Item Number' />
+            <FunctionField<RichItem>
+              source='itemNumber'
+              label='Item Number'
+              render={itemReference}
+            />
             <SourceField<Item>
               link='show'
               source='mediaType'
@@ -238,6 +246,7 @@ export function ItemAssetReport(props: Props): React.ReactElement {
       name: 'batch',
       resource: constants.R_BATCHES,
       source: 'batchNumber',
+      render: batchReference,
       label: 'Batch'
     },
     {
@@ -262,6 +271,7 @@ export function ItemAssetReport(props: Props): React.ReactElement {
     return Object.entries(filters).map(
       (entry: [string, any]): React.ReactElement => {
         const [key, value] = entry
+        if (value === null) return <Fragment key={key}></Fragment>
 
         const referenceField = referenceFields.find(
           (field: RefFieldType) => field.name === key
@@ -313,7 +323,7 @@ export function ItemAssetReport(props: Props): React.ReactElement {
                 field={{ label: 'User', type: 'text', name: '' }}
                 value={data?.fullName ?? ''}
               />
-              {Object.keys(filters).length !== 0 && (
+              {Object.values(filters).some((value) => value !== null) && (
                 <>
                   <Typography sx={{ display: 'block', fontWeight: 700 }}>
                     Filters
@@ -333,7 +343,11 @@ export function ItemAssetReport(props: Props): React.ReactElement {
             </CardContent>
           </Card>
           <ItemsReport filter={filters} {...props}>
-            <TextField<Item> source='itemNumber' label='Item Number' />
+            <FunctionField<RichItem>
+              source='itemNumber'
+              label='Item Number'
+              render={itemReference}
+            />
             <SourceField<Item>
               link='show'
               source='mediaType'

@@ -7,6 +7,7 @@ import {
   extendLifeCycle
 } from '../dataprovider-utils'
 import { AuditType } from '../../../utils/activity-types'
+import { withVaultLetter } from '../../../utils/reference'
 import { auditMoves } from '../../../utils/location-audit'
 import { R_BATCHES, R_ITEMS, SAVE_EVENT } from '../../../constants'
 import type { CreateParams, ResourceCallback, UpdateParams } from 'react-admin'
@@ -79,7 +80,7 @@ const lifeCycles = (
       securityRelated: null,
       activityDetail: null
     })
-    emitter.emit(SAVE_EVENT, itemNumber)
+    emitter.emit(SAVE_EVENT, withVaultLetter(batchObj.vault, itemNumber))
     return { data: { ...record.data, ...withItemRef.data } }
   }
 })

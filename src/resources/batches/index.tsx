@@ -10,6 +10,7 @@ import {
   useRedirect
 } from 'react-admin'
 import BatchForm from './BatchForm'
+import { batchReference } from '../../utils/reference'
 import * as constants from '../../constants'
 
 const BatchList = React.lazy(async () => await import('./BatchList'))
@@ -35,7 +36,7 @@ const Actions = (): React.ReactElement => {
       <Show sx={{ marginRight: 'auto' }} actions={false}>
         <FunctionField<Batch>
           source='batchNumber'
-          render={(record) => record?.batchNumber}
+          render={batchReference}
           sx={(theme: Theme) => ({
             width: '150px',
             fontWeight: 'bold',

@@ -127,7 +127,7 @@ for (const job of JOBS) {
       await colleague
         .getByRole('option', { name: new RegExp(`E2E/${batchId}/`) })
         .click()
-      await dialog.getByRole('button', { name: job.complete }).click()
+      await dialog.getByRole('button', { name: 'Add' }).click()
       // wait for the last of its requests before closing the page
       await expect
         .poll(() =>

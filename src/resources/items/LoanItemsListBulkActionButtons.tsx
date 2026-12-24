@@ -33,7 +33,7 @@ const style = {
   top: '50%',
   left: '50%',
   transform: 'translate(-50%, -50%)',
-  width: 800,
+  width: 400,
   bgcolor: 'background.paper',
   border: '2px solid #000',
   boxShadow: 24,
@@ -83,9 +83,16 @@ const schema = yup.object({
   holder: yup.number().required()
 })
 
-const ToolBar = (): React.ReactElement => (
-  <Toolbar>
+const ToolBar = ({
+  onCancel
+}: {
+  onCancel: () => void
+}): React.ReactElement => (
+  <Toolbar sx={{ gap: 2 }}>
     <SaveButton label='Loan' />
+    <Button variant='outlined' onClick={onCancel}>
+      Cancel
+    </Button>
   </Toolbar>
 )
 
@@ -98,7 +105,9 @@ function LoanItemsToUser(props: LoanItemsModalProps): React.ReactElement {
   const refresh = useRefresh()
   const checkAvailable = useCheckAvailable()
 
-  const label = `Loan ${items.length} items to`
+  const label = `Loan ${items.length} ${
+    items.length === 1 ? 'item' : 'items'
+  } to`
 
   const handleSubmit = async (values: FormState): Promise<void> => {
     try {
@@ -125,7 +134,7 @@ function LoanItemsToUser(props: LoanItemsModalProps): React.ReactElement {
       <Create resource={constants.R_LOANS}>
         <SimpleForm
           onSubmit={handleSubmit as any}
-          toolbar={<ToolBar />}
+          toolbar={<ToolBar onCancel={onClose} />}
           resolver={yupResolver(schema)}>
           <SourceInput
             source='holder'
@@ -163,7 +172,9 @@ function LoanItemsReturn(props: LoanItemsModalProps): React.ReactElement {
 
     const names: string | undefined = [...new Set(userNames)]?.join(', ')
     return {
-      label: `Return ${items.length} items from: ${names}`,
+      label: `Return ${items.length} ${
+        items.length === 1 ? 'item' : 'items'
+      } from: ${names}`,
       selectedItems
     }
   }, [items, usersById])
@@ -238,34 +249,36 @@ export default function LoanItemsListBulkActionButtons(
 
   const { disableLoanItem, disableReturnItem } = useMemo(
     () => ({
-      disableLoanItem: !(!disabled && buttons.includes('loan') && noneLoaned),
-      disableReturnItem: !(
-        !disabled &&
-        buttons.includes('loanReturn') &&
-        allLoaned
-      )
+      disableLoanItem: disabled || !noneLoaned,
+      disableReturnItem: disabled || !allLoaned
     }),
     [noneLoaned, disabled, allLoaned]
   )
 
+  if (buttons.length === 0) return <></>
+
   return (
-    <FlexBox>
-      <Button
-        disabled={disableLoanItem}
-        variant='outlined'
-        size='small'
-        color='primary'
-        onClick={handleClick('loan')}>
-        Loan
-      </Button>
-      <Button
-        disabled={disableReturnItem}
-        variant='outlined'
-        size='small'
-        color='primary'
-        onClick={handleClick('loanReturn')}>
-        Loan return
-      </Button>
+    <FlexBox sx={{ width: 'auto' }}>
+      {buttons.includes('loan') && (
+        <Button
+          disabled={disableLoanItem}
+          variant='outlined'
+          size='small'
+          color='primary'
+          onClick={handleClick('loan')}>
+          Loan
+        </Button>
+      )}
+      {buttons.includes('loanReturn') && (
+        <Button
+          disabled={disableReturnItem}
+          variant='outlined'
+          size='small'
+          color='primary'
+          onClick={handleClick('loanReturn')}>
+          Loan return
+        </Button>
+      )}
       <Modal open={Boolean(buttonType)} onClose={handleClick('')}>
         <Box sx={style}>
           {buttonType === 'loan' && (
