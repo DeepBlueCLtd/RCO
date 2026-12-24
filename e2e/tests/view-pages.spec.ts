@@ -7,7 +7,6 @@ import {
   querySql,
   runSql,
   seedBatch,
-  seedDispatch,
   selectItems
 } from '../helpers'
 
@@ -18,65 +17,9 @@ const panel = (page: Page, title: string): ReturnType<Page['locator']> =>
     has: page.locator('legend').getByText(title, { exact: true })
   })
 
-const send = (itemId: number, dispatchId: number): void => {
-  runSql(
-    `INSERT INTO audit (user, resource, dataId, activityType, dateTime, label,
-       activityDetail, securityRelated, subjectId, subjectResource)
-     VALUES (1, 'item', ?, 'SENT', ?, 'SENT', 'Dispatch Sent', 0, ?, 'dispatch')`,
-    itemId,
-    new Date().toISOString(),
-    dispatchId
-  )
-}
-
 test.beforeEach(async ({ page }) => {
   await login(page, USERS.power.username)
   await expectWelcome(page)
-})
-
-test('a sent dispatch lists what was sent, even what came back', async ({
-  page
-}) => {
-  const { itemIds, itemNumbers, batchId } = seedBatch(3)
-  const now = new Date().toISOString()
-  const id = seedDispatch(`E2E-sent-${batchId}`)
-  runSql('UPDATE dispatch SET dispatchedAt = ? WHERE id = ?', now, id)
-  // the first is still away, the second came back, the third never went
-  send(itemIds[0], id)
-  send(itemIds[1], id)
-  runSql(
-    'UPDATE item SET dispatchJob = ?, dispatchedDate = ? WHERE id = ?',
-    id,
-    now,
-    itemIds[0]
-  )
-  await page.goto(`/#/dispatch/${id}/show`)
-  const items = panel(page, 'Dispatched items')
-  await expect(
-    items.getByRole('row').filter({ hasText: itemNumbers[0] })
-  ).toContainText('SENT')
-  await expect(items.getByText(`V${itemNumbers[1]}`)).toBeVisible()
-  await expect(items.getByText('1-2 of 2')).toBeVisible()
-  await expect(items.getByText('has no list')).toHaveCount(0)
-})
-
-test('a sent dispatch that the audit log has no items for says so', async ({
-  page
-}) => {
-  const { itemIds, itemNumbers, batchId } = seedBatch(1)
-  const now = new Date().toISOString()
-  const id = seedDispatch(`E2E-old-${batchId}`)
-  runSql('UPDATE dispatch SET dispatchedAt = ? WHERE id = ?', now, id)
-  runSql(
-    'UPDATE item SET dispatchJob = ?, dispatchedDate = ? WHERE id = ?',
-    id,
-    now,
-    itemIds[0]
-  )
-  await page.goto(`/#/dispatch/${id}/show`)
-  const items = panel(page, 'Dispatched items')
-  await expect(items.getByText('has no list of what was sent')).toBeVisible()
-  await expect(items.getByText(`V${itemNumbers[0]}`)).toBeVisible()
 })
 
 test('an item links to its batch, projekt, platform and shelf', async ({

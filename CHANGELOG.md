@@ -19,8 +19,6 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
   and filters accept commas (#1214, #1215).
 - The audit log can be filtered to changes to addresses (#1241).
 - This page, in the user menu (#1243).
-- A dispatch that has been sent lists its items, including any that have come
-  back since (#844).
 - The page of a vault location or platform lists its live items, and the page of
   a project lists its batches (#1253).
 - An item's page links to its batch, project, platform and vault location

@@ -49,8 +49,6 @@ has signed for, the longest wait first. One turns red after four weeks.
 
 ![A dispatch that has been sent](images/dispatch-sent.png)
 
-The page of a dispatch lists the items it was sent with, and where each is now.
-
 VAL records the date when you print it, and the four weeks start again. So print
 a hastener only when you are going to send it. You can send as many as it takes.
 

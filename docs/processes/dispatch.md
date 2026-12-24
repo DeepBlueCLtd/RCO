@@ -53,12 +53,9 @@ sent.
 ## When a dispatched item comes back
 
 Find it in **All Items**, tick it and choose **Return**. It is back in the
-vault, at its old location. This also clears its link to the dispatch. So the
-page of a dispatch that has been sent takes its list of items from the `SENT`
-entries of the [audit trail](audit.md), and an item that came back is still on
-it, with the place where it is now. If there are no such entries, as for an old
-dispatch, the page lists the items that still have the link, and says that
-returned ones are missing ([`SentItems.tsx`][sent]).
+vault, at its old location. This also clears its link to the dispatch, so once
+a dispatch has been sent its page no longer lists the items. The
+[audit trail](audit.md) still has them: look for the dispatch's `SENT` entries.
 
 ## What is recorded
 
@@ -94,4 +91,3 @@ returned ones are missing ([`SentItems.tsx`][sent]).
 [pending]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/components/PendingReceiptNotes.tsx
 [hastener]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/HastenerReport.tsx
 [test]: https://github.com/DeepBlueCLtd/RCO/blob/main/e2e/tests/dispatch.spec.ts
-[sent]: https://github.com/DeepBlueCLtd/RCO/blob/main/src/resources/dispatch/SentItems.tsx
