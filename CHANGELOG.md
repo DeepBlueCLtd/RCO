@@ -35,6 +35,8 @@ of DeepBlueCLtd on GitHub. You need a computer with internet access for that.
   as you scroll, so you can act on items ticked lower down (#1248).
 - On the user page, the View User panel is narrower, which gives the Loaned
   Items table more room (#1247).
+- The form for adding or editing an item is more compact, and its save buttons
+  stay in view. The Consec/Sheets notes are now on the right (#1250).
 - The dispatch and destruction pages fit the window. Their details are in a
   narrow panel at the top, with the buttons that finish the job (#1251).
 - The column headers and actions also stay in view on the dispatch, destruction,

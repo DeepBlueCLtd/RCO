@@ -13,6 +13,7 @@ import {
 import { useLocation, useParams } from 'react-router-dom'
 import { batchReference } from '../../../utils/reference'
 import { isNumber } from '../../../utils/number'
+import FlexBox from '../../../components/FlexBox'
 import CoreForm from './CoreForm'
 import ItemFormToolbar from './ItemFormToolbar'
 import { Box, TextField, Typography } from '@mui/material'
@@ -118,25 +119,30 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
   }
 
   const pageTitle = isEdit !== undefined ? 'Edit Item' : 'Add new Item'
-  return (
-    <Box>
+  const heading = (
+    <FlexBox sx={{ justifyContent: 'space-between', marginBottom: '8px' }}>
+      <Typography
+        variant='h5'
+        sx={{
+          fontWeight: 'bold',
+          whiteSpace: 'nowrap'
+        }}>
+        <constants.ICON_ITEM /> {pageTitle}
+      </Typography>
       {batch != null && (
         <TextField
           size='small'
-          sx={{ margin: '16px' }}
+          sx={{ margin: 0 }}
           label='Batch'
           defaultValue={batchReference(batch)}
           slotProps={{ htmlInput: { readOnly: true } }}
         />
       )}
-      <Typography
-        variant='h5'
-        sx={{
-          fontWeight: 'bold',
-          padding: '0 15px'
-        }}>
-        <constants.ICON_ITEM /> {pageTitle}
-      </Typography>
+    </FlexBox>
+  )
+
+  return (
+    <Box>
       <SimpleForm
         resource={constants.R_ITEMS}
         warnWhenUnsavedChanges
@@ -154,6 +160,7 @@ export default function ItemForm({ isEdit }: FormProps): React.ReactElement {
           />
         }>
         <CoreForm
+          heading={heading}
           isEdit={isEdit}
           isRemarksOpen={openRemarks}
           itemId={itemId}

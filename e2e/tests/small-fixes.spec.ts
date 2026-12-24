@@ -195,3 +195,44 @@ test('the Active Platforms filter includes platforms of older batches', async ({
     page.getByRole('row').filter({ hasText: platform })
   ).toBeVisible()
 })
+
+test('the Consec/Sheets guidance does not push the item form down', async ({
+  page
+}) => {
+  const { batchId } = seedBatch(0)
+  await page.goto(`/#/richItem/create?batch=${batchId}`)
+  const card = page
+    .locator('.MuiCard-root')
+    .filter({ hasText: 'Consec/Sheets should contain' })
+    .last()
+  const sheets = page.getByLabel('Consec/Sheets')
+  const protection = page.getByRole('combobox', { name: 'Protective marking' })
+  await expect(protection).toBeVisible()
+  await expect(async () => {
+    const guidance = await card.boundingBox()
+    const field = await sheets.boundingBox()
+    const next = await protection.boundingBox()
+    if (guidance === null || field === null || next === null)
+      throw new Error('The form is not ready')
+    expect(guidance.x).toBeGreaterThan(field.x + field.width)
+    expect(guidance.y).toBeLessThan(field.y)
+    expect(next.y - (field.y + field.height)).toBeLessThan(150)
+  }).toPass()
+})
+
+test('the item form keeps its save buttons in view', async ({ page }) => {
+  const { batchId, itemIds } = seedBatch(1)
+  const save = page.getByRole('button', { name: /^Save/ }).first()
+  const remarks = page.getByLabel('Remarks', { exact: true })
+  for (const path of [`create?batch=${batchId}`, `${itemIds[0]}`]) {
+    // the whole form fits
+    await page.setViewportSize({ width: 1560, height: 784 })
+    await page.goto(`/#/richItem/${path}`)
+    await expect(remarks).toBeInViewport({ ratio: 1 })
+    await expect(save).toBeInViewport({ ratio: 1 })
+    // the form is taller than the window
+    await page.setViewportSize({ width: 1280, height: 500 })
+    await expect(remarks).not.toBeInViewport()
+    await expect(save).toBeInViewport({ ratio: 1 })
+  }
+})

@@ -8,7 +8,7 @@ import {
 import FlexBox from '../../../components/FlexBox'
 import { useFormContext } from 'react-hook-form'
 import { useEffect, useRef, useState } from 'react'
-import { Card, CardContent, Typography } from '@mui/material'
+import { Box, Card, CardContent, Typography } from '@mui/material'
 import SourceField from '../../../components/SourceField'
 import { R_BATCHES } from '../../../constants'
 import { ConditionalReferenceInput } from '../../batches/BatchForm'
@@ -17,8 +17,34 @@ import * as constants from '../../../constants'
 import { emitter } from './ItemFormToolbar'
 
 const sx = { width: '100%' }
+const columnSx = { flex: 1, minWidth: 0 }
+
+const ConsecGuidance = (): React.ReactElement => (
+  <Card>
+    <CardContent
+      sx={{ padding: '12px !important', '& ul': { margin: '8px 0 0' } }}>
+      Consec/Sheets should contain one of the following:
+      <ul>
+        <li>
+          The Consec/Serial reference (<strong>125/2022</strong> or similar) for
+          mag media, when provided.
+        </li>
+        <li>
+          The acronym <strong>LEP</strong> if a list of effective pages is
+          present
+        </li>
+        <li>
+          The count of effective sheets (<strong>12</strong>), for printed
+          materials without an LEP
+        </li>
+        <li>Blank, otherwise</li>
+      </ul>
+    </CardContent>
+  </Card>
+)
 
 interface Props {
+  heading: React.ReactNode
   batch?: Batch['id']
   disabled?: boolean
   itemId?: Item['id']
@@ -28,7 +54,8 @@ interface Props {
 }
 
 const CoreForm = (props: Props): React.ReactElement => {
-  const { batch, disabled, itemId, setItemId, isRemarksOpen, isEdit } = props
+  const { heading, batch, disabled, itemId, setItemId, isRemarksOpen, isEdit } =
+    props
   const formContext = useFormContext()
   const {
     setValue,
@@ -108,46 +135,32 @@ const CoreForm = (props: Props): React.ReactElement => {
 
   return (
     <>
-      <AutocompleteInput
-        TextFieldProps={{ ref: mediaTypeRef }}
-        disabled={disabled}
-        source='mediaType'
-        choices={mediaTypes}
-        sx={sx}
-      />
+      {/* the guidance sits beside the first fields, so that it doesn't push
+          the rest of the form down */}
       <FlexBox
         sx={{
           alignItems: 'flex-start'
         }}>
-        <TextInput
-          multiline
-          disabled={disabled}
-          label='Consec/Sheets'
-          source='consecSheets'
-          sx={sx}
-        />
-        <Card sx={{ ...sx, margin: '8px 0 20px' }}>
-          {!(disabled === true) && (
-            <CardContent sx={{ padding: '12px !important' }}>
-              Consec/Sheets should contain one of the following:
-              <ul>
-                <li>
-                  The Consec/Serial reference (<strong>125/2022</strong> or
-                  similiar) for mag media, when provided.
-                </li>
-                <li>
-                  The acronym <strong>LEP</strong> if a list of effective pages
-                  is present
-                </li>
-                <li>
-                  The count of effective sheets (<strong>12</strong>), for
-                  printed materials without an LEP
-                </li>
-                <li>Blank, otherwise</li>
-              </ul>
-            </CardContent>
-          )}
-        </Card>
+        <Box sx={columnSx}>
+          {heading}
+          <AutocompleteInput
+            TextFieldProps={{ ref: mediaTypeRef }}
+            disabled={disabled}
+            source='mediaType'
+            choices={mediaTypes}
+            sx={sx}
+          />
+          <TextInput
+            multiline
+            disabled={disabled}
+            label='Consec/Sheets'
+            source='consecSheets'
+            sx={sx}
+          />
+        </Box>
+        <Box sx={{ ...columnSx, alignSelf: 'flex-end' }}>
+          {!(disabled === true) && <ConsecGuidance />}
+        </Box>
       </FlexBox>
       <ProtectionBlockInputs<ItemCode, ItemCave, ItemHandling>
         isRemarksOpen={isRemarksOpen}
@@ -162,7 +175,7 @@ const CoreForm = (props: Props): React.ReactElement => {
         }}
         resource={constants.R_ITEMS}
       />
-      <FlexBox>
+      <FlexBox sx={{ alignItems: 'flex-start' }}>
         <DateTimeInput
           sx={sx}
           disabled={disabled}
@@ -184,8 +197,6 @@ const CoreForm = (props: Props): React.ReactElement => {
             handleKeyUp(e, 'endDate')
           }}
         />
-      </FlexBox>
-      <FlexBox>
         <ConditionalReferenceInput
           source='vaultLocation'
           reference={constants.R_VAULT_LOCATION}

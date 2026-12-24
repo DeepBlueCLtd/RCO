@@ -26,6 +26,13 @@ enum ItemFormSaveType {
   CLONE = 'CLONE'
 }
 
+// keeps the buttons in view when the form is taller than the window
+const toolbarSx = {
+  position: 'sticky',
+  bottom: 'var(--demo-banner-height, 0px)',
+  zIndex: 2
+}
+
 let clone = false
 let save = false
 export const emitter = mitt<Events>()
@@ -155,7 +162,7 @@ const ItemFormToolbar = (props: Props): React.ReactElement => {
 
   if (typeof id !== 'undefined') {
     return (
-      <Toolbar>
+      <Toolbar className='item-form-toolbar' sx={toolbarSx}>
         <RemarksBox
           title='Batch Item editing remarks'
           open={openRemarks}
@@ -178,7 +185,7 @@ const ItemFormToolbar = (props: Props): React.ReactElement => {
   }
 
   return (
-    <Toolbar>
+    <Toolbar className='item-form-toolbar' sx={toolbarSx}>
       <FlexBox>
         <SaveButton
           action={saveCloneButtonRef}
